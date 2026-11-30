@@ -1,0 +1,755 @@
+[
+  {
+    "version": "20261020210005",
+    "name": "fiscal_contadores_pacotes_xml_20261020",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261020210005_fiscal_contadores_pacotes_xml_20261020.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261020222546",
+    "name": "agendar_envio_mensal_xml_contadores",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261020222546_agendar_envio_mensal_xml_contadores.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261021005500",
+    "name": "florest_autorizacao_limitar_somente_senhas_invalidas",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261021005500_florest_autorizacao_limitar_somente_senhas_invalidas.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261022175845",
+    "name": "bar_produto_composto_exclusao_segura",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261022175845_bar_produto_composto_exclusao_segura.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261023121314",
+    "name": "pdv_desktop_offline",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261023121314_pdv_desktop_offline.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261023142143",
+    "name": "taxas_pagamento",
+    "local_sources": [
+      "supabase/migrations/20261023142143_taxas_pagamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261023232321",
+    "name": "bar_cancelar_itens_antes_da_mesa",
+    "local_sources": [
+      "supabase/migrations/20261023232321_bar_cancelar_itens_antes_da_mesa.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261025183936",
+    "name": "gastronomia_cardapio_pedidos_20261025135513",
+    "local_sources": [
+      "supabase/migrations/20261025135513_gastronomia_cardapio_pedidos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261026193557",
+    "name": "notas_entrada_pesquisa_conversao",
+    "local_sources": [
+      "supabase/migrations/20261026193557_notas_entrada_pesquisa_conversao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261026194510",
+    "name": "central_cardapio_digital",
+    "local_sources": [
+      "supabase/migrations/20261026194510_central_cardapio_digital.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027003409",
+    "name": "gastronomia_mesas_sem_pagamento",
+    "local_sources": [
+      "supabase/migrations/20261027003409_gastronomia_mesas_sem_pagamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027013631",
+    "name": "gastronomia_entrega_retirada_validacao_endereco",
+    "local_sources": [
+      "supabase/migrations/20261027013631_gastronomia_entrega_retirada_validacao_endereco.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027020735",
+    "name": "bar_isolamento_pagamentos_revisado",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261027020735_bar_isolamento_pagamentos_revisado.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027021903",
+    "name": "bar_juntar_mesas_com_historico_e_pagamentos",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261027021903_bar_juntar_mesas_com_historico_e_pagamentos.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027022024",
+    "name": "bar_juncao_preservar_origens_anteriores",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261027022024_bar_juncao_preservar_origens_anteriores.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027202640",
+    "name": "gastronomia_tres_abas_composicoes_isoladas",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261027202640_gastronomia_tres_abas_composicoes_isoladas.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261027235223",
+    "name": "bar_historico_reabrir_mesa_seguro",
+    "local_sources": [
+      "supabase/migrations/20261027235223_bar_historico_reabrir_mesa_seguro.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261029151937",
+    "name": "mesas_pagamento_produtos_discriminacao",
+    "local_sources": [
+      "supabase/migrations/20261029151937_mesas_pagamento_produtos_discriminacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261029154751",
+    "name": "mesas_observacao_pagamento_produtos",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261029154751_mesas_observacao_pagamento_produtos.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261030191844",
+    "name": "pdv_historico_vendas_seguro",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261030191844_pdv_historico_vendas_seguro.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261030211637",
+    "name": "fiscal_emissao_caixa_por_empresa",
+    "local_sources": [
+      "supabase/migrations/20261030211637_fiscal_emissao_caixa_por_empresa.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261101174736",
+    "name": "bar_reabertura_caixa_comprovado",
+    "local_sources": [
+      "supabase/migrations/20261101174736_bar_reabertura_caixa_comprovado.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261102151610",
+    "name": "pdv_desktop_catalogo_incluir_referencia_produto",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261102151610_pdv_desktop_catalogo_incluir_referencia_produto.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261103234507",
+    "name": "gastronomia_fotos_storage_isolado",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261103234507_gastronomia_fotos_storage_isolado.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261106125138",
+    "name": "corrigir_permissao_exigir_empresa_ativa_autenticados",
+    "local_sources": [],
+    "recovered_source": "supabase/schema-reference/2026-11-30/historico-recuperado/20261106125138_corrigir_permissao_exigir_empresa_ativa_autenticados.sql",
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109143238",
+    "name": "gastronomia_conferencia_caixa",
+    "local_sources": [
+      "supabase/migrations/20261109143107_gastronomia_conferencia_caixa.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109145313",
+    "name": "rotisseria_comandas_caixa",
+    "local_sources": [
+      "supabase/migrations/20261109142419_rotisseria_comandas_caixa.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109145416",
+    "name": "rotisseria_admin_api_privada",
+    "local_sources": [
+      "supabase/migrations/20261109145357_rotisseria_admin_api_privada.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109163442",
+    "name": "gastronomia_ifood_preparacao",
+    "local_sources": [
+      "supabase/migrations/20261109162952_gastronomia_ifood_preparacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109163727",
+    "name": "gastronomia_ifood_api_privada",
+    "local_sources": [
+      "supabase/migrations/20261109163701_gastronomia_ifood_api_privada.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109163848",
+    "name": "gastronomia_ifood_pedidos_reserva",
+    "local_sources": [
+      "supabase/migrations/20261109163830_gastronomia_ifood_pedidos_reserva.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109171603",
+    "name": "rotisseria_touch_pagamentos_parciais",
+    "local_sources": [
+      "supabase/migrations/20261109165808_rotisseria_touch_pagamentos_parciais.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109171912",
+    "name": "rotisseria_quitacao_apos_cancelamento",
+    "local_sources": [
+      "supabase/migrations/20261109171722_rotisseria_quitacao_apos_cancelamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261109182517",
+    "name": "rotisseria_imprimir_comanda",
+    "local_sources": [
+      "supabase/migrations/20261109181818_rotisseria_imprimir_comanda.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261110000805",
+    "name": "gastronomia_fotos_permissao_upload",
+    "local_sources": [
+      "supabase/migrations/20261110000733_gastronomia_fotos_permissao_upload.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261110120232",
+    "name": "gastronomia_99food_preparacao",
+    "local_sources": [
+      "supabase/migrations/20261110115814_gastronomia_99food_preparacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261114123200",
+    "name": "pdv_cpf_cnpj_na_nota",
+    "local_sources": [
+      "supabase/migrations/20261114122247_pdv_cpf_cnpj_na_nota.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261114151719",
+    "name": "bar_desconto_fechamento_fiscal",
+    "local_sources": [
+      "supabase/migrations/20261114150623_bar_desconto_fechamento_fiscal.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261116234056",
+    "name": "gastronomia_ifood_conexao",
+    "local_sources": [
+      "supabase/migrations/20261116234056_gastronomia_ifood_conexao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261116234343",
+    "name": "gastronomia_ifood_integracao_operacional",
+    "local_sources": [
+      "supabase/migrations/20261116234343_gastronomia_ifood_integracao_operacional.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261116234407",
+    "name": "gastronomia_ifood_agendamento",
+    "local_sources": [
+      "supabase/migrations/20261116234407_gastronomia_ifood_agendamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261116234816",
+    "name": "gastronomia_ifood_revisao_fila",
+    "local_sources": [
+      "supabase/migrations/20261116234816_gastronomia_ifood_revisao_fila.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117003738",
+    "name": "gastronomia_ifood_complementos",
+    "local_sources": [
+      "supabase/migrations/20261117003738_gastronomia_ifood_complementos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117004720",
+    "name": "gastronomia_ifood_vinculos_teste",
+    "local_sources": [
+      "supabase/migrations/20261117004720_gastronomia_ifood_vinculos_teste.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117005541",
+    "name": "gastronomia_ifood_reserva_comando_alias",
+    "local_sources": [
+      "supabase/migrations/20261117005541_gastronomia_ifood_reserva_comando_alias.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117012921",
+    "name": "gastronomia_pedidos_data_relatorios",
+    "local_sources": [
+      "supabase/migrations/20261117012921_gastronomia_pedidos_data_relatorios.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117013426",
+    "name": "gastronomia_ifood_catalogo_publicacao",
+    "local_sources": [
+      "supabase/migrations/20261117013426_gastronomia_ifood_catalogo_publicacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117014528",
+    "name": "gastronomia_ifood_catalogo_uuid",
+    "local_sources": [
+      "supabase/migrations/20261117014528_gastronomia_ifood_catalogo_uuid.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117014855",
+    "name": "gastronomia_ifood_catalogo_confirmacao",
+    "local_sources": [
+      "supabase/migrations/20261117014855_gastronomia_ifood_catalogo_confirmacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117015331",
+    "name": "gastronomia_pedidos_data_consulta_leve",
+    "local_sources": [
+      "supabase/migrations/20261117015331_gastronomia_pedidos_data_consulta_leve.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117020123",
+    "name": "gastronomia_ifood_catalogo_repetir",
+    "local_sources": [
+      "supabase/migrations/20261117020123_gastronomia_ifood_catalogo_repetir.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117163343",
+    "name": "gastronomia_ifood_homologacao_base",
+    "local_sources": [
+      "supabase/migrations/20261117163343_gastronomia_ifood_homologacao_base.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117163356",
+    "name": "gastronomia_ifood_dados_recebimento",
+    "local_sources": [
+      "supabase/migrations/20261117163356_gastronomia_ifood_dados_recebimento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117163410",
+    "name": "gastronomia_ifood_negociacoes",
+    "local_sources": [
+      "supabase/migrations/20261117163410_gastronomia_ifood_negociacoes.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117163943",
+    "name": "gastronomia_ifood_catalogo_homologacao",
+    "local_sources": [
+      "supabase/migrations/20261117163943_gastronomia_ifood_catalogo_homologacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117164313",
+    "name": "gastronomia_ifood_indices_eventos",
+    "local_sources": [
+      "supabase/migrations/20261117164313_gastronomia_ifood_indices_eventos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117165408",
+    "name": "gastronomia_ifood_catalogo_disponibilidade",
+    "local_sources": [
+      "supabase/migrations/20261117165408_gastronomia_ifood_catalogo_disponibilidade.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117170005",
+    "name": "gastronomia_ifood_negociacao_motivo_opcional",
+    "local_sources": [
+      "supabase/migrations/20261117170005_gastronomia_ifood_negociacao_motivo_opcional.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117205804",
+    "name": "gastronomia_ifood_erro_cancelamento",
+    "local_sources": [
+      "supabase/migrations/20261117205804_gastronomia_ifood_erro_cancelamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117210653",
+    "name": "gastronomia_ifood_cancelamento_origem",
+    "local_sources": [
+      "supabase/migrations/20261117210653_gastronomia_ifood_cancelamento_origem.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261117212428",
+    "name": "gastronomia_ifood_cancelamento_aviso_final",
+    "local_sources": [
+      "supabase/migrations/20261117212428_gastronomia_ifood_cancelamento_aviso_final.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261118145230",
+    "name": "rotisseria_combos_compostos",
+    "local_sources": [
+      "supabase/migrations/20261118133548_rotisseria_combos_compostos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261118204122",
+    "name": "rotisseria_cardapio_pedidos",
+    "local_sources": [
+      "supabase/migrations/20261118193912_rotisseria_cardapio_pedidos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261118210830",
+    "name": "rotisseria_cardapio_videos_categorias",
+    "local_sources": [
+      "supabase/migrations/20261118205548_rotisseria_cardapio_videos_categorias.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261118213619",
+    "name": "admin_cadastro_documental",
+    "local_sources": [
+      "supabase/migrations/20261118213619_admin_cadastro_documental.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261119131059",
+    "name": "gastronomia_ifood_acompanhamento",
+    "local_sources": [
+      "supabase/migrations/20261119131059_gastronomia_ifood_acompanhamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261119155832",
+    "name": "notas_entrada_vinculo_previo",
+    "local_sources": [
+      "supabase/migrations/20261119155832_notas_entrada_vinculo_previo.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261121132941",
+    "name": "rotisseria_cardapio_entrega_retirada",
+    "local_sources": [
+      "supabase/migrations/20261121132822_rotisseria_cardapio_entrega_retirada.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261121133440",
+    "name": "gastronomia_ifood_fluxo_homologacao",
+    "local_sources": [
+      "supabase/migrations/20261121133440_gastronomia_ifood_fluxo_homologacao.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261121142448",
+    "name": "bar_cardapio_pedidos",
+    "local_sources": [
+      "supabase/migrations/20261121142448_bar_cardapio_pedidos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261122143023",
+    "name": "remover_reserva_aws",
+    "local_sources": [
+      "supabase/migrations/20261122142132_remover_reserva_aws.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261122144628",
+    "name": "reduzir_consultas_e_encerrar_impressoes_vencidas",
+    "local_sources": [
+      "supabase/migrations/20261122144353_reduzir_consultas_e_encerrar_impressoes_vencidas.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261122151413",
+    "name": "otimizar_leituras_operacionais",
+    "local_sources": [
+      "supabase/migrations/20261122150759_otimizar_leituras_operacionais.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261122205034",
+    "name": "bar_estabilidade_pedidos",
+    "local_sources": [
+      "supabase/migrations/20261122205034_bar_estabilidade_pedidos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261122211910",
+    "name": "otimizar_avaliacao_politicas",
+    "local_sources": [
+      "supabase/migrations/20261122211910_otimizar_avaliacao_politicas.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125114639",
+    "name": "gastronomia_ifood_recusa_diagnostico",
+    "local_sources": [
+      "supabase/migrations/20261125114639_gastronomia_ifood_recusa_diagnostico.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125140114",
+    "name": "pdv_recuperacao_controlada_fila_antiga",
+    "local_sources": [
+      "supabase/migrations/20261125140114_pdv_recuperacao_controlada_fila_antiga.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125164327",
+    "name": "notas_entrada_preco_venda",
+    "local_sources": [
+      "supabase/migrations/20261125164327_notas_entrada_preco_venda.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125183117",
+    "name": "notas_entrada_conflito_fornecedor",
+    "local_sources": [
+      "supabase/migrations/20261125183117_notas_entrada_conflito_fornecedor.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125215403",
+    "name": "gastronomia_99food_sandbox_recebimentos",
+    "local_sources": [
+      "supabase/migrations/20261125215403_gastronomia_99food_sandbox_recebimentos.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261125220436",
+    "name": "gastronomia_99food_sandbox_aceite",
+    "local_sources": [
+      "supabase/migrations/20261125220436_gastronomia_99food_sandbox_aceite.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261126003355",
+    "name": "bar_reabertura_venda_1104_nova_ponte",
+    "local_sources": [],
+    "recovered_source": null,
+    "excluded_customer_repair": true
+  },
+  {
+    "version": "20261126115809",
+    "name": "gastronomia_99food_sandbox_operacional",
+    "local_sources": [
+      "supabase/migrations/20261126115809_gastronomia_99food_sandbox_operacional.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261126120132",
+    "name": "gastronomia_99food_sandbox_agendamento",
+    "local_sources": [
+      "supabase/migrations/20261126120132_gastronomia_99food_sandbox_agendamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261126120557",
+    "name": "gastronomia_99food_sandbox_reembolso_concluido",
+    "local_sources": [
+      "supabase/migrations/20261126120557_gastronomia_99food_sandbox_reembolso_concluido.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261126142612",
+    "name": "gastronomia_99food_producao_comercial",
+    "local_sources": [
+      "supabase/migrations/20261126142612_gastronomia_99food_producao_comercial.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  },
+  {
+    "version": "20261126142718",
+    "name": "gastronomia_99food_producao_agendamento",
+    "local_sources": [
+      "supabase/migrations/20261126142718_gastronomia_99food_producao_agendamento.sql"
+    ],
+    "recovered_source": null,
+    "excluded_customer_repair": false
+  }
+]

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Florest PDV</title>
+    <link rel="stylesheet" href="pdv.css" />
+  </head>
+  <body>
+    <div id="login" class="login">
+      <form id="login-form">
+        <h1>Florest ERP <span style="color: #c59b00">PDV</span></h1>
+        <p>Acesse com a mesma conta do Florest ERP.</p>
+        <label for="empresa">E-mail da empresa</label
+        ><input
+          id="empresa"
+          type="email"
+          required
+          autocomplete="organization"
+        /><label for="usuario">Usuário</label
+        ><input id="usuario" required autocomplete="username" /><label
+          for="senha"
+          >Senha</label
+        ><input
+          id="senha"
+          type="password"
+          required
+          autocomplete="current-password"
+        />
+        <p id="login-error" class="error" role="alert"></p>
+        <button id="login-submit">ENTRAR NO PDV</button>
+        <p>
+          Após o primeiro acesso, este computador continua vendendo sem
+          internet.
+        </p>
+      </form>
+    </div>
+    <div id="view-pdv" class="hidden">
+      <header class="pdx-header">
+        <div class="pdx-brand">
+          <span class="pdx-brand-mark"
+            ><svg viewBox="0 0 24 24">
+              <path d="M3.5 7.2 12 3l8.5 4.2L12 11.4 3.5 7.2Z" />
+              <path d="M3.5 7.2v9.5L12 21l8.5-4.3V7.2" />
+              <path d="M12 11.4V21" /></svg
+          ></span>
+          <div class="pdx-brand-txt">
+            <strong>Florest ERP PDV</strong>
+            <span id="pdx-empresa">—</span>
+          </div>
+        </div>
+        <div class="pdx-hinfo">
+          <div><small>Operador</small><b id="pdx-operador">—</b></div>
+          <div><small>Caixa</small><b id="pdx-caixa-status">—</b></div>
+          <div><small>Data / hora</small><b id="pdx-relogio">—</b></div>
+        </div>
+      </header>
+
+      <!-- Contingência offline de NFC-e (Migration 041): faixa visível enquanto houver contingência ATIVA nesta empresa/ambiente -->
+
+      <!-- Controle de caixa (Migration 032): faixa do Caixa PDV -->
+      <div class="cx-faixa hidden" id="pdx-caixa-faixa">
+        <span class="cx-faixa-badge" id="pdx-caixa-faixa-badge">CAIXA</span>
+        <span class="cx-faixa-txt" id="pdx-caixa-faixa-txt"></span>
+        <button
+          type="button"
+          class="pdx-btn pdx-btn-amarelo hidden"
+          id="btn-pdx-caixa-abrir"
+        >
+          ABRIR CAIXA
+        </button>
+        <button
+          type="button"
+          class="pdx-btn pdx-btn-cinza hidden"
+          id="btn-pdx-caixa-gerenciar"
+        >
+          CAIXA
+        </button>
+      </div>
+
+      <div class="pdx-atalhos">
+        <span class="pdx-atalhos-rot">Atalhos</span>
+        <div class="pdx-atalhos-lista" id="pdx-atalhos-lista"></div>
+        <button
+          type="button"
+          class="pdx-atalhos-cfg"
+          id="btn-pdx-config-atalhos"
+          title="Criar e editar atalhos de venda rápida"
+        >
+          &#9881; Configurar
+        </button>
+      </div>
+
+      <div class="pdx-main">
+        <!-- ESQUERDA: leitura / produto -->
+        <section class="pdx-painel pdx-esq">
+          <label class="pdx-rotulo" for="pdv-busca-produto"
+            >Código de barras</label
+          >
+          <div class="pdx-busca-wrap">
+            <input
+              type="text"
+              id="pdv-busca-produto"
+              class="pdx-input-barras"
+              placeholder="Bipe o código de barras aqui..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div class="search-results hidden" id="pdv-resultados"></div>
+          </div>
+
+          <div id="pdv-preview" class="pdx-produto-box">
+            <label class="pdx-rotulo">Produto</label>
+            <div class="pdx-produto-nome" id="pdv-preview-nome">—</div>
+            <div class="pdx-produto-sub" id="pdv-preview-sub">
+              Bipe um produto ou pesquise pelo nome.
+            </div>
+          </div>
+
+          <div class="pdx-linha2">
+            <div>
+              <label class="pdx-rotulo" for="pdv-qtd">Quantidade</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="pdv-qtd"
+                class="pdx-input"
+                value="1"
+                autocomplete="off"
+              />
+            </div>
+            <div>
+              <label class="pdx-rotulo">Valor unitário</label>
+              <div class="pdx-valor-ro" id="pdv-preview-preco">—</div>
+            </div>
+          </div>
+
+          <div class="pdx-botoes-esq">
+            <button
+              type="button"
+              class="pdx-btn pdx-btn-amarelo"
+              id="btn-adicionar-pdv"
+            >
+              Adicionar
+            </button>
+            <div class="pdx-botoes-esq2">
+              <button
+                type="button"
+                class="pdx-btn pdx-btn-cinza"
+                id="btn-pdx-cancelar"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                class="pdx-btn pdx-btn-cinza"
+                id="btn-pdx-limpar"
+              >
+                Limpar
+              </button>
+            </div>
+            <button
+              type="button"
+              class="pdx-btn pdx-btn-navy"
+              id="btn-pdv-comandas"
+              title="Abrir as comandas do balcão"
+            >
+              &#128203; COMANDAS
+            </button>
+          </div>
+          <p class="pdx-dica">
+            Leitor: bipe com o campo selecionado — o item entra no cupom na hora
+            e o campo fica pronto para o próximo. Bipar de novo soma a
+            quantidade.
+          </p>
+        </section>
+
+        <!-- CENTRO: cupom -->
+        <section class="pdx-painel pdx-centro">
+          <div class="pdx-cupom-topo">
+            <h3>Cupom da venda</h3>
+            <span class="pdx-itens" id="pdx-itens">0 itens</span>
+          </div>
+          <div id="pdv-msg" class="pdx-msg"></div>
+          <div class="cart-header-row">
+            <span>Produto</span>
+            <span>Qtde</span>
+            <span>Unit.</span>
+            <span>Total</span>
+            <span></span>
+          </div>
+          <div id="pdv-carrinho" class="pdx-cupom-lista">
+            <div class="cart-empty">Nenhum item no cupom ainda.</div>
+          </div>
+          <div class="pdx-totais">
+            <div class="pdx-tot-linha">
+              <span>Subtotal</span><b id="pdv-subtotal">R$ 0,00</b>
+            </div>
+            <div class="pdx-tot-linha">
+              <span>Desconto (R$) <kbd>F5</kbd></span>
+              <input
+                type="number"
+                id="pdv-desconto"
+                min="0"
+                step="0.01"
+                value="0"
+              />
+            </div>
+            <div class="pdx-tot-total">
+              <span>TOTAL</span><b id="pdv-total">R$ 0,00</b>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIREITA: pagamento -->
+        <section class="pdx-painel pdx-dir">
+          <div class="pdx-pag-conteudo">
+            <!-- Pagamento misto/parcial (Migration 028): o operador informa o valor desta forma e clica
+               na forma — cada clique ADICIONA um pagamento à lista; a venda só finaliza com Restante = 0.
+               Todo o cálculo é em centavos inteiros (ver "PDV: pagamento misto" no script). -->
+            <label class="pdx-rotulo" for="pdv-valor-forma"
+              >Valor a pagar nesta forma</label
+            >
+            <input
+              type="text"
+              inputmode="decimal"
+              id="pdv-valor-forma"
+              class="pdx-input pdx-pag-valor"
+              value=""
+              autocomplete="off"
+              disabled
+            />
+            <label class="pdx-rotulo" style="margin-top: 10px"
+              >Forma de pagamento</label
+            >
+            <div class="pdx-pagto" id="pdx-pagto">
+              <button type="button" class="pdx-pg" data-forma="Dinheiro">
+                <i>$</i>Dinheiro
+              </button>
+              <button type="button" class="pdx-pg" data-forma="Pix">
+                <i>&#9632;</i>PIX
+              </button>
+              <button
+                type="button"
+                class="pdx-pg"
+                data-forma="Cartão de Débito"
+              >
+                <i>&#9645;</i>Cartão Débito
+              </button>
+              <button
+                type="button"
+                class="pdx-pg"
+                data-forma="Cartão de Crédito"
+              >
+                <i>&#9645;</i>Cartão Crédito
+              </button>
+              <button
+                type="button"
+                class="pdx-pg"
+                id="pdv-nota-prazo"
+                data-nota-prazo="true"
+                aria-pressed="false"
+              >
+                NOTA A PRAZO
+              </button>
+            </div>
+            <div id="pdx-pag-erro" class="pdx-pag-erro" role="alert"></div>
+            <div class="pdx-pag-lista" id="pdx-pag-lista"></div>
+          </div>
+          <div class="pdx-finalizar-wrap">
+            <div class="pdx-fin-total">
+              <span>Total a pagar</span><b id="pdx-fin-total">R$ 0,00</b>
+            </div>
+            <div class="pdx-fin-total pdx-fin-restante">
+              <span>Restante</span><b id="pdx-pag-restante">R$ 0,00</b>
+            </div>
+            <button
+              type="button"
+              class="pdx-btn-finalizar"
+              id="btn-finalizar-venda"
+              disabled
+            >
+              FINALIZAR VENDA (F3)
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="pdx-rodape">
+        <div class="pdx-cliente">
+          <span>Cliente:</span>
+          <b id="pdx-cliente-nome">Consumidor Final</b>
+          <button type="button" class="pdx-btn-mini" id="btn-pdx-cliente">
+            Alterar (F2)
+          </button>
+          <select
+            id="pdv-cliente"
+            style="display: none"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <option value="">Consumidor Final</option>
+          </select>
+        </div>
+        <div class="pdx-cpf-nota">
+          <span>CPF (opcional):</span>
+          <input
+            type="text"
+            id="pdv-cpf-nota"
+            inputmode="numeric"
+            placeholder="Opcional"
+            autocomplete="off"
+            maxlength="14"
+          />
+          <span class="pdx-cpf-nota-erro" id="pdx-cpf-nota-erro"></span>
+        </div>
+        <div class="pdx-teclas"><kbd>F1</kbd> Manual &nbsp; <kbd>F2</kbd> Cliente &nbsp; <kbd>F3</kbd> Finalizar &nbsp; <kbd>F5</kbd> Desconto &nbsp; <kbd>F9</kbd> Buscar</div>
+        <button
+          type="button"
+          class="pdx-btn-mini pdx-btn-mini-perigo"
+          id="btn-limpar-venda"
+        >
+          Limpar cupom
+        </button>
+      </footer>
+      <div class="desktop-sync">
+        <span id="sync-status" role="status">Carregando...</span
+        ><button id="send">Enviar atualizações</button
+        ><button id="receive">Receber atualizações</button
+        ><button id="shortcut-help">Manual (F1)</button>
+          <button id="history">Histórico / pendências</button>
+      </div>
+    </div>
+    <div id="modal" class="desktop-modal hidden">
+      <div class="desktop-card">
+        <button id="close-modal" class="close">Fechar</button>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+        <p id="modal-error" class="error" role="alert"></p>
+      </div>
+    </div>
+    <script src="keyboard.js"></script>
+    <script src="taxas-core.js"></script>
+    <script src="app.js"></script>
+    <script src="history.js"></script>
+  </body>
+</html>

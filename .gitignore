@@ -1,0 +1,46 @@
+# Credenciais e dados locais: manter fora do versionamento.
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/node_modules/
+**/.temp/
+**/bin/
+**/obj/
+**/dist/
+**/.expo/
+**/.gradle/
+**/build/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.pfx
+*.p12
+*.pem
+*.key
+*.keystore
+*.jks
+*.log
+*.exe
+*.msi
+*.apk
+*.aab
+*.zip
+*.tar.gz
+/work/
+/generated_images/
+/shared/
+/downloads/
+# Fotos, vídeos e artes não entram em novas inclusões. Recursos já rastreados
+# continuam preservados para não quebrar o sistema publicado.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.webm
+*.mp4
+*.mov
+*.psd
+*.ai
+*.pdf

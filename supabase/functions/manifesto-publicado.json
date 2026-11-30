@@ -1,0 +1,416 @@
+{
+  "collected_at": "2026-11-30",
+  "source": "Supabase Edge Functions, leitura somente",
+  "functions": [
+    {
+      "name": "gastronomia-cardapio",
+      "version": 4,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-cardapio/index.ts",
+          "sha256": "1e99b1131df6492faebbd0fbec1cd7e00b2d81999794a024cf11938cd6a810d7"
+        },
+        {
+          "path": "supabase/functions/gastronomia-cardapio/catalog-guard.mjs",
+          "sha256": "cc8503d825a8e51236f9be8aa57e1182898e33a856db4a488a40bf97ca97a79b"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-definir-ambiente",
+      "version": 8,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-definir-ambiente/index.ts",
+          "sha256": "2f5d003d1d2cd2174e88c30d66477ab63c466468d6d353d18b2fcae63c9d900e"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-ifood",
+      "version": 19,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-ifood/index.ts",
+          "sha256": "ee5b793154b1925179b9da734ee8d0506691b524125db94134afd6afeab1f4ad"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/runtime.mjs",
+          "sha256": "2ba6fa3c89681eae7bd5ec3158691264684f5af514f499b4e8bf4b38470c770d"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/adapter.mjs",
+          "sha256": "dee511c6b52a9babecd29f26ebd5e8d5defb8346685a724227934c39ae534596"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/catalog.mjs",
+          "sha256": "9722cd43250a7450bfdd72b004d4e89418ef702923f1b0e6e3a58b35248e5f48"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/worker.mjs",
+          "sha256": "cfca6a9ff2dd890f4fb6fdaefbfdc344945a320fda0f0fbb9a9fd3e30dabf887"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/core.mjs",
+          "sha256": "e7624539b2ddf6ec19afad3c9b24844c22d930eb9d1eb2d778ddbed4aa713b9c"
+        },
+        {
+          "path": "supabase/functions/gastronomia-ifood/image.mjs",
+          "sha256": "9a39fbbba7ec696e83cc4db471574b81912890f599c1e45d8fef039ba80c8900"
+        }
+      ]
+    },
+    {
+      "name": "florest-login",
+      "version": 11,
+      "files": [
+        {
+          "path": "supabase/functions/florest-login/index.ts",
+          "sha256": "699dc9b8fe3feaf372edc1d9dfe3415a47046cb335e2ff27249e31517be34b33"
+        }
+      ]
+    },
+    {
+      "name": "florest-sync",
+      "version": 24,
+      "files": [
+        {
+          "path": "supabase/functions/florest-sync/index.ts",
+          "sha256": "61984714fe5bfbd91897767ffd8476d8607fc74aef4872b68dffce0d1ba3c0d6"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-upload-certificado",
+      "version": 23,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-upload-certificado/index.ts",
+          "sha256": "819727d20a90ba2c2bb6e072acce9813576fde1377fc8c5fb0dd7a381c2ff396"
+        },
+        {
+          "path": "supabase/functions/fiscal-upload-certificado/dadosjah.ts",
+          "sha256": "2642b6865147e1dc3965b2aeeedbc488632e08c331e6a255c5953723b2d1471a"
+        }
+      ]
+    },
+    {
+      "name": "florest-autorizar-operacao",
+      "version": 7,
+      "files": [
+        {
+          "path": "supabase/functions/florest-autorizar-operacao/index.ts",
+          "sha256": "209a59a9aa3c0df02d021ec409502b9e2c6dd83688560d193f468b9c12df760f"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-99food-sandbox",
+      "version": 5,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-99food-sandbox/index.ts",
+          "sha256": "764dc111e74fdbf6e3f8bf18315769a5b5df3682202c420c537c2e4d58c8968d"
+        }
+      ]
+    },
+    {
+      "name": "maria-chat",
+      "version": 19,
+      "files": [
+        {
+          "path": "supabase/functions/maria-chat/index.ts",
+          "sha256": "b40b4ef28492cd5d4484ce5780b02f06eb367c2ff217769366a75c6a3c5d2264"
+        }
+      ]
+    },
+    {
+      "name": "bar-cardapio",
+      "version": 2,
+      "files": [
+        {
+          "path": "supabase/functions/bar-cardapio/index.ts",
+          "sha256": "8a83bcbdb26a9311cb2f42f57075928e3937a9bb7daa886fa5fed26d16ea1926"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-emitir-documento",
+      "version": 30,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-emitir-documento/index.ts",
+          "sha256": "edf84bc0fd1d8e32ec607fb75087709410127af39164c6a23f0a3faa697adbbf"
+        },
+        {
+          "path": "supabase/functions/fiscal-emitir-documento/dadosjah.ts",
+          "sha256": "995749bef2b653ae4ee8ba5ee1a885c49603b2590106d98e9b7b78c2042957e3"
+        },
+        {
+          "path": "supabase/functions/fiscal-emitir-documento/chave.ts",
+          "sha256": "63df83999c66b7928dcdb5ee0950d86c63052c0e9686e0c7e2de42257d64ae68"
+        },
+        {
+          "path": "supabase/functions/fiscal-emitir-documento/bar-financeiro.mjs",
+          "sha256": "df31792e4fb9f8737a887addc52e8eb7d131ebfe756190778bae24f353716a5a"
+        },
+        {
+          "path": "supabase/functions/fiscal-emitir-documento/teste_ctg.ts",
+          "sha256": "6e19b3e4e164e63bb6a4466ec43807828b81f6d2a2a97c77354a892693233c6d"
+        }
+      ]
+    },
+    {
+      "name": "distgestor-usuarios",
+      "version": 30,
+      "files": [
+        {
+          "path": "supabase/functions/distgestor-usuarios/index.ts",
+          "sha256": "f7750b47c1f91c9bb5bdd33821c98e4df0d355c838c5115cb56fb3560d6f0265"
+        }
+      ]
+    },
+    {
+      "name": "rotisseria-cardapio",
+      "version": 2,
+      "files": [
+        {
+          "path": "supabase/functions/rotisseria-cardapio/index.ts",
+          "sha256": "55c844ef1fe4cea0c894e67024403d3078eba97b29e1c8c9d2771dfa221aa241"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-xml-contador-automatico",
+      "version": 4,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-xml-contador-automatico/index.ts",
+          "sha256": "d594e9a228972d25ea80d29605cf70d7b02d7dafda134830a60ad786e191dd39"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-configurar-emitente",
+      "version": 30,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-configurar-emitente/index.ts",
+          "sha256": "808f6c12381570208b96219d1d88b0e0ec82bac96e226032ddd964f4c0d146e5"
+        },
+        {
+          "path": "supabase/functions/fiscal-configurar-emitente/dadosjah.ts",
+          "sha256": "2642b6865147e1dc3965b2aeeedbc488632e08c331e6a255c5953723b2d1471a"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-xml-contador",
+      "version": 7,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-xml-contador/index.ts",
+          "sha256": "94d755e064349d38a9a7a9cd22538e4b83de70ac23b37b75e6c40bbf8dd73b2f"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-99food",
+      "version": 2,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-99food/index.ts",
+          "sha256": "156a8bb9b1bff0b6cc84f9a43d891125885e8a48d5acf4d10afd8c6e9b2e97c2"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food/core.mjs",
+          "sha256": "d77003cf26e1710cc1e1b57589e768f1829d8831054dd0f1600fcd7b8e8b5838"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food/worker.mjs",
+          "sha256": "a27bd206c9c318aee45aeef9ce82d5b3fdc28cf86f1dee7550aae7504a630327"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food/normalize.mjs",
+          "sha256": "0c3cb9e587028ead742523ab8a0bd872bd489c0f45213c159f6cb3681f5242da"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-contingencia",
+      "version": 9,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-contingencia/index.ts",
+          "sha256": "d3201e2c40095ba0074c71d25e5f7a1b4a51167937a44c707dc4f88480006d98"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/dadosjah.ts",
+          "sha256": "995749bef2b653ae4ee8ba5ee1a885c49603b2590106d98e9b7b78c2042957e3"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/contrato.ts",
+          "sha256": "efad19f59ede4701b0228209cdf08451595783aa6d0f2f1976f003731cb18cb9"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/auto.ts",
+          "sha256": "233c00e78c0c3eb1ecf709b1832746ebdf436cc2a358c6fbcb28407a19b5960a"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/chave.ts",
+          "sha256": "63df83999c66b7928dcdb5ee0950d86c63052c0e9686e0c7e2de42257d64ae68"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/nucleo.ts",
+          "sha256": "c427bd2fb5c15389ae520f1bce13b8e4b01e7847383ff50d0df9713ca8e2307a"
+        },
+        {
+          "path": "supabase/functions/fiscal-contingencia/xml_nfe.ts",
+          "sha256": "f12d792abe489db1c8d1a34fa81e28be1ebbb4a255d9e48c96e4a475928d461f"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-consultar-documento",
+      "version": 12,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-consultar-documento/index.ts",
+          "sha256": "2f17b877746c025268404497de566aa86e9f269ee514685ca2f5b58c884ea9e2"
+        },
+        {
+          "path": "supabase/functions/fiscal-consultar-documento/dadosjah.ts",
+          "sha256": "995749bef2b653ae4ee8ba5ee1a885c49603b2590106d98e9b7b78c2042957e3"
+        },
+        {
+          "path": "supabase/functions/fiscal-consultar-documento/chave.ts",
+          "sha256": "63df83999c66b7928dcdb5ee0950d86c63052c0e9686e0c7e2de42257d64ae68"
+        },
+        {
+          "path": "supabase/functions/fiscal-consultar-documento/consulta.ts",
+          "sha256": "82068afda156bfa94970b495e35b2df1bcd9df1c80802f20df9989a194cd9070"
+        },
+        {
+          "path": "supabase/functions/fiscal-consultar-documento/xml_nfe.ts",
+          "sha256": "f12d792abe489db1c8d1a34fa81e28be1ebbb4a255d9e48c96e4a475928d461f"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-nfe55",
+      "version": 8,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-nfe55/functions/fiscal-nfe55/index.ts",
+          "sha256": "f321da8c407e97bb857d365436e719f6635429898da69905535a9cecec6773a6"
+        },
+        {
+          "path": "supabase/functions/fiscal-nfe55/functions/fiscal-nfe55/handler.ts",
+          "sha256": "070b01b5d03c43b1bdc9840628bbbc22fb058727f39332b124345b4bac109ae7"
+        },
+        {
+          "path": "supabase/functions/fiscal-nfe55/sistema/fiscal-nfe55-modelo.js",
+          "sha256": "118e27d10b44af6d09bffdc4f2671fa2d734294807e06dbb43af1546721d938f"
+        },
+        {
+          "path": "supabase/functions/fiscal-nfe55/functions/fiscal-nfe55/automacao.mjs",
+          "sha256": "b12ebcd4731a717e35d2ec00338805ac68faf4b3292befb26db50cff2c36bb44"
+        },
+        {
+          "path": "supabase/functions/fiscal-nfe55/functions/fiscal-nfe55/core.mjs",
+          "sha256": "1bdf47391f117006d25dd5539bd9b34c7756e377ef4b26dd775ee2f923c0db2b"
+        },
+        {
+          "path": "supabase/functions/fiscal-nfe55/functions/fiscal-nfe55/calculo-campos.json",
+          "sha256": "ec6a6079b4ba1b2538704c07d779e81fc72bc872a41a3f7350eba3d827c0e60f"
+        }
+      ]
+    },
+    {
+      "name": "florest-print-agent",
+      "version": 12,
+      "files": [
+        {
+          "path": "supabase/functions/florest-print-agent/index.ts",
+          "sha256": "fbbead5f11e7ed03c4265ed57f4dbc60cef458ab9d47108d5681b4932fc3c9cb"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-whatsapp",
+      "version": 3,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-whatsapp/index.ts",
+          "sha256": "5cdec7967da4ad336148e1eced4e627ce0b08076e3e8525251a16d8c4e1754b8"
+        }
+      ]
+    },
+    {
+      "name": "florest-admin-usuarios-remoto",
+      "version": 23,
+      "files": [
+        {
+          "path": "supabase/functions/florest-admin-usuarios-remoto/index.ts",
+          "sha256": "6f05338a03c3e45c5324b802ac796f016af7acc6b901619017078469928f390a"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-garcons",
+      "version": 3,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-garcons/index.ts",
+          "sha256": "bda5d59243247a011ea823603db6c48efff423506218ed4feea3ebe25fd15510"
+        }
+      ]
+    },
+    {
+      "name": "florest-notificar",
+      "version": 22,
+      "files": [
+        {
+          "path": "supabase/functions/florest-notificar/index.ts",
+          "sha256": "c3e09271e1a763a019f64af5f050906e0c3090705e47fc2d3242b3d620a929c6"
+        }
+      ]
+    },
+    {
+      "name": "fiscal-cancelar-documento",
+      "version": 10,
+      "files": [
+        {
+          "path": "supabase/functions/fiscal-cancelar-documento/index.ts",
+          "sha256": "535752a3546b2efb0fd06a83011e2996d37babbd22b4ecebf61bafe958562881"
+        },
+        {
+          "path": "supabase/functions/fiscal-cancelar-documento/dadosjah.ts",
+          "sha256": "a47ceef3de01bd1bb8612442d4dc2582991da4a98b07a8bbedce1d56a32234d0"
+        }
+      ]
+    },
+    {
+      "name": "gastronomia-99food-sandbox-aceite",
+      "version": 6,
+      "files": [
+        {
+          "path": "supabase/functions/gastronomia-99food-sandbox-aceite/index.ts",
+          "sha256": "c9b9976ee9e0ab64279a61c7d58c051a6e079adc42925fad137cb041947a0a19"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food-sandbox-aceite/core.mjs",
+          "sha256": "d77003cf26e1710cc1e1b57589e768f1829d8831054dd0f1600fcd7b8e8b5838"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food-sandbox-aceite/normalize.mjs",
+          "sha256": "0c3cb9e587028ead742523ab8a0bd872bd489c0f45213c159f6cb3681f5242da"
+        },
+        {
+          "path": "supabase/functions/gastronomia-99food-sandbox-aceite/worker.mjs",
+          "sha256": "a27bd206c9c318aee45aeef9ce82d5b3fdc28cf86f1dee7550aae7504a630327"
+        }
+      ]
+    }
+  ]
+}

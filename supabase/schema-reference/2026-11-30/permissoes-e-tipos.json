@@ -1,0 +1,6331 @@
+{
+  "domains": null,
+  "functions": [
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "produto_exigir_ativo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_produto uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "produtos_exigir_ativos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_ids uuid[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "produto_inativar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "produto_reativar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "produto_inativacao_verificar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_reabertura_caixa_original",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_job_bar_gerar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_versao_ge",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_versao text, p_minima text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_requisicao_original_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_documento_fiscal_id uuid, p_numero integer, p_serie text, p_tp_amb text, p_chave_prevista text, p_requisicao jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_ctg_auto_pendentes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_ctg_auto_iniciar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_origem text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_ctg_auto_pos_consulta",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_resultado text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_consulta_iniciar_srv",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_backoff",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tentativas integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_modo_post",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_req_orig_imutavel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_relatorio_mesa_enfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_desconto numeric, p_acrescimo numeric, p_taxa_servico numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_like",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_scrub",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_transferir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_origem_id uuid, p_mesa_destino_numero integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "bar_encerrar_reaberturas_quitadas_ao_fechar_caixa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_listar_gastronomia_modulos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_auditoria_imutavel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_usuario_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_nome text, p_ativo boolean, p_permissoes text[], p_usuario text, p_papel text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_senha_preparar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_alvo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_auditar_senha",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_alvo uuid, p_resultado text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_autorizacao_consumir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_token uuid, p_ator uuid, p_operacao text, p_alvo uuid, p_parametros jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_cancelamento_exigir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_operacao text, p_alvo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_perfil_guardar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "pdv_movel_resumo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_caixa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_usuarios_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_usuario_promover_novo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_alvo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_operar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dispositivo uuid, p_tipo text, p_chave uuid, p_pedido jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_contexto",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dispositivo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_operacao_consultar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dispositivo uuid, p_tipo text, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_caixas_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dispositivo uuid, p_caixa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_venda_corrigir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid, p_alteracoes jsonb, p_motivo text, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_vendas_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_filtros jsonb, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_movel_venda_detalhar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_bar_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_token uuid, p_operacao text, p_alvo uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_venda_detalhar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "nfe55_config_proteger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "nfe55_maior_numero",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_serie text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comanda_finalizar_nota_prazo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_cliente_id uuid, p_vencimento date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_nfe55_numeracao_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_serie text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,authenticated=X/postgres}",
+      "name": "empresa_id_do_usuario",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "set_atualizado_em",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,authenticated=X/postgres}",
+      "name": "empresa_id_ativa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "empresas_regras",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "proteger_config_fiscal",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "exigir_empresa_ativa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_venda",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_forma_pagamento text, p_itens jsonb, p_cpf_nota text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_nfe55_numeracao_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_serie text, p_ultimo_numero bigint, p_confirmado boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_nfe55_clientes_pesquisar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_baixas",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_sessao uuid, p_item uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_validar_componente",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_titulo uuid, p_produto uuid, p_quantidade numeric, p_aceitar_composto boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_nfe55_contexto",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_clientes_nota_prazo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid, p_motivo text, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_catalogo_rpc",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_resolver_catalogo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_produto uuid, p_versao integer, p_escolhas jsonb, p_acompanhamentos jsonb, p_nivel integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_item_impressao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_item private.rotisseria_itens",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_empresas_outbox",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_pesquisar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_numero bigint, p_mesa integer, p_cliente text, p_inicio date, p_fim date, p_status text, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_documento",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_catalogo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_nfe55_reservar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda_id uuid, p_snapshot jsonb, p_revisao jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_lancar_catalogo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_aplicar_assinatura",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_assinatura_id uuid, p_revisao bigint, p_status_conta text, p_vencimento date, p_motivo text, p_ator text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_historico_exigir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_permissao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_listar_empresas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_apos_atualizado timestamp with time zone, p_apos_id uuid, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_refazer",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid, p_mesa uuid, p_motivo text, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_nfe55_credencial",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_outbox_reservar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer, p_lease_segundos integer, p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_outbox_concluir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id bigint, p_ok boolean, p_erro text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_outbox_reenfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_event_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_historico_fiscal_bloqueado",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_venda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_cnpj_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_cnpj text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_historico_financeiro_travar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_venda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "florest_normalizar_cadastro",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_dados jsonb, p_modo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_empresa_completa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_obter_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_vendas_pesquisar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_numero bigint, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "nfe55_proteger_operacao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "perm",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "perm_alguma",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulos text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "configuracao_venda_sem_estoque_definir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_permitir boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_inicializar_contador",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo_documento text, p_serie text, p_ultimo_numero integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "produtos_proteger_colunas",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_bar_pode_acessar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_aberto_por uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "usuarios_modulos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_resumo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_caixa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "notas_entrada_confirmar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_nota jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_emitir_nota",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_venda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_fechar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_caixa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "notas_entrada_confirmar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_nota jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_inicializar_contador",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo_documento text, p_serie text, p_ultimo_numero integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_emitir_nota",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "dadosjah_vault_criar_segredo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_nome text, p_valor text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_atualizar_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_responsavel text, p_email text, p_vencimento date, p_valor_mensal numeric, p_status_pagamento text, p_observacoes text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "dadosjah_vault_obter_segredo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_secret_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_bloquear_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_reativar_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comanda_pagamentos_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "usuarios_ator",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ator uuid, OUT o_empresa uuid, OUT o_papel text, OUT o_permissoes text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "usuarios_normalizar_permissoes",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_perm text[], p_ator_papel text, p_ator_perm text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "usuarios_alvo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ator uuid, p_alvo uuid, OUT o_empresa uuid, OUT o_papel_ator text, OUT o_perm_ator text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "nfe55_preservar_identidade",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "usuarios_preparar_criacao",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_permissoes text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_exigir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_perms text[], p_modulo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "usuarios_autorizar_alvo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_alvo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "produtos_reservar_codigo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "eh_proprietario",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "produtos_gerar_codigo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_periodo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_inicio date, p_fim date, p_default_dias integer, OUT o_ini date, OUT o_fim date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_cardapio_produto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_produto uuid, p_nivel integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_cardapio_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "rotisseria_cardapio_publico",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_token text, p_dados jsonb, p_chave uuid, p_ip text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_atalhos_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_atalhos_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_atalhos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_venda_prazo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_itens jsonb, p_chave_idempotencia uuid, p_cpf_nota text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "pdv_prazo_proteger_recebimento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "empresa_tem_modulo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "usuarios_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "vender_pacote_produto",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_produto_id uuid, p_forma_pagamento text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "usar_sessao_pacote",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pacote_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "fiscal_reservar_numero",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo_documento text, p_serie text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_reservar_numero",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo_documento text, p_serie text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_configurar_modulo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_modulo text, p_ativo boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "florest_eh_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_receber_preparar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_titulos uuid[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_codigo_normalizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_aprovar_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "pacote_cliente_valida_pet",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": null,
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "empresa_tem_modulo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_modulo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "cp_proteger_despesa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "agendamento_valida_pacote",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": null,
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "rotisseria_cardapio_publico",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_token text, p_dados jsonb, p_chave uuid, p_ip text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "criar_pacote_manual",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_pet_id uuid, p_descricao text, p_sessoes_totais integer, p_data_inicio date, p_data_validade date, p_observacoes text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_pagar_pagar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_despesa uuid, p_pagamentos jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_pagar_criar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_ip_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_ip_origem",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_codigo_hash",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_codigo_gerar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_empresa_ativa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_evento_registrar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_agente uuid, p_estacao uuid, p_tipo text, p_resultado text, p_detalhe text, p_ip inet, p_ator uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_limpeza_oportunista",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_agente_validar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_ip inet, p_travar_estacao boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_pareamento_gerar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_nome text, p_estacao_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_uso_pacote",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pacote_id uuid, p_agendamento_id uuid, p_observacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "estornar_uso_pacote",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_uso_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "rotisseria_video_autorizado",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_nome text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "bar_produto_componente_valida",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_cardapio_extras",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_admin boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_unidade_padrao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "u text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_configurar_mesas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_quantidade integer, p_taxa_servico_padrao_percentual numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_pagar_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_status text, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_pagar_preparar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_despesa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "maria_prod_fmt",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "k text, v text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_funcionarios_nomes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_autorizacao_limite",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_chave text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_abrir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid, p_pessoas integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_autorizacao_falha_registrar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_chave text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_caixa_fechar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_caixa_id uuid, p_valor_contado numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_adicionar_pessoas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid, p_quantidade integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_garcons_preparar_criacao",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_corrigir_pessoas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid, p_pessoas_total integer, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_garcom_autorizar_alvo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_alvo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_pareamento_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pareamento_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "bar_venda_recalcular_forma_pagamento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_venda_id uuid, p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_pedido_item_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_item_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_produtos_definir_destino_em_lote",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto_ids uuid[], p_destino_operacional text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "bar_produtos_auto_provisionar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_pagamento_estornar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pagamento_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_produto_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_produto_id uuid, p_tipo text, p_destino_operacional text, p_ativo_cardapio boolean, p_componentes jsonb, p_grupos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_cardapio_extras_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "bar_produto_composto_excluir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_confirmar boolean, p_nome_confirmado text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_produto_composto_excluir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_confirmar boolean, p_nome_confirmado text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_relatorio_itens_comerciais",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_data_inicio date, p_data_fim date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_relatorio_produtos_fisicos_consumidos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_data_inicio date, p_data_fim date, p_produto_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comanda_resumo_financeiro",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_mesa_abrir_interna",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_mesa_id uuid, p_pessoas integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_comanda_saldo_calcular",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda_id uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_comanda_finalizar_venda",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda_id uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_sandbox_pedidos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_order_id text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_pedido_lancar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid, p_itens jsonb, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_cambio_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_taxa numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_configurar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_listar_empresas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_desktop_catalogo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_recurso text, p_apos uuid, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_desktop_contexto",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_garcom_permissoes_padrao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_auditoria_minha",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_garcons_ator",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ator uuid, OUT o_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_acao_responder",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao_id uuid, p_decisao text, p_texto text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_bar_analise",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_foco text, p_inicio date, p_fim date, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_cliente_detalhe",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_busca text, p_dias integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "admin_validar_cadastro_documental",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "d jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_garcom_excluir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_ler_cadastro_documental",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_sandbox_pedidos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_order_id text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_garcons_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "normalizar_login",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_valor text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_desvincular",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_renovar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_nova_credencial_hash text, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_salvar_cadastro_documental",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_dados jsonb, p_comercial jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_garcom_vincular",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_user_id uuid, p_nome text, p_usuario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_garcom_atualizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_nome text, p_usuario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "cpf_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_cpf text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_resolver_cliente",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p_id uuid, p_busca text, OUT o_id uuid, OUT o_candidatos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_empresa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "nome_empresa text, nome_responsavel text, email_empresa text, usuario_proprietario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "usuarios_vincular",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_user_id uuid, p_nome text, p_permissoes text[], p_usuario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "usuarios_atualizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_nome text, p_ativo boolean, p_permissoes text[], p_usuario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_guardar_alteracao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, event_id uuid, n jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "venda_mista_validar_pagamentos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_pagamentos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_99food_sandbox_worker",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "registrar_venda_mista",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_itens jsonb, p_pagamentos jsonb, p_cpf_nota text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_configuracao_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_destino_definir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_destino text, p_impressora_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_historico",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_99food_sandbox_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_sandbox_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_t",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb, k text, maxlen integer, label text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_n",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb, k text, lo numeric, hi numeric, label text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_d",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb, k text, label text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_u",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb, k text, label text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_cpf_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_gtin_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_brl",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_dtbr",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_digitos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p jsonb, k text, rotulo text, tams integer[], preencher boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_prod_ordem",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_param",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_nome text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_texto_limpo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_texto text, p_max integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_enum_normalizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_valor jsonb, p_padrao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_hex_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_texto text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_instalacao_valida",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_texto text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_inet_seguro",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_texto text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_pareamento_consultar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pareamento_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_estacoes_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_estacao_renomear",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_estacao_id uuid, p_nome text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_estacao_revogar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_estacao_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_varredura_solicitar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_estacao_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "notas_entrada_produtos_vinculados",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_fornecedor uuid, p_codigos text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_parear",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_codigo text, p_credencial_hash text, p_instalacao text, p_nome_computador text, p_sistema text, p_versao text, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "rotisseria_rpc",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_listar_rotisseria_modulos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_pareamento_verificar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_heartbeat",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_versao text, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_sincronizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_impressoras jsonb, p_versao text, p_nome_computador text, p_sistema text, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "admin_listar_rotisseria_modulos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_limite_consumir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_chave text, p_max integer, p_janela_segundos integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "pdv_comandas_garantir_posicoes",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa_id uuid, p_quantidade integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_resumo_vendas_hoje",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_conciliar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_receber",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_pedido uuid, p_valor numeric, p_forma text, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_preparacao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_vinculo_validar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixas_proteger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_pode_operar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_resumo_vendas_ontem",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_resumo_vendas_mes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_formas_pagamento_mes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_produtos_mais_vendidos_mes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_estoque_baixo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_estoque_zerado",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_buscar_produto",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_ultimas_vendas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "pdv_hoje",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "ultimo_dia_do_mes",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_data date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "sem_acentos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_texto text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "pdv_comandas_semear_nova_empresa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comandas_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_abrir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_cliente_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_item_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_item_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_sessao_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_receber_receber",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_titulos uuid[], p_pagamentos jsonb, p_chave_idempotencia text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_receber_resumo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_receber_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_titulo_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_receber_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_cliente_id uuid, p_status text, p_vencimento_ate date, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_ranking_produtos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dias integer, p_limite integer, p_ordem text",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_comparar_produtos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produtos text[], p_dias integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_produto_por_dia_semana",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto text, p_dias integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_pagamento_por_semana",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_forma_pagamento text, p_semanas integer",
+      "configuration": [
+        "search_path=public, private"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_json",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_caixa caixas",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_pode_ver",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_nome_usuario",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_exigir_aberto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_tipo_validar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "caixa_calcular",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_caixa caixas",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_sandbox_disparar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_sandbox_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_atual",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_saldo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_sessao uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_abrir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text, p_valor_inicial numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_payload",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_normal jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_caixa_resumo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_caixa caixas",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "contas_receber_tipo_caixa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_titulo uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_finalizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_sessao_id uuid, p_chave_idempotencia text, p_pagamentos jsonb, p_nota_prazo boolean, p_cpf_nota text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_detalhe",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_caixa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_vincular_normalizado",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, n jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_impressao_pronta",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_job_param",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_nome text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_job_backoff",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tentativas integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_job_criar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_destino text, p_tipo text, p_chave text, p_titulo text, p_payload jsonb, p_criado_por uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_job_reciclar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "taxas_pagamento_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ativo boolean, p_regras jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "taxas_pagamento_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_consolidar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_sessao uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "rotisseria_receber",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_dados jsonb, p_dispositivo uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_imprimir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido text, reimprimir boolean, chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "taxas_proteger_despesa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "taxas_consolidar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, d date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_job_concluir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_job_id uuid, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "taxas_registrar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_origem text, p_id uuid, p_meta jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "taxas_reverter",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_job_falhar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_job_id uuid, p_erro_codigo text, p_erro_mensagem text, p_definitivo boolean, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_importar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_pago",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_venda",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "contas_pagar_definir_origem",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_despesa uuid, p_origem text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_job_reenfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_job_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_recibo_venda_enfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda_id uuid, p_reimpressao boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_teste_enfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_destino text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_exigir_servidor",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "caixa_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text, p_de date, p_ate date, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_definir_segredo_hash",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_hash text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_exigir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_perm text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_recibo_bar_enfileirar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pagamento_id uuid, p_reimpressao boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_config_efetiva",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_preco_vigente",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modelo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_calcular_custo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_entrada bigint, p_cached bigint, p_saida bigint, p_preco maria_precos_modelo",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_auditar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_user uuid, p_evento text, p_acao uuid, p_tipo text, p_params jsonb, p_resultado jsonb, p_confirmada boolean, p_erro text, p_interacao uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_auditoria_imutavel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_mes_ref",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ts timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_norm",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_lim",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p integer, p_def integer, p_max integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_empresa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_uso_iniciar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_interacao_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "rotisseria_rpc",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_foto_pode_inserir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_nome text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "florest_autorizacao_emitir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_solicitante uuid, p_autorizador uuid, p_operacao text, p_alvo uuid, p_parametros jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_impressao_modulo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulo text, p_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_mesa_fisica_guardar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_impressao_permissao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_permissao text, p_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "impressao_destino_limpar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_destino text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_financeiro_resumo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_de date, p_ate date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_resolver",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_itens jsonb, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_total",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_caixa_calcular",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_caixa caixas",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_produto_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_produto_id uuid, p_tipo text, p_destino_operacional text, p_ativo_cardapio boolean, p_componentes jsonb, p_grupos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_imprimir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid, p_lote uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_base_estoque",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p_ts timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,authenticated=X/postgres}",
+      "name": "maria_resolver_produto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p_id uuid, p_busca text, OUT o_id uuid, OUT o_candidatos jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": null,
+      "name": "maria_prod_rotulo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "k text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_consolidar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_99food_operacao_worker",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_servico_atualizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_reimprimir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid, p_lote uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_impressao_estado",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_99food_operacao_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_operacao_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_99food_operacao_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_proteger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_rpc",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_financeiro_detalhe",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_detalhe",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_meses integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_plano_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_codigo text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_planos_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_mesa_relatorio",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_empresa uuid, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "cpf_cnpj_valido",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_documento text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_sandbox_imprimir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido text, p_normalizado jsonb, chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_preco_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_modelo text, p_entrada numeric, p_cached numeric, p_saida numeric, p_vigente_desde timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "admin_maria_precos_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_acao_pendente_atual",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_acao_preparar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text, p_params jsonb, p_interacao_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_whatsapp_pronto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_cardapio_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_clientes_buscar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_clientes_ranking",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dias integer, p_limite integer, p_ordem text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_99food_sandbox_imprimir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid, p_pedido text, p_normalizado jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_clientes_situacao",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text, p_dias integer, p_min_compras integer, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_comparar_clientes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_clientes text[], p_dias integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "impressao_agente_jobs_reservar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_agente_id uuid, p_credencial_hash text, p_instalacao text, p_limite integer, p_ip inet",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_cardapio_publico",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_token text, p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_ncm_ok",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_cfop_ok",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_99food_producao_disparar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_comparar_periodos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_a_inicio date, p_a_fim date, p_b_inicio date, p_b_fim date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_contas_pagar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dias_a_frente integer, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_fiscal_saldo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda_id uuid, p_empresa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_unidade_normalizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_unidade_padrao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_historico_trava_fiscal",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_despesas_agrupadas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_inicio date, p_fim date, p_agrupar text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_despesas_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_status text, p_inicio date, p_fim date, p_base_data text, p_categoria text, p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_estoque_analise",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_foco text, p_dias integer, p_limite integer, p_cobertura_dias integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_reservar_numero_documento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_documento_fiscal_id uuid, p_serie text, p_c_nf text, p_tp_amb text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_financeiro_resumo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_inicio date, p_fim date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_panorama",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_inicio date, p_fim date",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_whatsapp_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_reservar_numero_documento",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid, p_serie text, p_c_nf text, p_tp_amb text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_pet_agenda",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_inicio date, p_fim date, p_status text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_pet_historico",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_pet_id uuid, p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_whatsapp_estado",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_pet_pacotes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_situacao text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_pet_retorno",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_dias integer, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_whatsapp_repetir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_chave uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_produto_detalhe",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_produto_id uuid, p_busca text, p_dias integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_uso_atual",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_consulta_registrar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_documento_fiscal_id uuid, p_usuario_id uuid, p_lock_token uuid, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_cst_ok",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text, p_regime text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_consulta_conciliar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_consulta_id uuid, p_xml text, p_xml_divergencias jsonb, p_pdf text, p_xml_url text, p_pdf_url text, p_dh_recebimento timestamp with time zone, p_id_dfe text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "maria_uso_finalizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_interacao_id uuid, p_status text, p_operacao text, p_chamadas integer, p_tokens_entrada bigint, p_tokens_saida bigint, p_tokens_cached bigint, p_tokens_total bigint, p_modelo text, p_ferramentas text[], p_erro_codigo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_acao_executar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p_uid uuid, p_acao_id uuid, p_tipo text, p jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_acao_normalizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p_tipo text, p jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_acao_bloqueio",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_acoes_permitidas",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_acao_requisitos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tipo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_interpretar_resposta",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "maria_prod_campos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_emp uuid, p jsonb, p_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "pdv_produtos_consultar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ids uuid[], p_gtins text[], p_codigo text, p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_ifood_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_empresa uuid, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_unidade_sensivel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_produto uuid, p_pacote boolean, p_granel boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_regime_info",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "notas_entrada_produtos_buscar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_termo text, p_pagina integer, p_gtins text[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_contingencia_transmissao_iniciar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_motor text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_importar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_contingencia_aplicar_resultado",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_lease_token uuid, p_origem text, p_resultado jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_central_artes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_salvar jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_validar_itens",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_normal jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_evento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_evento uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_corrigir_produtos_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_corrigir_produtos_sugestoes",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_campo text, p_busca text, p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_corrigir_produtos_salvar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_alteracoes jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_pendencias",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ncm text, p_cfop text, p_cst_csosn text, p_origem text, p_unidade text, p_regime text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fcp_avisos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_cfop text, p_cst_csosn text, p_regime text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_telefone_canonico",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_telefone text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_consumidor_confirmado",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_proteger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesas_juntar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_origem_id uuid, p_mesa_destino_numero integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_consulta_iniciar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_consulta_iniciar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_liberacao_avaliar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_liberacao_elegibilidade",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_xjust_valida",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_x text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_montar_chave",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_cuf text, p_aamm text, p_cnpj text, p_serie integer, p_nnf integer, p_cnf text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_prazo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ts timestamp with time zone, p_uf text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_chave_valida",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_chave text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_transicao_ok",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_de text, p_para text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_liberar_tentativa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_documento_fiscal_id uuid, p_observacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_liberar_tentativa",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid, p_observacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_bloquear_desbloqueio",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_consultas_append_only",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_parametros_historico",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_cuf",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_uf text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_documentos_pesquisar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_numero_nota text, p_numero_venda text, p_valor numeric, p_status text, p_data_ini date, p_data_fim date, p_cliente text, p_cpf text, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_pendentes_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_limite integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_juncoes_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_imprimir",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid, p_lote uuid, p_reimpressao boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_iniciar_documento",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_ativar_por_falha",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_whatsapp_guard",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_duas_vias",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_id uuid, p_e uuid, p_lote uuid, p_reimpressao boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_tick",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_cardapio_catalogo",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pagina integer, busca text, administrativo boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_cardapio_validar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, entrada jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_cardapio_publico",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_token text, p_dados jsonb, p_chave uuid, p_ip text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "bar_cardapio_publico",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_token text, p_dados jsonb, p_chave uuid, p_ip text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_cardapio_pagar_valor",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda_id uuid, p_valor numeric, p_formas jsonb, p_idempotencia uuid, p_desconto numeric, p_acrescimo numeric, p_taxa_servico numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "bar_cardapio_admin",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_cardapio_admin",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_no_payload",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_no jsonb, p_total numeric, p_emitir boolean, p_nivel integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_payload",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid, p_normal jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_pedidos_data",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_data date, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_vendas_canais",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_inicio date, p_fim date, p_origem text, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_ativar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_motivo_codigo text, p_justificativa text, p_cenario text, p_dh_inicio timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_encerrar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_contingencia_id uuid, p_observacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_reconciliacao_gerar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_contingencia_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_status",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_marcar_danfe_impresso",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid, p_via_arquivada boolean, p_dispositivo text, p_origem text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_registrar_falha_impressao",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid, p_motivo text, p_dispositivo text, p_origem text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_regenerar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid, p_observacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_descartar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_status text[], p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_obter_xml",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ctg_documento_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_reconciliacao_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_contingencia_id uuid, p_situacao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_contingencia_reconciliacao_resolver",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id uuid, p_resolucao text, p_observacao text, p_protocolo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_contingencia_registrar_preparo",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_xml text, p_identidade jsonb, p_qr_url text, p_motor text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_log",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_ctg uuid, p_doc uuid, p_tipo text, p_resultado text, p_motor text, p_http integer, p_cstat text, p_xmotivo text, p_nprot text, p_detalhe jsonb, p_dispositivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_identidade",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_d fiscal_contingencia_documentos",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_guard_reserva",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_doc uuid, p_tp_amb text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_reconciliacao_gerar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_ctg uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_dh_texto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ts timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_doc_protege",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_tentativas_append_only",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_parametros_historico",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_sync_documento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_config_trigger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_falha_tecnica",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_tent jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_chave_dv",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_base text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comandas_resumos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_ids uuid[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_estado",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "impressao_encerrar_vencidos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_produto_trigger",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_atualizacao",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_revisao text, p_catalogo_revisao text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_empresa uuid, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_relatorio_dados",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_tipo text, p_inicio date, p_fim date, p_caixa uuid, p_produtos uuid[]",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_desktop_sincronizar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_id_local uuid, p_caixa_id uuid, p_pedido jsonb, p_criada_em timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_enfileirar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_garcons_dono",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_ator uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_garcom_vincular",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_ator uuid, p_user_id uuid, p_nome text, p_usuario text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ferramentas",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_repetir",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_travar_mesa_da_comanda",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comanda_pagar_valor",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_valor numeric, p_formas jsonb, p_idempotencia uuid, p_desconto numeric, p_acrescimo numeric, p_taxa_servico numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_reabertura_validar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_reabertura_guardar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_reabertura_snapshot",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_pedido_enviar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_itens jsonb, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "bar_reabertura_sincronizar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_comanda uuid, p_empresa uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_encerrar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_historico_mesa_editar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_acao text, p_dados jsonb, p_motivo text, p_idempotencia uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_fechar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "gastronomia_ifood_homologacao_worker",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_acao text, p_empresa uuid, p_dados jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_comanda_pagar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_comanda_id uuid, p_item_ids uuid[], p_formas jsonb, p_desconto numeric, p_acrescimo numeric, p_taxa_servico numeric, p_pessoas_liberadas integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_dados",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "d jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_local",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_linhas",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "d jsonb, via text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "mesas_produtos_recebimentos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulo text, p_conta uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "mesas_produtos_saldos",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_modulo text, p_conta uuid, p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_ctg_auto_aplicar_resultado",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_empresa_id uuid, p_ctg_documento_id uuid, p_lease_token uuid, p_resultado jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "mesas_pagamento_produtos",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_modulo text, p_acao text, p_atendimento_id uuid, p_dados jsonb, p_chave uuid",
+      "configuration": [
+        "search_path=\"\"",
+        "lock_timeout=5s"
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_motor_apto",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "fiscal_contingencia_definir_capacidades",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_motor text, p_capacidades jsonb, p_evidencia text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_ctg_auto_encerrar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_consulta_iniciar_emp",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_empresa uuid, p_documento_fiscal_id uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_negociacao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "d jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_resposta",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "n jsonb, acao text, p jsonb",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "bar_mesa_cancelar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_mesa_id uuid, p_motivo text",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_catalogo_disparar",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": null,
+      "name": "produtos_proteger_situacao",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_disponivel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "regras jsonb, momento timestamp with time zone",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_historico_alterar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid, p_itens jsonb, p_pagamentos jsonb, p_cliente uuid, p_excluir boolean",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_historico_detalhar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_venda uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_historico_listar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "fiscal_config_nova_empresa",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "pdv_comanda_item_adicionar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_sessao_id uuid, p_produto_id uuid, p_quantidade numeric",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_painel",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "p_e uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_emissao_caixa_ler",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "name": "fiscal_emissao_caixa_obter",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "pdv_produtos_buscar",
+      "owner": "postgres",
+      "schema": "public",
+      "arguments": "p_busca text, p_limite integer, p_offset integer",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "name": "gastronomia_ifood_cancelamento",
+      "owner": "postgres",
+      "schema": "private",
+      "arguments": "e uuid, pedido uuid",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": false
+    }
+  ],
+  "sequences": [
+    {
+      "name": "florest_function_backups_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "private",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "itens_venda_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "notas_entrada_itens_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "documentos_fiscais_eventos_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "florest_outbox_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "pdv_comandas_itens_seq_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "maria_precos_modelo_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "maria_auditoria_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "fiscal_produto_historico_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "fiscal_parametros_consulta_historico_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "fiscal_contingencia_parametros_historico_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "fiscal_contingencia_tentativas_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    },
+    {
+      "name": "gastronomia_eventos_id_seq",
+      "cycle": false,
+      "owner": "postgres",
+      "schema": "public",
+      "data_type": "bigint",
+      "max_value": 9223372036854776000,
+      "min_value": 1,
+      "cache_size": 1,
+      "start_value": 1,
+      "increment_by": 1
+    }
+  ]
+}

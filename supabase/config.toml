@@ -1,10 +1,110 @@
+# Configuração das funções publicadas, conferida em 30/11/2026.
+# Não contém credenciais e não executa publicação automaticamente.
+
 [functions.gastronomia-cardapio]
 verify_jwt = false
-[functions.gastronomia-whatsapp]
-verify_jwt = false
+entrypoint = "./functions/gastronomia-cardapio/index.ts"
 
-[functions.rotisseria-cardapio]
+[functions.fiscal-definir-ambiente]
+verify_jwt = true
+entrypoint = "./functions/fiscal-definir-ambiente/index.ts"
+
+[functions.gastronomia-ifood]
 verify_jwt = false
+entrypoint = "./functions/gastronomia-ifood/index.ts"
+
+[functions.florest-login]
+verify_jwt = false
+entrypoint = "./functions/florest-login/index.ts"
+
+[functions.florest-sync]
+verify_jwt = false
+entrypoint = "./functions/florest-sync/index.ts"
+
+[functions.fiscal-upload-certificado]
+verify_jwt = true
+entrypoint = "./functions/fiscal-upload-certificado/index.ts"
+
+[functions.florest-autorizar-operacao]
+verify_jwt = true
+entrypoint = "./functions/florest-autorizar-operacao/index.ts"
+
+[functions.gastronomia-99food-sandbox]
+verify_jwt = false
+entrypoint = "./functions/gastronomia-99food-sandbox/index.ts"
+
+[functions.maria-chat]
+verify_jwt = true
+entrypoint = "./functions/maria-chat/index.ts"
 
 [functions.bar-cardapio]
 verify_jwt = false
+entrypoint = "./functions/bar-cardapio/index.ts"
+
+[functions.fiscal-emitir-documento]
+verify_jwt = true
+entrypoint = "./functions/fiscal-emitir-documento/index.ts"
+
+[functions.distgestor-usuarios]
+verify_jwt = true
+entrypoint = "./functions/distgestor-usuarios/index.ts"
+
+[functions.rotisseria-cardapio]
+verify_jwt = false
+entrypoint = "./functions/rotisseria-cardapio/index.ts"
+
+[functions.fiscal-xml-contador-automatico]
+verify_jwt = false
+entrypoint = "./functions/fiscal-xml-contador-automatico/index.ts"
+
+[functions.fiscal-configurar-emitente]
+verify_jwt = true
+entrypoint = "./functions/fiscal-configurar-emitente/index.ts"
+
+[functions.fiscal-xml-contador]
+verify_jwt = true
+entrypoint = "./functions/fiscal-xml-contador/index.ts"
+
+[functions.gastronomia-99food]
+verify_jwt = false
+entrypoint = "./functions/gastronomia-99food/index.ts"
+
+[functions.fiscal-contingencia]
+verify_jwt = false
+entrypoint = "./functions/fiscal-contingencia/index.ts"
+
+[functions.fiscal-consultar-documento]
+verify_jwt = true
+entrypoint = "./functions/fiscal-consultar-documento/index.ts"
+
+[functions.fiscal-nfe55]
+verify_jwt = true
+entrypoint = "./functions/fiscal-nfe55/functions/fiscal-nfe55/index.ts"
+
+[functions.florest-print-agent]
+verify_jwt = false
+entrypoint = "./functions/florest-print-agent/index.ts"
+
+[functions.gastronomia-whatsapp]
+verify_jwt = false
+entrypoint = "./functions/gastronomia-whatsapp/index.ts"
+
+[functions.florest-admin-usuarios-remoto]
+verify_jwt = false
+entrypoint = "./functions/florest-admin-usuarios-remoto/index.ts"
+
+[functions.gastronomia-garcons]
+verify_jwt = true
+entrypoint = "./functions/gastronomia-garcons/index.ts"
+
+[functions.florest-notificar]
+verify_jwt = true
+entrypoint = "./functions/florest-notificar/index.ts"
+
+[functions.fiscal-cancelar-documento]
+verify_jwt = true
+entrypoint = "./functions/fiscal-cancelar-documento/index.ts"
+
+[functions.gastronomia-99food-sandbox-aceite]
+verify_jwt = false
+entrypoint = "./functions/gastronomia-99food-sandbox-aceite/index.ts"

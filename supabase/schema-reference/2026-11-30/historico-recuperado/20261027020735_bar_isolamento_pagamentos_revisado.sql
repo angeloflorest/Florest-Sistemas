@@ -1,0 +1,33 @@
+BEGIN;
+SET LOCAL lock_timeout='5s';
+SET LOCAL statement_timeout='30s';
+DO $correcao$
+DECLARE original text;
+BEGIN
+ IF md5(pg_get_functiondef('private.gastronomia_mesa_fisica_guardar()'::regprocedure))<>'eba80ce5543e5ed67cafd2a363371b75' THEN RAISE EXCEPTION 'Base alterada: gastronomia_mesa_fisica_guardar. Recomparar sem remover a guarda.'; END IF;
+ IF md5(pg_get_functiondef('public.gastronomia_rpc(text,jsonb,uuid)'::regprocedure))<>'8229cd9af52dc997eb77ad46d511abb1' THEN RAISE EXCEPTION 'Base alterada: gastronomia_rpc. Recomparar sem remover a guarda.'; END IF;
+ IF md5(pg_get_functiondef('public.gastronomia_cardapio_publico(text,text,jsonb,uuid)'::regprocedure))<>'af18551e4039cf0f27dc0cd3e8929f60' THEN RAISE EXCEPTION 'Base alterada: gastronomia_cardapio_publico. Recomparar sem remover a guarda.'; END IF;
+ IF md5(pg_get_functiondef('public.bar_comanda_pagamentos_listar(uuid)'::regprocedure))<>'46a8a3b477d99b5a3eb0688cf84c3321' THEN RAISE EXCEPTION 'Base alterada: bar_comanda_pagamentos_listar. Recomparar sem remover a guarda.'; END IF;
+ original:=pg_get_functiondef('private.gastronomia_mesa_fisica_guardar()'::regprocedure);
+ original:=replace(original,$antes$NEW.empresa_id::text||':mesa-fisica:'||NEW.numero$antes$,$depois$NEW.empresa_id::text||':bar:mesa:'||NEW.id$depois$);
+ original:=replace(original,$antes$IF EXISTS(SELECT 1 FROM public.gastronomia_atendimentos a JOIN public.gastronomia_mesas m ON m.id=a.mesa_id AND m.empresa_id=a.empresa_id WHERE a.empresa_id=NEW.empresa_id AND m.numero=NEW.numero AND a.estado='aberto') THEN RAISE EXCEPTION 'Mesa física já ocupada na Gastronomia.'; END IF;$antes$,$depois$-- Ocupação independente: o vínculo do Bar usa empresa_id, mesa_id e comanda_atual_id.$depois$);
+ IF position('CREATE OR REPLACE FUNCTION private.gastronomia_mesa_fisica_guardar(' in original)<>1 OR md5(original)<>'a2bdc346b94f79bcfc92710b5d6ba862' THEN RAISE EXCEPTION 'Definição final inesperada: gastronomia_mesa_fisica_guardar. Nenhuma aplicação parcial.'; END IF;
+ EXECUTE original;
+ original:=pg_get_functiondef('public.gastronomia_rpc(text,jsonb,uuid)'::regprocedure);
+ original:=replace(original,$antes$e::text||':mesa-fisica:'||r.numero$antes$,$depois$e::text||':gastronomia:mesa:'||r.id$depois$);
+ original:=replace(original,$antes$e::text||':mesa-fisica:'||n$antes$,$depois$e::text||':gastronomia:mesa:'||alvo$depois$);
+ original:=replace(original,$antes$IF EXISTS(SELECT 1 FROM public.bar_mesas WHERE empresa_id=e AND numero=n AND status='ocupada') THEN RAISE EXCEPTION 'Mesa física já ocupada no Bar.'; END IF;$antes$,$depois$-- Mesas do Bar com o mesmo número pertencem a outra operação.$depois$);
+ original:=replace(original,$antes$ OR EXISTS(SELECT 1 FROM public.bar_mesas bm WHERE bm.empresa_id=e AND bm.numero=(y->>'numero')::integer AND bm.status='ocupada')$antes$,$depois$$depois$);
+ IF position('CREATE OR REPLACE FUNCTION public.gastronomia_rpc(' in original)<>1 OR md5(original)<>'f9b293135ee9cc61474d4b95ebf7a86d' THEN RAISE EXCEPTION 'Definição final inesperada: gastronomia_rpc. Nenhuma aplicação parcial.'; END IF;
+ EXECUTE original;
+ original:=pg_get_functiondef('public.gastronomia_cardapio_publico(text,text,jsonb,uuid)'::regprocedure);
+ original:=replace(original,$antes$l.empresa_id::text||':mesa-fisica:'||n$antes$,$depois$l.empresa_id::text||':gastronomia:mesa:'||l.mesa_id$depois$);
+ original:=replace(original,$antes$IF EXISTS(SELECT 1 FROM public.bar_mesas WHERE empresa_id=l.empresa_id AND numero=n AND status='ocupada') THEN RAISE EXCEPTION 'Mesa ocupada em outra operação. Chame o atendimento.'; END IF;$antes$,$depois$-- O token identifica exclusivamente a mesa da Gastronomia nesta empresa.$depois$);
+ IF position('CREATE OR REPLACE FUNCTION public.gastronomia_cardapio_publico(' in original)<>1 OR md5(original)<>'b85390855efec66945b822b1eb7938f4' THEN RAISE EXCEPTION 'Definição final inesperada: gastronomia_cardapio_publico. Nenhuma aplicação parcial.'; END IF;
+ EXECUTE original;
+ original:=pg_get_functiondef('public.bar_comanda_pagamentos_listar(uuid)'::regprocedure);
+ original:=replace(original,$antes$jsonb_build_object('forma_pagamento', f.forma_pagamento, 'valor', f.valor)$antes$,$depois$jsonb_build_object('forma_pagamento', f.forma_pagamento, 'valor', f.valor, 'pagamento_id', p.id, 'criado_por', p.criado_por, 'operador_nome', (SELECT pf.nome FROM public.perfis pf WHERE pf.id=p.criado_por AND pf.empresa_id=v_empresa))$depois$);
+ IF position('CREATE OR REPLACE FUNCTION public.bar_comanda_pagamentos_listar(' in original)<>1 OR md5(original)<>'5418b0cf4d8e5d8b0a036e4c83e63a39' THEN RAISE EXCEPTION 'Definição final inesperada: bar_comanda_pagamentos_listar. Nenhuma aplicação parcial.'; END IF;
+ EXECUTE original;
+END $correcao$;
+COMMIT;
