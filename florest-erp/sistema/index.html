@@ -2865,6 +2865,7 @@
 .xmlc-resumo ul{max-height:240px;overflow:auto;margin:8px 0 0;padding-left:20px}
 </style>
 <link rel="stylesheet" href="./rotisseria.css">
+<link rel="stylesheet" href="./express.css">
 <link rel="stylesheet" href="./bar-pedidos.css">
 </head>
 <body>
@@ -3081,6 +3082,7 @@
     <div class="nav-item enabled" data-view="pacotes" id="nav-pacotes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4 8.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><path d="M4 8.5 12 4l8 4.5"/><path d="M12 4v15.5"/></svg></span><span class="nav-label">Pacotes</span></div>
     </div>
     <div id="secao-modulo-gastronomia" class="hidden"><div class="nav-group-label">GASTRONOMIA</div><div class="nav-item enabled" data-view="gastronomia" id="nav-gastronomia"><span class="nav-label">Módulo Gastronomia</span></div></div>
+    <div id="secao-modulo-express" class="hidden"><div class="nav-group-label">EXPRESS</div><div class="nav-item enabled" data-view="express" id="nav-express"><span class="nav-label">Express</span></div></div>
     <div id="secao-modulo-rotisseria" class="hidden"><div class="nav-group-label">ROTISSERIA</div><div class="nav-item enabled" data-view="rotisseria" id="nav-rotisseria"><span class="nav-label">Módulo Rotisseria</span></div></div>
     <div id="secao-modulo-bar" class="hidden">
       <div class="nav-group-label">MÓDULO BAR</div>
@@ -3740,7 +3742,7 @@
           <div class="field"><label for="cp-descricao">Descrição</label><input id="cp-descricao" maxlength="200" required></div>
           <div class="field-row">
             <div class="field"><label for="cp-tipo">Tipo</label><select id="cp-tipo"><option value="unica">Única</option><option value="parcelada">Parcelada</option><option value="recorrente">Recorrente mensal</option></select></div>
-            <div class="field"><label for="cp-origem">Origem financeira</label><select id="cp-origem" required><option value="">Selecione</option><option value="PDV">PDV</option><option value="BAR">Módulo Bar</option><option value="GASTRONOMIA">Gastronomia</option></select></div>
+            <div class="field"><label for="cp-origem">Origem financeira</label><select id="cp-origem" required><option value="">Selecione</option><option value="PDV">PDV</option><option value="BAR">Módulo Bar</option><option value="GASTRONOMIA">Gastronomia</option><option value="EXPRESS">Express</option></select></div>
           </div>
           <div class="field-row">
             <div class="field"><label for="cp-valor" id="cp-valor-rotulo">Valor total</label><input id="cp-valor" inputmode="decimal" placeholder="0,00" required></div>
@@ -4399,6 +4401,7 @@
 #view-gastronomia details.gs-section>summary{cursor:pointer;font-weight:700;padding:10px 0}
 </style>
 <div id="view-rotisseria" class="view hidden"></div>
+<div id="view-express" class="view hidden"></div>
 <div id="view-gastronomia" class="hidden"><div class="view-header"><div><h2>Módulo Gastronomia</h2><p>Mesas, entregas e retiradas no mesmo acompanhamento.</p></div></div><div class="bar-subnav" id="gs-nav"></div><div class="gs-toolbar"><button type="button" class="btn" id="gs-new">Novo atendimento</button><button type="button" class="btn" id="gs-refresh">Atualizar</button><span id="gs-connection" class="gs-meta"></span></div><div id="gs-feedback" role="status"></div><div id="gs-body"></div></div>
 <dialog id="gs-dialog" class="gs-modal"><button type="button" class="gs-close" aria-label="Fechar">Fechar</button><div id="gs-dialog-body"></div></dialog>
 
@@ -7181,6 +7184,7 @@ const recursos = { estoqueMinimo: false, categoria: false, vendaGranel: false, p
 // `podeAcessar`) — a mesma checagem em duas camadas que o próprio banco já aplica via RLS
 // (private.perm_alguma + private.empresa_tem_modulo, Migrations 006/007).
 const MODULOS_ACESSO = [
+ { k:'express_visualizar',view:'express',rotulo:'Express',moduloComercial:'express' },
  { k:'rotisseria_visualizar', view:'rotisseria', rotulo:'Módulo Rotisseria', moduloComercial:'rotisseria' },
  { k: 'gastronomia_visualizar', view: 'gastronomia', rotulo: 'Módulo Gastronomia', moduloComercial: 'gastronomia' },
   { k: 'clientes',      view: 'clientes',      rotulo: 'Clientes' },
@@ -7217,6 +7221,7 @@ const MODULOS_ACESSO = [
 // EXATAMENTE as permissões que private.perm()/private.perm_alguma() já checam no banco
 // (distgestor_migration_016_modulo_bar.sql) — nunca inventar uma chave nova aqui sem também
 // adicioná-la a perfis_permissoes_ck/private.usuarios_modulos() no banco.
+const PERMISSOES_EXPRESS=[{k:'express_lancar',rotulo:'Express — abrir, lançar e entregar'},{k:'express_caixa',rotulo:'Express — receber, caixa e histórico'},{k:'express_configurar',rotulo:'Express — configurar produtos e mesas'},{k:'express_cancelar',rotulo:'Express — cancelar e estornar'}];
 const PERMISSOES_ROTISSERIA=[{k:'rotisseria_lancar',rotulo:'Rotisseria — abrir comandas e lançar produtos'},{k:'rotisseria_caixa',rotulo:'Rotisseria — caixa e histórico de vendas'},{k:'rotisseria_configurar',rotulo:'Rotisseria — configurações'}];
 const PERMISSOES_GASTRONOMIA = [{"k":"gastronomia_mesas","rotulo":"Gastronomia — mesas"},{"k":"gastronomia_pedidos","rotulo":"Gastronomia — pedidos"},{"k":"gastronomia_producao","rotulo":"Gastronomia — producao"},{"k":"gastronomia_expedicao","rotulo":"Gastronomia — expedicao"},{"k":"gastronomia_caixa","rotulo":"Gastronomia — caixa"},{"k":"gastronomia_configurar","rotulo":"Gastronomia — configurar"},{"k":"gastronomia_cancelar","rotulo":"Gastronomia — cancelar"},{"k":"gastronomia_estornar","rotulo":"Gastronomia — estornar"}];
 const PERMISSOES_BAR_DETALHE = [
@@ -7243,6 +7248,7 @@ const PERMISSOES_BAR_DETALHE = [
 //   chave     -> nome do módulo em private.empresa_tem_modulo('<chave>') (banco)
 //   secaoId   -> id do <div> do menu lateral que agrupa o rótulo + os itens daquele módulo
 const MODULOS_COMERCIAIS = [
+ { chave:'express',secaoId:'secao-modulo-express' },
  { chave:'rotisseria',secaoId:'secao-modulo-rotisseria' },
  { chave: 'gastronomia', secaoId: 'secao-modulo-gastronomia' },
   { chave: 'pet', secaoId: 'secao-modulo-pet' },
@@ -7290,6 +7296,7 @@ async function carregarModulosComerciais(){
     resultado[m.chave] = await empresaTemModulo(m.chave);
   }
   modulosComerciais = resultado;
+  const exOrigem=document.querySelector('#cp-origem option[value="EXPRESS"]');if(exOrigem){exOrigem.hidden=exOrigem.disabled=!resultado.express;}
   const gsOrigem=document.querySelector('#cp-origem option[value="GASTRONOMIA"]');if(gsOrigem){gsOrigem.hidden=gsOrigem.disabled=!resultado.gastronomia;}
 }
 
@@ -7636,6 +7643,7 @@ $('form-login-legado').addEventListener('submit', async (e) => {
 // ---------- Logout ----------
 $('btn-logout').addEventListener('click', async () => {
   rotisseriaApp?.stop();
+  expressApp?.stop();
   barPedidosApp?.stop();
   await supabase.auth.signOut();
   acesso = { userId: null, papel: 'proprietario', permissoes: [], ativo: true };
@@ -7823,7 +7831,7 @@ function aplicarAcessoNaTela(){
 }
 
 function primeiroModuloPermitido(exceto){
-  const ordem = ['pdv', 'clientes', 'produtos', 'estoque', 'fornecedores', 'notas_entrada', 'financeiro', 'fiscal', 'relatorios', 'configuracoes', 'usuarios', 'maria_acessar', 'rotisseria_visualizar'];
+  const ordem = ['pdv', 'clientes', 'produtos', 'estoque', 'fornecedores', 'notas_entrada', 'financeiro', 'fiscal', 'relatorios', 'configuracoes', 'usuarios', 'maria_acessar', 'rotisseria_visualizar', 'express_visualizar'];
   const k = ordem.find(m => m !== exceto && podeAcessar(m));
   return k ? MODULOS_ACESSO.find(m => m.k === k).view : null;
 }
@@ -7845,7 +7853,7 @@ function irParaTelaInicial(){
 
 // ---------- Usuários e Acessos ----------
 const ROTULO_MODULO = Object.fromEntries(
-  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]))
+  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]),PERMISSOES_EXPRESS.map(p=>[p.k,p.rotulo]))
 );
 let usuariosLista = [];
 
@@ -7904,6 +7912,7 @@ function usuarioMsg(html, tipo = 'error'){
 const DETALHES_PERMISSOES_USUARIO = {
   bar: PERMISSOES_BAR_DETALHE,
   gastronomia: PERMISSOES_GASTRONOMIA,
+  express: PERMISSOES_EXPRESS,
   rotisseria: PERMISSOES_ROTISSERIA,
 };
 
@@ -10073,6 +10082,12 @@ function mariaAbrir(){
 })();
 
 // ---------- Navegação entre módulos ----------
+let expressApp;
+async function iniciarExpress(){
+ const {criarExpress}=await import('./express.js');
+ expressApp ||= criarExpress({supabase,acessoAtual:()=>acesso,perguntarCupom:perguntarCupomVenda,prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),abrirProdutos:()=>abrirView('produtos'),abrirFiscal:()=>abrirView('fiscal'),abrirFinanceiro:()=>abrirView('financeiro'),abrirImpressoras:()=>abrirView('configuracoes')});
+ return expressApp.start();
+}
 let rotisseriaApp;
 function iniciarRotisseria(){
  rotisseriaApp ||= criarRotisseria({supabase,perguntarCupom:perguntarCupomVenda,acessoAtual:()=>acesso,emitirNFCe:chamarEmissaoRealNFCe,mensagemFiscal:mensagemResultadoFiscal,fiscalPermitido:fiscalEmissaoCaixaPermitida,abrirImpressoras:()=>{if(!podeAcessar('configuracoes'))throw Error('O cadastro de impressoras exige acesso às Configurações do ERP. Solicite ao proprietário.');abrirView('configuracoes');},prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),
@@ -10081,6 +10096,7 @@ function iniciarRotisseria(){
  return rotisseriaApp.start();
 }
 const CARREGADORES_VIEW = {
+ 'express':()=>iniciarExpress(),
  'rotisseria':()=>iniciarRotisseria(),
   'clientes': () => carregarClientes(),
   'produtos': () => carregarProdutos(1),
@@ -10110,6 +10126,7 @@ function abrirView(view, filaNfe55 = null){
   const cfgAcessoView = MODULOS_ACESSO.find(m => m.view === view);
   if(!cfgAcessoView || !podeAcessar(cfgAcessoView.k)) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
+  if(view !== 'express') expressApp?.stop();
   if(view !== 'bar') barPedidosApp?.stop();
   viewAtual = view;                                   // MARIA flutuante: decide se aparece nesta tela
   atualizarMariaFlutuante();
@@ -14873,7 +14890,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ---- Relatório "Controle de caixa" (Central de Relatórios) ----
 async function relatorioControleCaixa(filtros){
-  const tipo = filtros.tipoCaixa === 'PDV' || filtros.tipoCaixa === 'BAR' ? filtros.tipoCaixa : null;
+  const tipo = ['PDV','BAR','EXPRESS'].includes(filtros.tipoCaixa) ? filtros.tipoCaixa : null;
   const { data, error } = await supabase.rpc('caixa_listar', { p_tipo: tipo, p_de: filtros.dataInicio, p_ate: filtros.dataFim, p_limite: 500 });
   if(error) throw new Error(cxMsgErro(error, 'Não foi possível consultar os caixas.'));
   const itens = (data && data.itens) || [];
@@ -16387,7 +16404,7 @@ async function cpCarregar(){
     $('cp-alerta').textContent=String(data.vencidas||0)+' conta(s) vencida(s) e '+String(data.proximas||0)+' a vencer nos próximos 7 dias.';
     $('cp-lista').innerHTML=cpItens.map(d => {
       const hist=(d.historico||[]).map(p => '<p>'+escapeHtml(cxDataHora(p.em))+' · '+brl(p.valor)+' · Caixa '+escapeHtml(p.caixa.tipo_caixa)+' nº '+escapeHtml(p.caixa.numero)+' · '+escapeHtml(p.usuario)+'<br>'+(p.formas||[]).map(f=>escapeHtml(f.forma)+': '+brl(f.valor)).join(' · ')+'</p>').join('');
-      const origem=d.origem ? escapeHtml(d.origem) : (Number(d.saldo)>0 ? '<select data-cp-origem="'+escapeHtml(d.id)+'"><option value="">Definir origem</option><option>PDV</option><option>BAR</option><option>GASTRONOMIA</option></select><button type="button" class="link-btn" data-cp-definir="'+escapeHtml(d.id)+'">Salvar origem</button>' : 'Não informada');
+      const origem=d.origem ? escapeHtml(d.origem) : (Number(d.saldo)>0 ? '<select data-cp-origem="'+escapeHtml(d.id)+'"><option value="">Definir origem</option><option>PDV</option><option>BAR</option><option>GASTRONOMIA</option>'+(modulosComerciais.express?'<option>EXPRESS</option>':'')+'</select><button type="button" class="link-btn" data-cp-definir="'+escapeHtml(d.id)+'">Salvar origem</button>' : 'Não informada');
       return '<tr'+(d.vencido ? ' style="background:#FFF0ED;"' : '')+'><td><b>'+escapeHtml(d.descricao)+'</b>'+
         (d.parcela ? '<br>Parcela / mês '+escapeHtml(d.parcela)+'/'+escapeHtml(d.quantidade) : '')+
         (d.observacoes ? '<br>'+escapeHtml(d.observacoes) : '')+
@@ -16719,7 +16736,7 @@ function abrirFiltrosRelatorio(rel){
     campos.innerHTML += `
       <div class="field" style="margin-bottom:0; flex:none; min-width:160px;">
         <label>Caixa</label>
-        <select id="rel-filtro-tipo-caixa"><option value="">Todos</option><option value="PDV">PDV</option>${modulosComerciais.bar ? '<option value="BAR">BAR</option>' : ''}${modulosComerciais.gastronomia ? '<option value="GASTRONOMIA">Gastronomia</option>' : ''}</select>
+        <select id="rel-filtro-tipo-caixa"><option value="">Todos</option><option value="PDV">PDV</option>${modulosComerciais.bar ? '<option value="BAR">BAR</option>' : ''}${modulosComerciais.gastronomia ? '<option value="GASTRONOMIA">Gastronomia</option>' : ''}${modulosComerciais.express ? '<option value="EXPRESS">Express</option>' : ''}</select>
       </div>
     `;
   }
@@ -17031,7 +17048,7 @@ async function relatorioVendasOrigem(filtros){
   // já usa com 'pacote_novo') — nenhuma coluna nova. tipo=null continua sendo PDV.
   const porOrigem = {};
   vendas.forEach(v => {
-    const chave = v.pdv_movel_caixa_id ? pdvMovelRotuloVenda(v) : v.tipo === 'rotisseria' ? 'Rotisseria' : v.tipo === 'gastronomia' ? 'Gastronomia — '+({mesa:'Mesas',entrega:'Entregas',retirada:'Retiradas'}[v.gastronomia_canal]||'Operação') : v.tipo === 'bar' ? 'Módulo Bar' : v.tipo === 'pacote_novo' ? 'Pacotes (Módulo Pet)' : 'PDV';
+    const chave = v.pdv_movel_caixa_id ? pdvMovelRotuloVenda(v) : v.tipo === 'express' ? 'Express' : v.tipo === 'rotisseria' ? 'Rotisseria' : v.tipo === 'gastronomia' ? 'Gastronomia — '+({mesa:'Mesas',entrega:'Entregas',retirada:'Retiradas'}[v.gastronomia_canal]||'Operação') : v.tipo === 'bar' ? 'Módulo Bar' : v.tipo === 'pacote_novo' ? 'Pacotes (Módulo Pet)' : 'PDV';
     porOrigem[chave] = porOrigem[chave] || { qtd: 0, total: 0 };
     porOrigem[chave].qtd += 1;
     porOrigem[chave].total += Number(v.total);

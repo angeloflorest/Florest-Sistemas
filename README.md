@@ -5,6 +5,7 @@ Consolidação dos fontes disponíveis em 30/11/2026. O repositório reúne as a
 | Componente | Fonte |
 | --- | --- |
 | ERP web, Gastronomia, Bar e Rotisseria | `florest-erp/sistema/` |
+| Express — Mesas, Pedidos, Venda Rápida e caixa próprio (02/12/2026) | `florest-erp/sistema/express*`, orientações em `florest-erp/sistema/EXPRESS.md` |
 | Cardápios digitais | `florest-erp/sistema/gastronomia-*`, `rotisseria-cardapio*` e `bar-cardapio*` |
 | iFood e 99Food | `supabase/functions/gastronomia-ifood/`, `gastronomia-99food/` e módulos web correspondentes |
 | Backend publicado no Supabase | `supabase/functions/` |
