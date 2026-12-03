@@ -64,7 +64,7 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
   card.append(b);
   const name=c.nome_atendimento||'Adicionar nome';
   const edit=permitted('lancar')?btn(name,()=>editComandaName(c),'rt-comanda-name'):el('span',c.nome_atendimento||'','rt-comanda-name');
-  if(permitted('lancar'))edit.setAttribute('aria-label',atendimentoRotisseria(c)+' · '+name+' · Editar nome');
+  if(permitted('lancar'))edit.setAttribute('aria-label','Editar nome · '+atendimentoRotisseria(c)+' · '+name);
   card.append(edit);grid.append(card);
  }}
  function editComandaName(c){
