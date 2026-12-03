@@ -1,6 +1,6 @@
 # Entrega do módulo Express — 02/12/2026
 
-Estado em 03/12/2026: migração aplicada no Supabase de produção após autorização expressa do usuário. Versão registrada: `20261203170528`. Express habilitado somente na empresa de teste vinculada a `bar@gmail.com`. Publicação do frontend e conferência final em andamento.
+Estado em 03/12/2026: migração aplicada no Supabase de produção após autorização expressa do usuário. Versão registrada: `20261203170528`. Express habilitado somente na empresa de teste vinculada a `bar@gmail.com`. Frontend ERP e Portal Admin publicados e conferidos nos domínios oficiais. Consultas iniciais na empresa de teste confirmaram 20 mesas, 15 produtos na primeira página, 999 senhas disponíveis, nenhum atendimento pendente e caixa ainda fechado. Não foram criadas vendas ou abertos caixas durante a conferência produtiva.
 
 Base: `origin/main` em `8f07d99506fc5e5ce236681bd138b498edd9a49a`.
 
@@ -27,7 +27,7 @@ Orientações de uso, permissões e limites da primeira versão: `florest-erp/si
 
 Não foram feitas cobranças bancárias, emissão fiscal real ou impressão física. Fixtures sintéticas usadas exclusivamente no PostgreSQL local, sem copiar dados dos estabelecimentos.
 
-## Ordem de publicação após autorização
+## Procedimento de publicação
 
 1. Reconferir `main`, as definições compartilhadas guardadas por hash e os testes afetados.
 2. Aplicar `supabase/migrations/*_express_modulo.sql` no projeto ERP `etulhyboogqhyyevpnlo`.
@@ -37,3 +37,7 @@ Não foram feitas cobranças bancárias, emissão fiscal real ou impressão fís
 6. Liberar Express somente nas empresas selecionadas pelo responsável no Portal Admin.
 
 A migração cria estruturas próprias e acrescenta ramos Express em rotinas compartilhadas. Tem transação, guarda de hash e timeout curto de locks. Não deve ser executada como simples SQL solto sem registrar o histórico de migração. Não habilita o módulo automaticamente em nenhuma empresa.
+
+## Conferência da publicação em 03/12/2026
+
+Código integrado à main no commit `4f462f266d78cce9596a04e58b60fae651534cc8` (PR #5). Os arquivos `index.html`, `express.js`, `express-core.js` e `express.css` servidos em `erp.florestsistemas.com.br` e o HTML de `admin.florestsistemas.com.br` foram comparados byte a byte com a versão enviada. Apenas a empresa de teste autorizada tem o módulo Express ativo. As seis tabelas privadas têm RLS e não concedem SELECT direto a authenticated; a RPC pública não permite execução por anon.
