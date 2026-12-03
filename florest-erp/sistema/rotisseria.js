@@ -59,7 +59,22 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
  async function changeArea(area){st.area=area;closeDialog();root.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===area));const body=$('rt-body');body.replaceChildren();notice('');if(area==='comandas')renderComandas(body);else if(area==='caixa')await renderCaixa(body);else if(area==='historico')renderHistorico(body);else if(area==='produtos')await (await import('./rotisseria-produtos.js')).montarProdutosRotisseria(body,produtosUI());else if(area==='fotos')await (await import('./rotisseria-produtos.js')).montarFotosRotisseria(body,produtosUI());else await renderConfig(body);}
  function produtosUI(){return {el,btn,field,select,submit,section,dialog,rpc,notice,refresh,photo,image,money,storage:supabase.storage,empresaId:st.ctx.empresa_id};}
  function renderComandas(body){const grid=el('div',undefined,'rt-comandas');grid.id='rt-comandas';body.append(grid);const workspace=el('div');workspace.id='rt-workspace';body.append(workspace);cards();if(st.detail)renderDetail();}
- function cards(){const grid=$('rt-comandas');if(!grid)return;grid.replaceChildren();for(const c of ordenarAtendimentosRotisseria(st.ctx.comandas)){const b=btn('',()=>openComanda(c));b.className='rt-comanda '+(c.itens>0?'ocupada':'livre')+(st.selected===c.id&&c.id?' selected':'');b.append(el('strong',atendimentoRotisseria(c)),el('span',c.itens>0?money(c.saldo??c.total):'Livre'),el('small',c.itens>0?`${c.itens} item(ns)`:'Toque para abrir'));if(c.origem==='cardapio'){b.classList.add('rt-digital-order');b.append(el('strong',c.solicitante?.nome||'Cliente'),el('small','Pedido pelo cardápio digital'),el('strong',c.solicitante?.modalidade==='entrega'?'ENTREGA':'RETIRADA',c.solicitante?.modalidade==='entrega'?'rt-order-mode rt-order-mode-delivery':'rt-order-mode'));}grid.append(b);}}
+ function cards(){const grid=$('rt-comandas');if(!grid)return;grid.replaceChildren();for(const c of ordenarAtendimentosRotisseria(st.ctx.comandas)){const b=btn('',()=>openComanda(c));b.className='rt-comanda '+(c.itens>0?'ocupada':'livre')+(st.selected===c.id&&c.id?' selected':'');b.append(el('strong',atendimentoRotisseria(c),'rt-card-label'),el('span',c.itens>0?money(c.saldo??c.total):'Livre'),el('small',c.itens>0?`${c.itens} item(ns)`:'Toque para abrir'));if(c.origem==='cardapio'){b.classList.add('rt-digital-order');b.append(el('strong',c.solicitante?.nome||'Cliente'),el('small','Pedido pelo cardápio digital'),el('strong',c.solicitante?.modalidade==='entrega'?'ENTREGA':'RETIRADA',c.solicitante?.modalidade==='entrega'?'rt-order-mode rt-order-mode-delivery':'rt-order-mode'));grid.append(b);continue;}
+  const card=el('div',undefined,'rt-named-card');
+  card.append(b);
+  const name=c.nome_atendimento||'Adicionar nome';
+  const edit=permitted('lancar')?btn(name,()=>editComandaName(c),'rt-comanda-name'):el('span',c.nome_atendimento||'','rt-comanda-name');
+  if(permitted('lancar'))edit.setAttribute('aria-label',atendimentoRotisseria(c)+' · '+name+' · Editar nome');
+  card.append(edit);grid.append(card);
+ }}
+ function editComandaName(c){
+  const d=dialog(atendimentoRotisseria(c)),form=el('form');d.append(form);
+  const input=field(form,'Nome da pessoa','text',c.nome_atendimento||'');input.maxLength=80;input.focus();
+  submit(form,'Salvar nome',async()=>{
+   await rpc('nome_comanda',{id:c.id,numero:c.numero,nome:input.value.trim()});
+   closeDialog();await refresh();
+  });
+ }
  async function openComanda(c){const seq=++st.openSeq;if(!c.id&&!permitted('lancar'))throw Error('Sem permissão para abrir comanda.');const s=c.id?c:await rpc('abrir_comanda',{numero:c.numero});if(seq!==st.openSeq)return;const detail=await rpc('detalhe',{id:s.id});if(seq!==st.openSeq)return;st.selected=s.id;st.detail=detail;await refresh();if(st.area==='comandas')renderDetail();}
  function image(p){const wrap=el('div',undefined,'rt-photo');if(p.foto?.startsWith('data:image/jpeg;base64,')){const i=el('img');i.src=p.foto;i.alt=p.nome;i.loading='lazy';wrap.append(i);}else wrap.append(el('span',p.nome.slice(0,2).toUpperCase()));return wrap;}
  function productButton(p,choose){const b=btn('',()=>choose(p),'rt-product');b.append(image(p),el('strong',p.nome),el('span',`${money(p.preco_venda)} / ${p.unidade_comercial||'UN'}`));return b;}
