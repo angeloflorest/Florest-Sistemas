@@ -1,6 +1,6 @@
 # Entrega do módulo Express — 02/12/2026
 
-Estado: implementado e testado em ambiente local. Aplicação da migração no Supabase de produção bloqueada pela revisão automática de aprovação. Nenhuma estrutura Express foi criada no banco produtivo e o frontend não deve ser publicado antes do backend.
+Estado em 03/12/2026: migração aplicada no Supabase de produção após autorização expressa do usuário. Versão registrada: `20261203170528`. Express habilitado somente na empresa de teste vinculada a `bar@gmail.com`. Publicação do frontend e conferência final em andamento.
 
 Base: `origin/main` em `8f07d99506fc5e5ce236681bd138b498edd9a49a`.
 
