@@ -55,3 +55,8 @@ html.rt-focus,html.rt-focus body{overflow:hidden}
 #view-rotisseria .rt-comanda.rt-digital-order{background:#1656a0;border-color:#12467f;color:#fff}
 #view-rotisseria .rt-comanda.rt-digital-order strong,#view-rotisseria .rt-comanda.rt-digital-order span,#view-rotisseria .rt-comanda.rt-digital-order small{color:#fff}
 #view-rotisseria .rt-comanda.rt-digital-order .rt-order-mode{color:#142c42}
+
+/* Recebimento sempre acessível ao abrir a comanda, inclusive no tablet. */
+.rt-inline-payment{flex-shrink:0}.rt-inline-payment .rt-payment-methods{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-inline-payment form{min-width:0}
+@media(max-width:1050px){.rt-comanda-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:12px;min-height:0}.rt-comanda-items{display:flex;overflow:auto}.rt-show-items .rt-catalog{display:none}.rt-show-items .rt-comanda-items{grid-column:1/-1}}
+@media(max-width:600px){.rt-comanda-columns{display:flex;flex-direction:column;overflow:auto}.rt-catalog{height:auto;min-height:240px;flex-shrink:0}.rt-comanda-items{height:auto;overflow:visible;flex-shrink:0}.rt-comanda-dialog .rt-mobile-items{display:none}}
