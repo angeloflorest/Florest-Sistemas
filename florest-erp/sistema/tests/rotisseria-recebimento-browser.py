@@ -58,6 +58,10 @@ try:
   expect(page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True)).to_have_count(2)
   expect(page.get_by_label('Valor a receber (R$)',exact=True)).to_have_value('150.00')
   if os.getenv('ROTISSERIA_SCREENSHOT'):page.screenshot(path=os.environ['ROTISSERIA_SCREENSHOT'])
+  page.get_by_role('button',name='Imprimir comanda',exact=True).click()
+  expect(page.get_by_label('Quantidade de vias',exact=True)).to_have_value('2')
+  expect(page.get_by_role('button',name='Imprimir no Print Agent',exact=True)).to_be_disabled()
+  page.get_by_role('button',name='Fechar',exact=True).click()
   page.get_by_text('Desconto, acréscimo e serviço',exact=True).click()
   page.get_by_label('Desconto (R$)',exact=True).fill('10');page.get_by_label('Acréscimo (R$)',exact=True).fill('5');page.get_by_label('Taxa de serviço (%)',exact=True).fill('10');page.get_by_role('button',name='Aplicar ajustes',exact=True).click()
   expect(page.get_by_label('Valor a receber (R$)',exact=True)).to_have_value('160.00')
@@ -77,6 +81,7 @@ try:
   # Reabre a própria venda pelo estorno e cancela um produto na tela real.
   page.get_by_role('button',name='Histórico de vendas',exact=True).click()
   page.get_by_role('button',name='Detalhes',exact=True).first.click()
+  expect(page.get_by_role('button',name='Reimprimir comprovante',exact=True)).to_be_visible()
   page.get_by_role('button',name='Pagamentos e estornos',exact=True).click()
   page.get_by_role('button',name='Estornar com autorização',exact=True).click()
   page.get_by_label('Motivo do estorno',exact=True).fill('Retornar para corrigir produtos')

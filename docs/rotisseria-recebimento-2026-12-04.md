@@ -48,3 +48,11 @@ A lista recebeu mais altura e fontes maiores; os controles de recebimento ficara
 O fechamento passou a exigir a permissão Rotisseria/Caixa do operador, independentemente do computador. A abertura e a impressão mantêm suas regras existentes. O botão aparece na aba Caixa quando há um caixa aberto. O usuário efetua o fechamento após confirmar; nenhuma operação real de fechamento foi executada durante a atualização.
 
 Validado em PostgreSQL local: operador sem permissão não fecha; operador autorizado fecha sem token do dispositivo. Na tela real, o botão foi acionado por outro navegador, o caixa de teste fechou e o formulário Abrir caixa apareceu.
+
+## Print Agent, duas vias e reimpressão
+
+Rotisseria oferece 1 ou 2 vias (padrão 2), prévia e envio pelo navegador ou Print Agent. O histórico disponibiliza Reimprimir comprovante sem depender do computador vinculado ao caixa. Cada via gera um job `recibo` independente com identificação da via, compatível com o agente 1.2.0; reenviar a mesma solicitação não duplica o lote, enquanto reimprimir intencionalmente usa chave nova. Não foi necessária alteração no executável do agente.
+
+Conferência somente de leitura no estabelecimento: agente ativo versão 1.2.0, sem impressora configurada na Rotisseria, apenas HP Deskjet 2540 detectada e nenhum job na fila. Usuário informou que a impressora do cliente é Bematech. A Bematech precisa estar instalada e detectada no Windows do cliente e selecionada na Rotisseria; não foi selecionada a HP nem enviado teste físico. A compatibilidade física do modelo e o driver da Bematech ainda dependem de validação no computador do cliente.
+
+Testes locais: prévia sem enfileirar, duas vias, reenvio idempotente, reimpressão com lote novo, limite de vias, reimpressão de venda quitada por outro navegador, ausência de impressora e preservação de estoque/financeiro. Tela real validou seletor de vias e botão Reimprimir no histórico.

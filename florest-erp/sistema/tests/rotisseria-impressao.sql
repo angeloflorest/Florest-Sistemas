@@ -26,5 +26,20 @@ BEGIN
  r:=public.rotisseria_rpc('imprimir_comanda',req);IF (r->>'job_id')::uuid<>job OR (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>1 THEN RAISE EXCEPTION 'Impressão duplicada';END IF;
  IF NOT EXISTS(SELECT 1 FROM public.impressao_jobs WHERE id=job AND payload->>'rotisseria_impressora_propria'='true' AND payload->>'rotisseria_comanda_id'=sid::text AND payload->>'total'='45.28' AND payload->>'falta_pagar'='45.28' AND tipo='recibo') THEN RAISE EXCEPTION 'Roteamento ou valores incorretos';END IF;
  IF (SELECT estado FROM private.rotisseria_sessoes WHERE id=sid)<>'aberta' OR (SELECT quantidade_estoque FROM public.produtos WHERE id=p)<>100 OR EXISTS(SELECT 1 FROM public.vendas WHERE empresa_id=e) OR EXISTS(SELECT 1 FROM private.rotisseria_pagamentos WHERE empresa_id=e) THEN RAISE EXCEPTION 'Impressão alterou venda, caixa ou estoque';END IF;
+ -- Novo fluxo: duas vias são dois jobs, sem alteração no executável do agente.
+ req:=jsonb_build_object('id',sid,'canal','impressora','vias',2,'chave',gen_random_uuid());
+ r:=public.rotisseria_rpc('impressao_lote',req,NULL);
+ IF jsonb_array_length(r->'job_ids')<>2 OR (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>3 THEN RAISE EXCEPTION 'Não gerou duas vias';END IF;
+ PERFORM public.rotisseria_rpc('impressao_lote',req,NULL);
+ IF (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>3 THEN RAISE EXCEPTION 'Reenvio duplicou vias';END IF;
+ req:=jsonb_set(req,'{chave}',to_jsonb(gen_random_uuid()));PERFORM public.rotisseria_rpc('impressao_lote',req,NULL);
+ IF (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>5 THEN RAISE EXCEPTION 'Reimpressão não criou novo lote';END IF;
+ bad:=false;BEGIN PERFORM public.rotisseria_rpc('impressao_lote',jsonb_build_object('id',sid,'canal','impressora','vias',3,'chave',gen_random_uuid()));EXCEPTION WHEN OTHERS THEN bad:=true;END;IF NOT bad THEN RAISE EXCEPTION 'Aceitou mais de duas vias';END IF;
+ PERFORM public.rotisseria_rpc('caixa_vincular','{}',key1);PERFORM public.rotisseria_rpc('caixa_abrir','{"valor":0}',key1);
+ r:=public.rotisseria_rpc('detalhe',jsonb_build_object('id',sid));r:=public.rotisseria_rpc('receber',jsonb_build_object('id',sid,'versao',r->'versao','forma','Pix','valor',45.28,'chave',gen_random_uuid()));
+ req:=jsonb_build_object('venda_id',r->'venda_id','canal','navegador');r:=public.rotisseria_rpc('impressao_lote',req,NULL);
+ IF NOT (r->>'recibo_quitado')::boolean THEN RAISE EXCEPTION 'Comprovante não reconheceu venda quitada';END IF;
+ req:=req||jsonb_build_object('canal','impressora','vias',2,'chave',gen_random_uuid());PERFORM public.rotisseria_rpc('impressao_lote',req,NULL);
+ IF (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>7 THEN RAISE EXCEPTION 'Comprovante não gerou duas vias sem vincular dispositivo';END IF;
 END $test$;
 SELECT 'PASS: prévia, lista, cancelados, totais, permissões, impressora própria, reenvio e ausência de efeitos financeiros' resultado;
