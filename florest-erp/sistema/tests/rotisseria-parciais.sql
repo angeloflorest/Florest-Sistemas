@@ -40,7 +40,10 @@ BEGIN
  IF (SELECT quantidade_estoque FROM public.produtos WHERE id=p)<>97.5 THEN RAISE EXCEPTION 'Cancelamento não restituiu estoque';END IF;
  r:=public.rotisseria_rpc('caixa_dados');IF (r->'resumo'->>'total_recebido')::numeric<>40 OR (r->'resumo'->>'saldo_dinheiro_esperado')::numeric<>50 OR jsonb_array_length(r->'historico')<>0 THEN RAISE EXCEPTION 'Caixa parcial ou histórico sob demanda incorreto: %',r;END IF;
  -- A comanda can span shifts. Each actual receipt remains in its own cash box.
- PERFORM public.rotisseria_rpc('caixa_fechar',jsonb_build_object('id',cx),device);r:=public.rotisseria_rpc('caixa_abrir','{"valor":0}',device);
+ UPDATE public.perfis SET papel='funcionario',permissoes=ARRAY['rotisseria_visualizar'] WHERE id=u;
+ blocked:=false;BEGIN PERFORM public.rotisseria_rpc('caixa_fechar',jsonb_build_object('id',cx),NULL);EXCEPTION WHEN insufficient_privilege THEN blocked:=true;END;IF NOT blocked THEN RAISE EXCEPTION 'Usuário sem permissão fechou caixa';END IF;
+ UPDATE public.perfis SET papel='proprietario' WHERE id=u;
+ PERFORM public.rotisseria_rpc('caixa_fechar',jsonb_build_object('id',cx),NULL);r:=public.rotisseria_rpc('caixa_abrir','{"valor":0}',device);
  d:=public.rotisseria_rpc('detalhe',jsonb_build_object('id',sid));
  req:=jsonb_build_object('id',sid,'versao',d->'versao','forma','Pix','valor',60,'chave',gen_random_uuid());
  r:=public.rotisseria_rpc('receber',req,device);vid:=(r->>'venda_id')::uuid;

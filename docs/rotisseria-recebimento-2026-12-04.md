@@ -42,3 +42,9 @@ A relação de produtos agora inicia aberta, com quantidade, preço, subtotal e 
 Removida a trava genérica que impedia alterar itens de venda já consolidada após a reabertura. Cancelamentos passam a corrigir a projeção em Vendas e os itens comerciais, mantendo o lançamento cancelado na origem e devolvendo o estoque uma única vez. A nova quitação conserva a mesma venda. Cancelar todos os itens libera a comanda vazia ao sair e mantém o cancelamento da venda no histórico. Documentos fiscais autorizados/em processamento e valores já recebidos continuam exigindo a regularização correspondente, para não apagar recebimentos nem modificar uma nota emitida.
 
 A lista recebeu mais altura e fontes maiores; os controles de recebimento ficaram compactos. Testes: quitação → estorno → cancelamento de item na comanda reaberta → nova quitação, na tela real e em PostgreSQL local; cancelamento de todos os itens, estoque e total comercial.
+
+## Botão Fechar caixa
+
+O fechamento passou a exigir a permissão Rotisseria/Caixa do operador, independentemente do computador. A abertura e a impressão mantêm suas regras existentes. O botão aparece na aba Caixa quando há um caixa aberto. O usuário efetua o fechamento após confirmar; nenhuma operação real de fechamento foi executada durante a atualização.
+
+Validado em PostgreSQL local: operador sem permissão não fecha; operador autorizado fecha sem token do dispositivo. Na tela real, o botão foi acionado por outro navegador, o caixa de teste fechou e o formulário Abrir caixa apareceu.

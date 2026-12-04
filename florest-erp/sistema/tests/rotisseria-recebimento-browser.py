@@ -91,6 +91,12 @@ try:
   page.evaluate('window.lastFiscal=null')
   page.get_by_role('button',name='Receber',exact=True).click();page.wait_for_function('!!window.lastFiscal')
   assert sql(f"SELECT count(*) FROM public.vendas WHERE empresa_id={q(e)};")=='1'
+  page.get_by_role('button',name='Caixa',exact=True).click()
+  page.get_by_role('button',name='Fechar caixa',exact=True).wait_for()
+  page.once('dialog',lambda dialog:dialog.accept())
+  page.get_by_role('button',name='Fechar caixa',exact=True).click()
+  page.get_by_role('button',name='Abrir caixa',exact=True).wait_for()
+  assert rpc('caixa_dados')['caixa'] is None
   assert not errors,errors
   browser.close();print('PASS: tela real com ajustes, parcial por produto, observação, estorno autorizado, saldo, três larguras e quitação no PostgreSQL local')
 finally:server.shutdown()
