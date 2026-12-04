@@ -15,7 +15,7 @@ sql(f"INSERT INTO public.empresas(id,nome,status_conta,bloqueado) VALUES({q(e)},
 def rpc(a,d=None,k=None):return json.loads(sql(f"SET request.jwt.claim.sub={q(u)};SELECT public.rotisseria_rpc({q(a)},{q(json.dumps(d or {}))}::jsonb,{q(k)+'::uuid' if k else 'NULL'});"))
 rpc('caixa_vincular',{},device);rpc('caixa_abrir',{'valor':0},device)
 sid=rpc('abrir_comanda',{'numero':1})['id']
-for qty in [2,1]:rpc('lancar',{'id':sid,'produto_id':product,'preco':50,'quantidade':qty,'chave':str(uuid.uuid4())})
+for qty in [2,1,1]:rpc('lancar',{'id':sid,'produto_id':product,'preco':50,'quantidade':qty,'chave':str(uuid.uuid4())})
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_GET(self):
@@ -42,6 +42,8 @@ try:
   page.goto(f'http://127.0.0.1:{server.server_port}/test');page.wait_for_function('window.ready')
   page.locator('.rt-comanda').first.click()
   page.get_by_role('button',name='Receber',exact=True).wait_for()
+  assert page.locator('.rt-consumption-details').evaluate('(el)=>el.open')
+  expect(page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True)).to_have_count(3)
   for width,height in [(1366,633),(1366,720),(1024,600),(820,900),(390,740)]:
    page.set_viewport_size({'width':width,'height':height})
    page.locator('.rt-comanda-scroll').evaluate('(el)=>el.scrollTop=0')
@@ -49,6 +51,10 @@ try:
    positions=page.evaluate('''()=>[...document.querySelectorAll('.rt-payment-methods button,.rt-payment-footer>button,.rt-payment-controls input[aria-label=\"Valor a receber (R$)\"]')].map(el=>{const r=el.getBoundingClientRect(),clip=el.closest('.rt-comanda-scroll')?.getBoundingClientRect();return{text:el.textContent,visible:r.top>=0&&r.bottom<=innerHeight&&(!clip||r.bottom<=clip.bottom)}})''')
    assert len(positions)==7 and all(x['visible'] for x in positions),(width,height,positions)
   page.set_viewport_size({'width':1366,'height':633})
+  page.once('dialog',lambda dialog:dialog.accept())
+  page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True).last.click()
+  expect(page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True)).to_have_count(2)
+  expect(page.get_by_label('Valor a receber (R$)',exact=True)).to_have_value('150.00')
   if os.getenv('ROTISSERIA_SCREENSHOT'):page.screenshot(path=os.environ['ROTISSERIA_SCREENSHOT'])
   page.get_by_text('Desconto, acréscimo e serviço',exact=True).click()
   page.get_by_label('Desconto (R$)',exact=True).fill('10');page.get_by_label('Acréscimo (R$)',exact=True).fill('5');page.get_by_label('Taxa de serviço (%)',exact=True).fill('10');page.get_by_role('button',name='Aplicar ajustes',exact=True).click()

@@ -34,3 +34,5 @@ Testes: `florest-erp/sistema/tests/rotisseria-recebimento-completo.sql` (termina
 O painel anterior cortava o conteúdo em telas de notebook. O conteúdo agora rola independentemente do catálogo e o botão Receber permanece fora da rolagem, no rodapé. As cinco formas e o valor aparecem antes dos detalhes opcionais. Consumo, resumo completo e impressão ficam acessíveis sem ocupar a área principal do recebimento. No celular, a comanda abre no recebimento e Selecionar produtos alterna para o catálogo.
 
 Teste de geometria sem rolar: cinco formas, campo de valor e botão dentro da área visível nas resoluções 1366×633, 1366×720, 1024×600, 820×900 e 390×740. Teste da tela com PostgreSQL local confirmou parcial, estorno e finalização usando o botão fixo associado ao formulário.
+
+A relação de produtos agora inicia aberta, com quantidade, preço, subtotal e Cancelar em cada lançamento. A lista tem rolagem própria para preservar o acesso ao pagamento. O teste de tela passou a cancelar efetivamente um terceiro item no PostgreSQL local, verificar o novo saldo e então concluir o recebimento.
