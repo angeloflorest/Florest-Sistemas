@@ -28,3 +28,9 @@ Migração `20261204212612_rotisseria_recebimento_completo.sql` aplicada. Funç�
 Os testes não movimentaram vendas reais e não emitiram documento na SEFAZ. A validação fiscal cobre cálculo, rateio, quitação e código da emissão; a primeira emissão real ainda depende da configuração fiscal e dos produtos da empresa.
 
 Testes: `florest-erp/sistema/tests/rotisseria-recebimento-completo.sql` (termina em ROLLBACK) e `rotisseria-recebimento-browser.py` (banco local configurável por `ROTISSERIA_TEST_DATABASE` e `ROTISSERIA_TEST_CONTAINER`). Nunca executar as fixtures de teste no banco de produção.
+
+## Correção de visibilidade na comanda
+
+O painel anterior cortava o conteúdo em telas de notebook. O conteúdo agora rola independentemente do catálogo e o botão Receber permanece fora da rolagem, no rodapé. As cinco formas e o valor aparecem antes dos detalhes opcionais. Consumo, resumo completo e impressão ficam acessíveis sem ocupar a área principal do recebimento. No celular, a comanda abre no recebimento e Selecionar produtos alterna para o catálogo.
+
+Teste de geometria sem rolar: cinco formas, campo de valor e botão dentro da área visível nas resoluções 1366×633, 1366×720, 1024×600, 820×900 e 390×740. Teste da tela com PostgreSQL local confirmou parcial, estorno e finalização usando o botão fixo associado ao formulário.
