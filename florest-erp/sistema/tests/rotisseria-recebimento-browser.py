@@ -33,7 +33,9 @@ class Handler(BaseHTTPRequestHandler):
     token=sql(f"SELECT public.florest_autorizacao_emitir({q(u)},{q(u)},'rotisseria_estornar',{q(p['alvo_id'])},{q(json.dumps(p['parametros']))}::jsonb);");result={'data':{'token':token}}
    else:result={'data':rpc(p['p_acao'],p.get('p_dados'),p.get('p_chave'))}
   except Exception as error:result={'error':{'message':str(error),'code':'P0001'}}
-  self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(json.dumps(result).encode())
+  self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers()
+  try:self.wfile.write(json.dumps(result).encode())
+  except BrokenPipeError:pass
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 try:
  with sync_playwright() as p:
@@ -71,6 +73,23 @@ try:
    page.set_viewport_size({'width':width,'height':900});page.get_by_role('button',name='Receber',exact=True).scroll_into_view_if_needed();assert page.get_by_role('button',name='Receber',exact=True).is_visible()
   page.get_by_role('button',name='Cartão de Débito',exact=False).click();page.get_by_role('button',name='Receber',exact=True).click();page.wait_for_function('!!window.lastFiscal')
   assert rpc('detalhe',{'id':sid})['estado']=='concluida'
+  assert sql(f"SELECT count(*) FROM public.vendas WHERE empresa_id={q(e)};")=='1'
+  # Reabre a própria venda pelo estorno e cancela um produto na tela real.
+  page.get_by_role('button',name='Histórico de vendas',exact=True).click()
+  page.get_by_role('button',name='Detalhes',exact=True).first.click()
+  page.get_by_role('button',name='Pagamentos e estornos',exact=True).click()
+  page.get_by_role('button',name='Estornar com autorização',exact=True).click()
+  page.get_by_label('Motivo do estorno',exact=True).fill('Retornar para corrigir produtos')
+  page.get_by_label('Usuário ou e-mail do proprietário',exact=True).fill('teste')
+  page.get_by_label('Senha do proprietário',exact=True).fill('somente-local')
+  page.get_by_role('button',name='Autorizar e estornar',exact=True).click()
+  page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True).last.wait_for()
+  page.once('dialog',lambda dialog:dialog.accept())
+  page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True).last.click()
+  expect(page.locator('.rt-order-lines').get_by_role('button',name='Cancelar',exact=True)).to_have_count(1)
+  expect(page.get_by_label('Valor a receber (R$)',exact=True)).to_have_value('105.00')
+  page.evaluate('window.lastFiscal=null')
+  page.get_by_role('button',name='Receber',exact=True).click();page.wait_for_function('!!window.lastFiscal')
   assert sql(f"SELECT count(*) FROM public.vendas WHERE empresa_id={q(e)};")=='1'
   assert not errors,errors
   browser.close();print('PASS: tela real com ajustes, parcial por produto, observação, estorno autorizado, saldo, três larguras e quitação no PostgreSQL local')

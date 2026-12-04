@@ -36,3 +36,9 @@ O painel anterior cortava o conteúdo em telas de notebook. O conteúdo agora ro
 Teste de geometria sem rolar: cinco formas, campo de valor e botão dentro da área visível nas resoluções 1366×633, 1366×720, 1024×600, 820×900 e 390×740. Teste da tela com PostgreSQL local confirmou parcial, estorno e finalização usando o botão fixo associado ao formulário.
 
 A relação de produtos agora inicia aberta, com quantidade, preço, subtotal e Cancelar em cada lançamento. A lista tem rolagem própria para preservar o acesso ao pagamento. O teste de tela passou a cancelar efetivamente um terceiro item no PostgreSQL local, verificar o novo saldo e então concluir o recebimento.
+
+## Comanda retornada à mesa
+
+Removida a trava genérica que impedia alterar itens de venda já consolidada após a reabertura. Cancelamentos passam a corrigir a projeção em Vendas e os itens comerciais, mantendo o lançamento cancelado na origem e devolvendo o estoque uma única vez. A nova quitação conserva a mesma venda. Cancelar todos os itens libera a comanda vazia ao sair e mantém o cancelamento da venda no histórico. Documentos fiscais autorizados/em processamento e valores já recebidos continuam exigindo a regularização correspondente, para não apagar recebimentos nem modificar uma nota emitida.
+
+A lista recebeu mais altura e fontes maiores; os controles de recebimento ficaram compactos. Testes: quitação → estorno → cancelamento de item na comanda reaberta → nova quitação, na tela real e em PostgreSQL local; cancelamento de todos os itens, estoque e total comercial.
