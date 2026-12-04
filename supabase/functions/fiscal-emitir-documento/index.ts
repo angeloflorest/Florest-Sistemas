@@ -614,6 +614,16 @@ Deno.serve(async (req: Request) => {
     gastronomiaFiscal={desconto,outros,total};
   }
 
+  // Rotisseria: valores oficiais já incluem parciais, serviço e ajustes da comanda.
+  let rotisseriaFiscal = false;
+  if(vendaGate?.tipo==='rotisseria'){
+    const {data:contexto,error:erro}=await admin.rpc('rotisseria_fiscal_contexto',{p_venda_id:gateDoc.venda_id,p_empresa_id:empresaId});
+    if(erro||!contexto)return responder({error:'Confira a quitação e os totais da Rotisseria antes de emitir.'},422);
+    const desconto=Number(contexto.desconto),outros=Number(contexto.outros),total=Number(contexto.total);
+    if(![desconto,outros,total].every(Number.isFinite)||desconto<0||outros<0||total<=0)return responder({error:'Totais fiscais da Rotisseria inválidos.'},422);
+    gastronomiaFiscal={desconto,outros,total};rotisseriaFiscal=true;
+  }
+
   // ---------------------------------------------------------
   // Bar: a emissão exige mesa fechada, saldo financeiro zero e recebimentos conferidos.
   // O contexto usa o cálculo oficial da comanda, incluindo pagamentos por valor e ajustes.
@@ -1165,7 +1175,7 @@ Deno.serve(async (req: Request) => {
     // Payload da NFC-e (inclui infNF.emit — ver comentário mais abaixo, logo
     // antes da montagem de infNF).
     // ---------------------------------------------------------
-    const ajustesBar=barFiscal?ratearAjustesBar(itensProduto,vDescTotal,vOutroTotal):null;
+    const ajustesBar=(barFiscal||rotisseriaFiscal)?ratearAjustesBar(itensProduto,vDescTotal,vOutroTotal):null;
     const det = itensProduto.map((item: any, index: number) => {
       const p = item.produtos;
       const qtd = Number(item.quantidade);
