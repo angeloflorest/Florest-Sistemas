@@ -17,8 +17,16 @@ BEGIN
  PERFORM public.rotisseria_rpc('lancar',jsonb_build_object('id',sid,'produto_id',p,'preco',40,'quantidade',2.5,'chave',gen_random_uuid()));
  d:=public.rotisseria_rpc('detalhe',jsonb_build_object('id',sid));
  req:=jsonb_build_object('id',sid,'versao',d->'versao','forma','Dinheiro','valor',40,'chave',key1);
- blocked:=false;BEGIN PERFORM public.rotisseria_rpc('receber',req,gen_random_uuid());EXCEPTION WHEN insufficient_privilege THEN blocked:=true;END;IF NOT blocked THEN RAISE EXCEPTION 'Tablet recebeu sem autorização';END IF;
- r:=public.rotisseria_rpc('receber',req,device);
+ -- Somente a permissão de caixa da Rotisseria é necessária para consultar taxas.
+ UPDATE public.perfis SET papel='funcionario',permissoes=ARRAY['rotisseria_visualizar','rotisseria_caixa','rotisseria_lancar'] WHERE id=u;
+ PERFORM public.taxas_pagamento_obter();
+ UPDATE public.perfis SET permissoes=ARRAY['rotisseria_visualizar','rotisseria_lancar'] WHERE id=u;
+ blocked:=false;BEGIN PERFORM public.rotisseria_rpc('receber',req,NULL);EXCEPTION WHEN insufficient_privilege THEN blocked:=true;END;
+ IF NOT blocked THEN RAISE EXCEPTION 'Usuário sem permissão recebeu';END IF;
+ UPDATE public.perfis SET permissoes=ARRAY['rotisseria_visualizar','rotisseria_caixa','rotisseria_lancar'] WHERE id=u;
+ -- Um operador autorizado recebe sem vincular computador e sem token.
+ r:=public.rotisseria_rpc('receber',req,NULL);
+ UPDATE public.perfis SET papel='proprietario' WHERE id=u;
  IF (r->>'finalizada')::boolean OR (r->>'saldo')::numeric<>60 THEN RAISE EXCEPTION 'Parcial finalizou ou calculou saldo errado: %',r;END IF;
  r:=public.rotisseria_rpc('receber',req,device);IF NOT (r->>'repetido')::boolean THEN RAISE EXCEPTION 'Reenvio não reconhecido';END IF;
  IF (SELECT count(*) FROM private.rotisseria_pagamentos WHERE empresa_id=e)<>1 OR (SELECT count(*) FROM public.vendas WHERE empresa_id=e)<>0 THEN RAISE EXCEPTION 'Parcial duplicou pagamento ou criou venda cedo';END IF;
