@@ -56,3 +56,9 @@ Rotisseria oferece 1 ou 2 vias (padrão 2), prévia e envio pelo navegador ou Pr
 Conferência somente de leitura no estabelecimento: agente ativo versão 1.2.0, sem impressora configurada na Rotisseria, apenas HP Deskjet 2540 detectada e nenhum job na fila. Usuário informou que a impressora do cliente é Bematech. A Bematech precisa estar instalada e detectada no Windows do cliente e selecionada na Rotisseria; não foi selecionada a HP nem enviado teste físico. A compatibilidade física do modelo e o driver da Bematech ainda dependem de validação no computador do cliente.
 
 Testes locais: prévia sem enfileirar, duas vias, reenvio idempotente, reimpressão com lote novo, limite de vias, reimpressão de venda quitada por outro navegador, ausência de impressora e preservação de estoque/financeiro. Tela real validou seletor de vias e botão Reimprimir no histórico.
+
+## Atualização de impressão — 05/12/2026
+
+A prévia/browser utiliza fonte 30% maior e nome da empresa no topo. No Print Agent, o payload passou a manter somente o nome comercial em `empresa`; a identificação VIA/COMANDA fica em linha separada. A Bematech MP-4200 HS detectada e informada pelo usuário foi selecionada na configuração antes vazia, sem modificar a HP ou outros módulos e sem enviar impressão física.
+
+Print Agent 1.2.1: fonte escalada em 1,30, reforço de traços raster e comando de corte total ao terminar cada trabalho. Dois jobs preservam o corte entre as vias. O instalador deve ser executado pelo cliente; não há atualização silenciosa do programa instalado nem acesso remoto à configuração Windows.

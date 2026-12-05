@@ -1,3 +1,29 @@
+# Florest Print Agent 1.2.1 — letras maiores e corte por via
+
+Atualização para os comprovantes da Rotisseria:
+
+- Montserrat 30% maior em relação ao tamanho anterior do agente (26,4 → 34,32 pixels), mantendo a largura de papel e recalculando as quebras de linha.
+- Traços reforçados em um ponto para melhorar a leitura, sem alterar temperatura, velocidade ou firmware da impressora.
+- Corte total ESC/POS ao final de cada trabalho. Duas vias enviadas pelo ERP são dois trabalhos: primeira via → corte → segunda via → corte.
+- Cabeçalho do ERP com o nome da empresa, separado da identificação da via e da comanda.
+- O instalador atualiza a versão existente mantendo o vínculo, as credenciais e o diário de impressão.
+
+Instalador: [FlorestPrintAgent-Setup-1.2.1.exe](https://github.com/angeloflorest/Florest-Sistemas/releases/download/print-agent-1.2.1/FlorestPrintAgent-Setup-1.2.1.exe).
+
+O cliente informou Bematech MP-4200 HS. A geração e os testes em Windows verificam conteúdo, tamanho, reforço dos pixels e comando de corte por documento. O efeito físico precisa ser conferido no equipamento após instalar. O software não aumenta a densidade térmica; impressão fisicamente clara ainda pode depender de papel, limpeza, fonte de alimentação ou configuração local da impressora.
+
+Configurações opcionais em `C:\ProgramData\Florest Sistemas\Print Agent\data\impressao.json`:
+
+```json
+{"colunas":48,"escala_fonte":1.30,"reforcar_letras":true,"cortar":true,"corte_total":true}
+```
+
+Configurações locais existentes são preservadas; se `cortar` estiver desativado nesse arquivo, o corte continuará desativado até corrigir essa opção. `corte_total:false` conserva o comando de corte parcial. Ajustes por impressora continuam disponíveis na chave `impressoras`.
+
+Referências: [MP-4200 HS — Elgin](https://www.elgin.com.br/impressora-termica-nao-fiscal-mp-4200-hs/p) e [comando ESC/POS GS V — Epson](https://download4.epson.biz/sec_pubs/pos/reference_en/escpos/gs_cv.html), modo 65 para avanço e corte total.
+
+---
+
 # Florest Print Agent (Windows) — versão 1.2.0 (cupom da cozinha sem nº do pedido + relatório da mesa)
 
 Programa Windows que liga um computador (com impressoras) ao **Florest ERP**.

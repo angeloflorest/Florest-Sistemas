@@ -30,6 +30,7 @@ BEGIN
  req:=jsonb_build_object('id',sid,'canal','impressora','vias',2,'chave',gen_random_uuid());
  r:=public.rotisseria_rpc('impressao_lote',req,NULL);
  IF jsonb_array_length(r->'job_ids')<>2 OR (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>3 THEN RAISE EXCEPTION 'Não gerou duas vias';END IF;
+ IF EXISTS(SELECT 1 FROM public.impressao_jobs WHERE empresa_id=e AND chave_unica LIKE 'rotisseria:lote:%' AND (payload->>'empresa'<>'EMPRESA TESTE IMPRESSÃO ROTISSERIA' OR payload#>>'{itens,0,nome}' NOT LIKE 'VIA %')) THEN RAISE EXCEPTION 'Nome da empresa ou via incorretos no cabeçalho';END IF;
  PERFORM public.rotisseria_rpc('impressao_lote',req,NULL);
  IF (SELECT count(*) FROM public.impressao_jobs WHERE empresa_id=e)<>3 THEN RAISE EXCEPTION 'Reenvio duplicou vias';END IF;
  req:=jsonb_set(req,'{chave}',to_jsonb(gen_random_uuid()));PERFORM public.rotisseria_rpc('impressao_lote',req,NULL);
