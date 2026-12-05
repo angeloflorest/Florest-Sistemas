@@ -42,3 +42,29 @@ test('resposta atrasada de outra aba não apaga nem sobrescreve uma tentativa po
  const old=t.c.barEnvioPendente(mesa).chave;const newer={chave:'posterior',origem:itens,itens,carrinho:cart};t.c.localStorage.setItem(t.c.barEnvioKey(mesa),JSON.stringify(newer));
  finish({data:[{pedido_id:'antigo',comanda_id:'c'}]});await first;t.c.barLimparEnvio(mesa,old);assert.equal(t.c.barEnvioPendente(mesa).chave,'posterior');
 });
+function recoveryUI(t){
+ const nodes=new Map();t.c.$=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
+ t.c.barMesaAtual=mesa;t.c.atualizarSaldoEItensMesa=async()=>{t.c.updates=(t.c.updates||0)+1};return nodes;
+}
+test('reabrir recupera tentativa salva e atualiza consumo sem fechar mesa nem duplicar envio',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'original');
+ const key=t.c.barEnvioPendente(mesa).chave,nodes=recoveryUI(t);
+ t.c.response={data:[{pedido_id:'p1',comanda_id:'original'}]};
+ await t.c.barRecuperarEnvioPendente(mesa);
+ assert.equal(t.requests.length,2);assert.equal(t.requests[1].args.p_idempotencia,key);
+ assert.equal(t.requests[1].args.p_itens[0]._comanda_esperada,'original');
+ assert.equal(t.storage.size,0);assert.equal(t.c.barMesaCarrinho.length,0);assert.equal(t.c.updates,1);
+ assert.equal(nodes.get('btn-bar-mesa-lancar').disabled,false);assert.match(nodes.get('bar-mesa-msg').textContent,/confirmado/);
+ await t.c.barRecuperarEnvioPendente(mesa);assert.equal(t.requests.length,2);
+});
+test('recuperação com rede indisponível preserva chave e permite nova tentativa',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');const nodes=recoveryUI(t),key=t.c.barEnvioPendente(mesa).chave;
+ await t.c.barRecuperarEnvioPendente(mesa);
+ assert.equal(t.c.barEnvioPendente(mesa).chave,key);assert.equal(t.c.updates,undefined);
+ assert.equal(nodes.get('btn-bar-mesa-lancar').disabled,false);assert.match(nodes.get('btn-bar-mesa-lancar').textContent,/Recuperar/);
+});
+test('recuperação atrasada não altera outra mesa',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');recoveryUI(t);
+ t.c.supabase.rpc=async()=>{t.c.barMesaAtual={id:'outra'};return {data:[{pedido_id:'p1',comanda_id:'c'}]}};
+ await t.c.barRecuperarEnvioPendente(mesa);assert.equal(t.storage.size,1);assert.equal(t.c.updates,undefined);
+});

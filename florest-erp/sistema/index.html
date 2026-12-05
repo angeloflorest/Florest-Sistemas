@@ -22156,7 +22156,7 @@ async function abrirModalMesa(mesa){
   }
   await Promise.all([carregarCardapioBar(), atualizarSaldoEItensMesa()]);
   if(barMesaAtual?.id!==mesa.id)return;
-  try{barRestaurarEnvio(mesa)}catch(e){$('bar-mesa-msg').textContent='Não foi possível recuperar o envio salvo: '+e.message}
+  try{barRestaurarEnvio(mesa);await barRecuperarEnvioPendente(mesa)}catch(e){$('bar-mesa-msg').textContent='Não foi possível recuperar o envio salvo: '+e.message}
   mpRecoveryNotice('bar',mesa.id,$('bar-mesa-msg'));
 }
 
@@ -22459,6 +22459,29 @@ function barRestaurarEnvio(mesa){
  $('btn-bar-mesa-lancar').textContent='Recuperar envio pendente';
  $('bar-mesa-msg').textContent='Há um envio aguardando confirmação. Use Recuperar envio pendente para conferir a mesma tentativa.';
 }
+// Recupera somente a tentativa salva, sem criar uma nova chave ao reabrir a mesa.
+async function barRecuperarEnvioPendente(mesa){
+ const pending=barEnvioPendente(mesa);if(!pending)return;
+ const sessao=acesso,btn=$('btn-bar-mesa-lancar');if(btn.disabled)return;
+ btn.disabled=true;btn.textContent='Conferindo pedido...';
+ $('bar-mesa-msg').textContent='Conferindo o envio anterior. Aguarde para não repetir o pedido.';
+ try{
+  const {data,error}=await barEnviarPedidoSeguro(mesa,pending.origem,pending.carrinho,null);
+  if(sessao!==acesso||barMesaAtual?.id!==mesa.id)return;
+  if(error){$('bar-mesa-msg').textContent=error.message||'Não foi possível confirmar. Toque em Recuperar envio pendente para tentar novamente.';return;}
+  const resultado=data?.[0];
+  if(!resultado?.pedido_id)return;
+  // Só limpa o carrinho que corresponde à tentativa efetivamente confirmada.
+  if(barEnvioPendente(mesa)?.chave!==resultado.chave_envio_bar)return;
+  barLimparEnvio(mesa,resultado.chave_envio_bar);
+  barMesaCarrinho=[];renderCarrinhoMesa();
+  barComandaAtualId=resultado.comanda_id;
+  await atualizarSaldoEItensMesa();
+  if(sessao===acesso&&barMesaAtual?.id===mesa.id)$('bar-mesa-msg').textContent='Pedido confirmado. O consumo da mesa foi atualizado.';
+ }finally{
+  if(sessao===acesso&&barMesaAtual?.id===mesa.id){btn.disabled=false;btn.textContent=barEnvioPendente(mesa)?'Recuperar envio pendente':'Lançar pedido';}
+ }
+}
 function barPodeEditarCarrinho(){
  try{if(barMesaAtual&&barEnvioPendente(barMesaAtual)){$('bar-mesa-msg').textContent='Recupere o envio pendente antes de alterar o carrinho.';return false}return true}catch(e){$('bar-mesa-msg').textContent=e.message;return false}
 }
@@ -22493,6 +22516,7 @@ async function barEnviarPedidoSeguro(mesa,itens,carrinho,comanda){
 $('btn-bar-mesa-lancar').addEventListener('click', async () => {
   if(barMesaCarrinho.length === 0){ $('bar-mesa-msg').innerHTML = '<div class="msg error">Adicione ao menos um item ao pedido antes de lançar.</div>'; return; }
   const btn = $('btn-bar-mesa-lancar');if(btn.disabled)return;
+  if(barEnvioPendente(barMesaAtual)){await barRecuperarEnvioPendente({...barMesaAtual});return;}
   const sessao=acesso,mesaEnvio={...barMesaAtual};
   try{
   btn.disabled = true; btn.textContent = 'Lançando...';
