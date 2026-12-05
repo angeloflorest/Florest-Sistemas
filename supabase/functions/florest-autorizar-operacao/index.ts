@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-// Esta função é publicada manualmente como florest-autorizar-operacao (Verify JWT ligado).
+// O token da sessão é validado por Auth getUser antes de autorizar a operação.
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function envKey(nome: string, legado: string) {
   const raw = Deno.env.get(nome);

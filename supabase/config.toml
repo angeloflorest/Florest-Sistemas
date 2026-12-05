@@ -26,7 +26,8 @@ verify_jwt = true
 entrypoint = "./functions/fiscal-upload-certificado/index.ts"
 
 [functions.florest-autorizar-operacao]
-verify_jwt = true
+# A função valida a sessão com Auth getUser antes de autorizar a operação.
+verify_jwt = false
 entrypoint = "./functions/florest-autorizar-operacao/index.ts"
 
 [functions.gastronomia-99food-sandbox]
