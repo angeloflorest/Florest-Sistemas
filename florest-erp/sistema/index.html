@@ -3801,20 +3801,21 @@
       <div class="view-header">
         <div>
           <h2>Fiscal</h2>
-          <p>Emissão de documentos fiscais das vendas. A emissão real depende da integração com a Dados Jah, ainda não conectada.</p>
+          <p>Busque a venda para emitir ou consultar o cupom fiscal NFC-e.</p>
         </div>
         <button type="button" class="btn-secondary hidden" id="btn-fiscal-configuracoes">Configurações</button>
       </div>
 
       <div class="fcp-tabs" role="tablist">
-        <button type="button" class="fcp-tab active" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
+        <button type="button" class="fcp-tab active" id="fiscal-aba-btn-nfce" role="tab" aria-controls="fiscal-aba-nfce" aria-selected="true">Emitir cupom fiscal (NFC-e)</button>
+        <button type="button" class="fcp-tab" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-corrigir" role="tab">Corrigir Produtos <span class="fcp-tab-badge hidden" id="fcp-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-contingencia" role="tab">Notas em contingência <span class="fcp-tab-badge hidden" id="ctg-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-nfe55" role="tab" aria-controls="fiscal-aba-nfe55">Emitir NF-e (55)</button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-xml-contador" role="tab">XMLs para Contadores</button>
       </div>
 
-      <div id="fiscal-aba-docs">
+      <div id="fiscal-aba-docs" class="hidden">
       <!-- Migration 042: a aba abre VAZIA. Nenhuma nota é carregada antes de "Pesquisar". -->
       <div class="subsection" style="margin-top:0;">
         <div class="subsection-header">
@@ -3849,41 +3850,6 @@
         <div id="fpq-msg"></div>
       </div>
 
-      <div class="subsection" style="margin-top:8px;">
-        <div class="hidden" aria-hidden="true">
-        <div class="subsection-header">
-          <div>
-            <h3>Buscar venda</h3>
-            <p>Digite o número da venda para localizar e, se necessário, emitir o documento fiscal.</p>
-          </div>
-        </div>
-        <div class="search-row">
-          <input type="number" id="fiscal-busca-numero" placeholder="Ex: 1022" min="1">
-          <button class="btn-accent" id="btn-fiscal-buscar">Buscar venda</button>
-        </div>
-        </div>
-
-        <div id="fiscal-venda-msg"></div>
-        <div id="fiscal-venda-teste-ctg" class="hidden"></div>
-        <div id="fiscal-venda-resultado" class="hidden">
-          <div class="table-card" style="padding:20px;">
-            <div class="view-header" style="margin-bottom:14px;">
-              <div>
-                <h3 style="margin:0;" id="fiscal-venda-titulo">Venda #—</h3>
-                <p style="margin:4px 0 0;" id="fiscal-venda-sub">—</p>
-              </div>
-              <div id="fiscal-venda-acoes"></div>
-            </div>
-            <div id="fiscal-venda-cancelada-aviso" class="msg error hidden" style="margin-bottom:14px;"></div>
-            <div class="cart-header-row" style="grid-template-columns: 1fr 70px 90px 90px;">
-              <span>Item</span><span>Qtd.</span><span>Valor unit.</span><span>Total</span>
-            </div>
-            <div id="fiscal-venda-itens"></div>
-            <div id="fiscal-venda-documentos" style="margin-top:18px;"></div>
-          </div>
-        </div>
-      </div>
-
       <div class="subsection" id="fpq-resultados">
         <div class="subsection-header">
           <div>
@@ -3914,6 +3880,39 @@
           <button type="button" class="btn-secondary" id="btn-fpq-prox">Próxima</button>
         </div>
       </div>
+      </div>
+
+      <div class="subsection" id="fiscal-aba-nfce" style="margin-top:8px;">
+        <div class="subsection-header">
+          <div>
+            <h3>Emitir cupom fiscal (NFC-e)</h3>
+            <p>Digite o número da venda. Confira os itens e clique em Emitir cupom fiscal. Se já houver uma NFC-e, consulte ou imprima o documento existente.</p>
+          </div>
+        </div>
+        <div class="search-row">
+          <input type="number" aria-label="Número da venda para cupom fiscal" id="fiscal-busca-numero" placeholder="Ex: 1022" min="1">
+          <button class="btn-accent" id="btn-fiscal-buscar">Buscar venda</button>
+        </div>
+
+        <div id="fiscal-venda-msg"></div>
+        <div id="fiscal-venda-teste-ctg" class="hidden"></div>
+        <div id="fiscal-venda-resultado" class="hidden">
+          <div class="table-card" style="padding:20px;">
+            <div class="view-header" style="margin-bottom:14px;">
+              <div>
+                <h3 style="margin:0;" id="fiscal-venda-titulo">Venda #—</h3>
+                <p style="margin:4px 0 0;" id="fiscal-venda-sub">—</p>
+              </div>
+              <div id="fiscal-venda-acoes"></div>
+            </div>
+            <div id="fiscal-venda-cancelada-aviso" class="msg error hidden" style="margin-bottom:14px;"></div>
+            <div class="cart-header-row" style="grid-template-columns: 1fr 70px 90px 90px;">
+              <span>Item</span><span>Qtd.</span><span>Valor unit.</span><span>Total</span>
+            </div>
+            <div id="fiscal-venda-itens"></div>
+            <div id="fiscal-venda-documentos" style="margin-top:18px;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== Fiscal › Notas em contingência offline de NFC-e (Migration 041) ===== -->
@@ -10105,7 +10104,7 @@ const CARREGADORES_VIEW = {
   'fornecedores': () => carregarFornecedores(1),
   'notas-entrada': () => carregarNotasEntrada(),
   'financeiro': () => finAbrir(),
-  'fiscal': (filaNfe55) => { fpqResetar(); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
+  'fiscal': (filaNfe55) => { fpqResetar(); if(typeof FCP !== 'undefined' && FCP.aba === 'nfce') fcpTrocarAba('nfce'); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
   'relatorios': () => prepararCentralRelatorios(),
   'configuracoes': () => { carregarConfiguracoesFiscais(); carregarOpcoesOperacionais(); carregarImpressoras(); paCarregar(); },
   'usuarios': () => carregarUsuarios(),
@@ -10699,7 +10698,7 @@ const FCP_ROTULO = { ncm: 'NCM', cfop: 'CFOP', cst_csosn: 'CST/CSOSN', origem: '
 const FCP_CSOSN = ['101','102','103','201','202','203','300','400','500','900'];
 const FCP_CST = ['00','10','20','30','40','41','50','51','60','70','90'];
 const FCP = {
-  aba: 'docs', empresa: null, regime: null, bloqueado: false,
+  aba: 'nfce', empresa: null, regime: null, bloqueado: false,
   limite: 100, offset: 0, busca: '', totalPend: null, filtrado: 0, itens: [],
   edits: new Map(),        // id -> { id, codigo, nome, estoque, sensivel, orig:{campo:valor}, novo:{campo:valor} }
   erros: new Map(),        // id -> [{campo, mensagem}]
@@ -10752,6 +10751,9 @@ function fcpErroCampo(id, campo){
 // ---------- abas ----------
 function fcpTrocarAba(aba, filaNfe55 = null){
   FCP.aba = aba;
+  $('fiscal-aba-nfce').classList.toggle('hidden', aba !== 'nfce');
+  $('fiscal-aba-btn-nfce').classList.toggle('active', aba === 'nfce');
+  $('fiscal-aba-btn-nfce').setAttribute('aria-selected', String(aba === 'nfce'));
   $('fiscal-aba-docs').classList.toggle('hidden', aba !== 'docs');
   $('fiscal-aba-corrigir').classList.toggle('hidden', aba !== 'corrigir');
   $('fiscal-aba-contingencia').classList.toggle('hidden', aba !== 'contingencia');
@@ -11119,6 +11121,7 @@ async function fcpSalvar(){
 }
 
 // ---------- eventos ----------
+$('fiscal-aba-btn-nfce').addEventListener('click', () => fcpTrocarAba('nfce'));
 $('fiscal-aba-btn-docs').addEventListener('click', () => fcpTrocarAba('docs'));
 $('fiscal-aba-btn-corrigir').addEventListener('click', () => fcpTrocarAba('corrigir'));
 $('fcp-busca').addEventListener('input', debounce(() => { FCP.busca = $('fcp-busca').value.trim(); FCP.offset = 0; fcpCarregar(); }, 350));
@@ -17814,6 +17817,7 @@ function fiscalRenderLinhas(lista, semDoc){
   });
 }
 async function fiscalAbrirVendaDaLista(numeroVenda){
+  fcpTrocarAba('nfce');
   $('fiscal-busca-numero').value = numeroVenda;
   await buscarVendaFiscal();
   const painel = $('fiscal-venda-resultado');
@@ -17878,6 +17882,7 @@ async function abrirVendaFiscalPorId(vendaId){
     .maybeSingle();
 
   if(req !== fiscalVendaReq || error || !venda) return;
+  fcpTrocarAba('nfce');
   $('fiscal-busca-numero').value = venda.numero_venda;
   await renderVendaFiscal(venda, req);
 }
@@ -17962,6 +17967,14 @@ async function renderVendaFiscal(venda, req = ++fiscalVendaReq){
       finally { btn.disabled = false; }
     });
     acoes.appendChild(btn);
+  }
+  const cupomIncerto = (documentos || []).find(doc => doc.tipo_documento === 'nfce' && docBloqueadoParaReenvio(doc));
+  if(!erroDocumentos && cupomIncerto){
+    const aviso = document.createElement('p'); aviso.className='msg error';
+    aviso.textContent='NFC-e nº '+(cupomIncerto.numero||'—')+' sem confirmação. Consulte o cupom existente antes de emitir novamente.';
+    const consultar = document.createElement('button'); consultar.type='button';consultar.className='btn-accent';consultar.textContent='Consultar cupom fiscal na SEFAZ';
+    consultar.addEventListener('click',()=>{const painel=[...$('fiscal-venda-documentos').querySelectorAll('[data-fiscal-doc-id]')].find(x=>x.dataset.fiscalDocId===cupomIncerto.id);if(painel){painel.scrollIntoView({behavior:'smooth',block:'center'});painel.querySelector('.btn-consultar-nfce')?.click();}});
+    acoes.appendChild(aviso);acoes.appendChild(consultar);
   }
   await ctgTesteMontarBotao(venda, documentos || [], acoes);     // "Testar contingência (homologação)": só Fiscal + homologação
   if(req !== fiscalVendaReq) return;
@@ -18447,6 +18460,7 @@ function renderDocumentosDaVenda(vendaId, documentos){
 
     const div = document.createElement('div');
     div.className = 'lista-item' + (cancelada ? ' doc-cancelado' : '');
+    div.dataset.fiscalDocId = doc.id;
     div.innerHTML = `
       <span class="status-badge ${status.classe}" style="min-width:110px; text-align:center;">${status.texto}</span>
       <div class="lista-info">

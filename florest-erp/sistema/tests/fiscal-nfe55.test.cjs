@@ -26,7 +26,7 @@ test('navegador: nova aba consulta somente a empresa, mostra a venda, impede tra
   const page=await browser.newPage({viewport:{width:1200,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const pane=html.slice(html.indexOf('      <div id="fiscal-aba-nfe55"'),html.indexOf('      <div id="fiscal-aba-xml-contador"'));
-  const siblings=['docs','corrigir','contingencia','xml-contador'];
+  const siblings=['nfce','docs','corrigir','contingencia','xml-contador'];
   await page.setContent('<style>.hidden{display:none}label{display:block}input,button{padding:8px;margin:5px}table{width:100%}td,th{padding:8px;text-align:left}.lista-item{padding:10px}</style>'+siblings.map(id=>`<button id="fiscal-aba-btn-${id}">${id}</button><div id="fiscal-aba-${id}">${id}</div>`).join('')+'<button id="fiscal-aba-btn-nfe55">Emitir NF-e (55)</button>'+pane);
   await page.evaluate(async url=>{
    window.state={empresa:'empresa-a',usuario:'user-a',documentos:[],calls:[],writes:0,hold:false};
@@ -129,7 +129,8 @@ test('navegador: conferência → confirmação produção → pendência → co
   assert.equal(await page.getByLabel('CSOSN (confirmar com responsável fiscal)',{exact:true}).inputValue(),'102');
   assert.equal(await page.getByLabel('CST ICMS',{exact:true}).count(),0);
   await page.click('#nfe55-confirmar');assert.equal(await page.locator('#nfe55-transmitir').isDisabled(),true);
-  assert.match(await page.locator('#nfe55-pendencias').textContent(),/CST de PIS ausente/);assert.doesNotMatch(await page.locator('#nfe55-pendencias').textContent(),/confirmar o JSON/);
+  await page.waitForFunction(()=>document.getElementById('nfe55-msg').textContent.includes('CST de PIS ausente'));
+  assert.match(await page.locator('#nfe55-msg').textContent(),/CST de PIS ausente/);assert.doesNotMatch(await page.locator('#nfe55-pendencias').textContent(),/confirmar o JSON/);
   await page.getByLabel('CST PIS',{exact:true}).fill('49');await page.getByLabel('CST COFINS',{exact:true}).fill('49');
   await page.getByLabel('PIS CST 49/99: ausência de destaque conferida com o responsável fiscal.',{exact:true}).check();await page.getByLabel('COFINS CST 49/99: ausência de destaque conferida com o responsável fiscal.',{exact:true}).check();
   await page.locator('#nfe55-confirmar').check();await page.waitForFunction(()=>!document.getElementById('nfe55-transmitir').disabled);

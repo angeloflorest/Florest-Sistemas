@@ -32,7 +32,7 @@ function setup(){
       }};
       return q;
     } },
-    obterEmpresaId: async () => 'empresa', escapeHtml: String,
+    obterEmpresaId: async () => 'empresa', escapeHtml: String, podeAcessar: () => true,
     ctgFuncaoAusente: () => false, ctgMsgErro: e => e.message,
     fiscalVendaAbertaId: 'venda-anterior',
     recordRender: (...args) => renders.push(args),

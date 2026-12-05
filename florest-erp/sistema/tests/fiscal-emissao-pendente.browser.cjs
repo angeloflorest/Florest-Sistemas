@@ -5,6 +5,7 @@ function source(name){const start=html.search(new RegExp('(?:async )?function '+
 test('Fiscal: emissão posterior reutiliza a NFC-e pendente e mantém bloqueios',{timeout:60000},async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://fiscal.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="pt-BR"><body>'+['fiscal-venda-titulo','fiscal-venda-sub','fiscal-venda-cancelada-aviso','fiscal-venda-itens','fiscal-venda-acoes','fiscal-venda-msg','fiscal-venda-resultado'].map(id=>`<div id="${id}"></div>`).join('')+'</body></html>'}));await page.goto('https://fiscal.test/');
  await page.addScriptTag({content:`const $=id=>document.getElementById(id);let fiscalVendaReq=0,fiscalVendaAbertaId=null,docs=[],queryError=null;window.calls=[];const obterEmpresaId=async()=>'empresa-teste',formatarReais=String,escapeHtml=String,renderDocumentosDaVenda=()=>{},ctgTesteMontarBotao=async()=>{},ctgTesteRenderUltimo=()=>{},ctgContingenciaAtiva=async()=>false,carregarFiscal=()=>{},abrirVendaFiscalPorId=async()=>{},mensagemResultadoFiscal=r=>r.status,ctgFalhaTecnicaDoResultado=()=>false;const FISCAL_ESTADOS_SUPORTE=['divergente_requer_suporte','cancelada_na_sefaz_requer_suporte','denegada_confirmada'];function docMarcador(doc){return doc?.retorno_provedor?.emissao_tentativa||null;}
  ${source('docPrecisaSuporte')}
+ ${source('docBloqueadoParaReenvio')}
  ${source('fiscalPodeEmitirVenda')}
  ${source('nfceDocParaEmitir')}
  ${source('renderVendaFiscal')}
@@ -18,5 +19,8 @@ test('Fiscal: emissão posterior reutiliza a NFC-e pendente e mantém bloqueios'
  for(const situacao of ['enviando','desconhecida','denegada']){await page.evaluate(d=>show([d]),{...pending,retorno_provedor:{emissao_tentativa:{situacao}}});assert.equal(await button.count(),0,situacao);}
  await page.evaluate(d=>show([d]),{...pending,retorno_provedor:{emissao_tentativa:{conciliacao:{estado:'divergente_requer_suporte'}}}});assert.equal(await button.count(),0);
  await page.evaluate(d=>show([d],true),pending);assert.equal(await button.count(),0);await page.evaluate(()=>show([{tipo_documento:'nfse',status:'nao_emitida'}]));assert.equal(await button.count(),0);
+ await page.evaluate(()=>show([{id:'incerto-18895',numero:'18895',tipo_documento:'nfce',status:'processando',retorno_provedor:{emissao_tentativa:{situacao:'desconhecida'}}}]));
+ assert.equal(await page.getByRole('button',{name:'Consultar cupom fiscal na SEFAZ',exact:true}).count(),1);
+ assert.equal(await button.count(),0);assert.deepEqual(await page.evaluate(()=>calls),[]);
  await page.evaluate(()=>show([],false,true));assert.equal(await button.count(),0);assert.match(await page.locator('#fiscal-venda-msg').textContent(),/Não foi possível consultar/);assert.deepEqual(errors,[]);
  }finally{await browser.close()}});
