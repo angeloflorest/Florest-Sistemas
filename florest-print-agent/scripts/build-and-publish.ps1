@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Um comando só: restaura, compila, roda os testes e publica a dist\app completa (autocontida, win-x64).
 .EXAMPLE

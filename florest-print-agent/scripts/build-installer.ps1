@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Gera o instalador (Setup.exe) com o Inno Setup 6.3 ou mais novo (gratuito). Antes, rode .\scripts\publish.ps1
   (ou use .\scripts\build-setup.ps1, que faz tudo de uma vez).

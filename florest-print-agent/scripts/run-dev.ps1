@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Executa o Service ou o Tray em modo de DESENVOLVIMENTO (sem instalar nada no Windows).
   Os dados ficam em .\devdata (variável FLORESTPRINTAGENT_DATA_DIR), não em ProgramData.

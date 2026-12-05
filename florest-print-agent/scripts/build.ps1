@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Restaura, compila e (opcionalmente) testa a solution inteira.
 .EXAMPLE

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Um comando só para chegar ao instalador: restaura, compila, roda os testes, publica a dist\app completa (autocontida, win-x64)
   e gera dist\installer\FlorestPrintAgent-Setup-<versão>.exe com o Inno Setup.

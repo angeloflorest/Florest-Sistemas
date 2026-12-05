@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Instala OU ATUALIZA o Florest Print Agent como Serviço do Windows (conta LocalSystem, início Automático).

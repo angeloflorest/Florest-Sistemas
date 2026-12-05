@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Publica Service e Tray AUTOCONTIDOS (o cliente não precisa instalar o .NET), Windows x64.
   Resultado: dist\app\ COMPLETA (exes, DLLs, runtimeconfig, deps) + dist\FlorestPrintAgent-<versão>-app.zip.
