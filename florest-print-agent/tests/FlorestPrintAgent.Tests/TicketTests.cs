@@ -145,11 +145,11 @@ namespace FlorestPrintAgent.Tests
         }
 
         [Fact]
-        public void TicketStartsWithInitAndCodePageAndEndsWithPartialCut()
+        public void TicketStartsWithInitAndCodePageAndEndsWithFullCut()
         {
             byte[] bytes = TicketBuilder.BuildText(Parse(KitchenOrder, "pedido_bar"), TicketLayout.Default());
             Assert.Equal(new byte[] { 0x1B, 0x40, 0x1B, 0x74, 0x03 }, bytes.Take(5).ToArray());
-            Assert.Equal(new byte[] { 0x1D, 0x56, 0x42, 0x00 }, bytes.Skip(bytes.Length - 4).ToArray());
+            Assert.Equal(new byte[] { 0x1D, 0x56, 0x41, 0x00 }, bytes.Skip(bytes.Length - 4).ToArray());
         }
 
         [Fact]
@@ -158,7 +158,7 @@ namespace FlorestPrintAgent.Tests
             TicketLayout l = TicketLayout.Default();
             l.Cut = false;
             byte[] bytes = TicketBuilder.BuildText(Parse(KitchenOrder, "pedido_bar"), l);
-            Assert.NotEqual(new byte[] { 0x1D, 0x56, 0x42, 0x00 }, bytes.Skip(bytes.Length - 4).ToArray());
+            Assert.NotEqual(new byte[] { 0x1D, 0x56, 0x41, 0x00 }, bytes.Skip(bytes.Length - 4).ToArray());
         }
 
         [Fact]

@@ -41,7 +41,7 @@ namespace FlorestPrintAgent.Tests
             Assert.Equal(Characters(expected), Characters(rendered));
             Assert.Equal(textControls, rasterControls);
             Assert.Equal(new byte[] { 0x1B, 0x40, 0x1B, 0x74, 3 }, raster.Take(5));
-            Assert.Equal(cut, raster.TakeLast(4).SequenceEqual(new byte[] { 0x1D, 0x56, 0x42, 0 }));
+            Assert.Equal(cut, raster.TakeLast(4).SequenceEqual(new byte[] { 0x1D, 0x56, 0x41, 0 }));
             Assert.Equal(raster, TicketBuilder.Build(ticket, layout));
             string all = string.Join("\n", observed);
             Assert.DoesNotContain("999999", all);
@@ -60,6 +60,7 @@ namespace FlorestPrintAgent.Tests
         public void SizeIsTenPercentAboveThe24DotFontABaseline()
         {
             if (!OperatingSystem.IsWindows()) return;
+            Assert.Equal(1.30, TicketLayout.Default().FontScale);
             Assert.Equal(26.4f, MontserratRaster.FontPixels, 3);
         }
 

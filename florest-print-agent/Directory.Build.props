@@ -10,10 +10,10 @@
     <!-- Permite compilar/testar (ex.: CI em Linux) projetos net8.0-windows; a execução continua exigindo Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <Version>1.2.0</Version>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
-    <InformationalVersion>1.2.0</InformationalVersion>
+    <Version>1.2.1</Version>
+    <AssemblyVersion>1.2.1.0</AssemblyVersion>
+    <FileVersion>1.2.1.0</FileVersion>
+    <InformationalVersion>1.2.1</InformationalVersion>
     <Company>Florest Sistemas</Company>
     <Product>Florest Print Agent</Product>
     <Copyright>Florest Sistemas</Copyright>

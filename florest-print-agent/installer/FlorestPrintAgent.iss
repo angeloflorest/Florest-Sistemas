@@ -4,7 +4,7 @@
 ; STATUS: finalizado para compilação, mas NÃO compilado nem testado neste ambiente (que não tem Windows nem Inno Setup).
 ; Para gerar o instalador:   .\scripts\build-setup.ps1      (compila, testa, publica a dist\app e gera o Setup.exe)
 ;                       ou:  .\scripts\publish.ps1  e depois  .\scripts\build-installer.ps1
-; Resultado: dist\installer\FlorestPrintAgent-Setup-1.2.0.exe
+; Resultado: dist\installer\FlorestPrintAgent-Setup-1.2.1.exe
 ;
 ; INSTALAR UMA VEZ. O que o instalador faz (executar como Administrador):
 ;   1. detecta instalação anterior (mesmo AppId = atualização no lugar) e recusa, sem confirmação, trocar por versão MAIS ANTIGA;
@@ -28,19 +28,19 @@
 ; ASSINATURA DE CÓDIGO: não há certificado neste momento. Quando houver, descomente SignTool/SignedUninstaller
 ; abaixo e cadastre a ferramenta no Inno Setup (Tools > Configure Sign Tools) com o nome "florestsign".
 ;
-; Instalação silenciosa (suporte):   FlorestPrintAgent-Setup-1.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+; Instalação silenciosa (suporte):   FlorestPrintAgent-Setup-1.2.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ; Desinstalação total (explícita):   "C:\Program Files\Florest Sistemas\Print Agent\unins000.exe" /VERYSILENT /PURGEDATA
 ; =====================================================================================================
 
 #define AppName "Florest Print Agent"
-#define AppVersion "1.2.0"
+#define AppVersion "1.2.1"
 #define AppPublisher "Florest Sistemas"
 #define ServiceName "FlorestPrintAgent"
 #define ServiceExe "FlorestPrintAgent.Service.exe"
 #define TrayExe "FlorestPrintAgent.Tray.exe"
 
 [Setup]
-; NÃO mude o AppId: é ele que faz a versão nova atualizar a antiga no lugar (1.1.0 -> 1.2.0 -> 1.3.0 ...).
+; NÃO mude o AppId: é ele que faz a versão nova atualizar a antiga no lugar (1.1.0 -> 1.2.1 -> 1.3.0 ...).
 AppId={{5D0B7C0E-6F1A-4C5B-9B7E-7A2E3D9F4A11}
 AppName={#AppName}
 AppVersion={#AppVersion}

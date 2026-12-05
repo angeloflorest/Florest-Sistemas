@@ -453,7 +453,7 @@ namespace FlorestPrintAgent.Core.Jobs
             for (int i = 0; i < _layout.FeedLines; i++) NewLine();
             if (_layout.Cut)
             {
-                Raw(0x1D, 0x56, 0x42, 0x00);                            // GS V B 0 : corte parcial (avança o papel e corta)
+                Raw(0x1D, 0x56, (byte)(_layout.FullCut ? 0x41 : 0x42), 0x00); // GS V A/B 0: avança e corta cada trabalho.
             }
         }
 

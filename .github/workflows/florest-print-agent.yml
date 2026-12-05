@@ -1,0 +1,43 @@
+name: Florest Print Agent
+on:
+  push:
+    branches: [print-agent-1.2.1]
+    paths: ['florest-print-agent/**', '.github/workflows/florest-print-agent.yml']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: florest-print-agent
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compilar e testar no Windows
+        run: ./scripts/build.ps1
+      - name: Publicar executáveis autocontidos
+        run: ./scripts/publish.ps1 -NoZip
+      - name: Localizar compilador do instalador
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --version=6.7.3 -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar Inno Setup' }
+          }
+          ./scripts/build-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Florest-Print-Agent-1.2.1
+          path: florest-print-agent/dist/installer/*.exe
+          if-no-files-found: error
+      - name: Disponibilizar instalador para teste na Bematech
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.1.exe
+          Get-FileHash $exe.FullName -Algorithm SHA256 | Format-List | Out-String | Set-Content dist/installer/SHA256.txt
+          gh release create print-agent-1.2.1 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.1 — letras e corte por via' --notes 'Fonte 30% maior, traços reforçados e corte total por trabalho ESC/POS. Instalar por cima preserva o pareamento. Requer teste físico do modelo Bematech; a compilação não comprova corte ou densidade no equipamento.'

@@ -94,7 +94,7 @@ namespace FlorestPrintAgent.Core.Jobs
             {
                 using MontserratRaster r = new MontserratRaster(layout, null, null);
                 r._wide = wide;
-                using Font font = new Font(SharedFonts.Value.Family, FontPixels,
+                using Font font = new Font(SharedFonts.Value.Family, FontPixels * (float)r._layout.FontScale,
                     bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
                 string normalized = string.Join(" ", text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
                 if (r.Width(indent, font) >= r.PaperPixels / 2f) indent = string.Empty;
@@ -143,7 +143,7 @@ namespace FlorestPrintAgent.Core.Jobs
         private void PrintLine(string text)
         {
             _observe?.Invoke(text); // Usado apenas por testes offline de equivalência de conteúdo.
-            using Font font = new Font(SharedFonts.Value.Family, FontPixels,
+            using Font font = new Font(SharedFonts.Value.Family, FontPixels * (float)_layout.FontScale,
                 _bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
             bool rule = text.Length > 1 && (text[0] == '-' || text[0] == '=') && text.Trim(text[0]).Length == 0;
             if (rule)
@@ -252,7 +252,7 @@ namespace FlorestPrintAgent.Core.Jobs
                         for (int bit = 0; bit < 8; bit++)
                         {
                             int x = xb * 8 + bit;
-                            if (x < width && pixels[y * data.Stride + x * 4] < 128) value |= (byte)(0x80 >> bit);
+                            if (x < width && (pixels[y * data.Stride + x * 4] < 128 || (_layout.Darken && !_reverse && x > 0 && pixels[y * data.Stride + (x - 1) * 4] < 128))) value |= (byte)(0x80 >> bit);
                         }
                         _output.Add(value);
                     }
