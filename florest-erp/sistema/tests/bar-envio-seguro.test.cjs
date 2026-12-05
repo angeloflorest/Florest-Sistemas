@@ -68,3 +68,24 @@ test('recuperação atrasada não altera outra mesa',async()=>{
  t.c.supabase.rpc=async()=>{t.c.barMesaAtual={id:'outra'};return {data:[{pedido_id:'p1',comanda_id:'c'}]}};
  await t.c.barRecuperarEnvioPendente(mesa);assert.equal(t.storage.size,1);assert.equal(t.c.updates,undefined);
 });
+test('botão desativado de uma operação anterior não bloqueia recuperação ao reabrir',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');const nodes=recoveryUI(t);
+ t.c.$('btn-bar-mesa-lancar').disabled=true;
+ t.c.response={data:[{pedido_id:'p1',comanda_id:'c'}]};
+ await t.c.barRecuperarEnvioPendente(mesa);
+ assert.equal(t.requests.length,2);assert.equal(t.storage.size,0);
+ assert.equal(nodes.get('btn-bar-mesa-lancar').disabled,false);assert.equal(t.c.updates,1);
+});
+test('toques concorrentes recuperam uma só vez mesmo com botão compartilhado',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');recoveryUI(t);
+ let finish,count=0;t.c.supabase.rpc=()=>{count++;return new Promise(r=>{finish=r})};
+ const first=t.c.barRecuperarEnvioPendente(mesa);
+ await t.c.barRecuperarEnvioPendente(mesa);assert.equal(count,1);
+ finish({data:[{pedido_id:'p1',comanda_id:'c'}]});await first;assert.equal(t.c.updates,1);
+});
+test('trava de outra aba não espera indefinidamente nem apaga pedido salvo',async()=>{
+ const t=setup();await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');const key=t.c.barEnvioPendente(mesa).chave;
+ t.c.navigator={locks:{request:async(name,options,callback)=>{assert.equal(options.ifAvailable,true);return callback(null)}}};
+ const result=await t.c.barEnviarPedidoSeguro(mesa,itens,cart,'c');
+ assert.match(result.error.message,/Outra aba/);assert.equal(t.c.barEnvioPendente(mesa).chave,key);assert.equal(t.requests.length,1);
+});

@@ -22154,9 +22154,10 @@ async function abrirModalMesa(mesa){
     $('bar-mesa-historico-wrap').classList.remove('hidden');
     $('bar-mesa-historico-body').innerHTML = '<tr><td colspan="5">Carregando pagamentos da mesa...</td></tr>';
   }
+  try{barRestaurarEnvio(mesa);await barRecuperarEnvioPendente(mesa)}catch(e){if(barMesaAtual?.id===mesa.id)$('bar-mesa-msg').textContent='Não foi possível recuperar o envio salvo: '+e.message}
+  if(barMesaAtual?.id!==mesa.id)return;
   await Promise.all([carregarCardapioBar(), atualizarSaldoEItensMesa()]);
   if(barMesaAtual?.id!==mesa.id)return;
-  try{barRestaurarEnvio(mesa);await barRecuperarEnvioPendente(mesa)}catch(e){$('bar-mesa-msg').textContent='Não foi possível recuperar o envio salvo: '+e.message}
   mpRecoveryNotice('bar',mesa.id,$('bar-mesa-msg'));
 }
 
@@ -22456,13 +22457,18 @@ function barLimparEnvio(mesa,chave){const atual=barEnvioPendente(mesa);if(!chave
 function barRestaurarEnvio(mesa){
  const pending=barEnvioPendente(mesa);if(!pending)return;
  barMesaCarrinho=pending.carrinho;renderCarrinhoMesa();
+ $('btn-bar-mesa-lancar').disabled=false;
  $('btn-bar-mesa-lancar').textContent='Recuperar envio pendente';
- $('bar-mesa-msg').textContent='Há um envio aguardando confirmação. Use Recuperar envio pendente para conferir a mesma tentativa.';
+ $('bar-mesa-msg').textContent='Pedido salvo neste aparelho. Conferindo a confirmação do envio...';
 }
+// A trava da recuperação pertence à mesa/tentativa, não ao botão compartilhado do modal.
+const barRecuperacoesEmCurso=new Set();
 // Recupera somente a tentativa salva, sem criar uma nova chave ao reabrir a mesa.
 async function barRecuperarEnvioPendente(mesa){
  const pending=barEnvioPendente(mesa);if(!pending)return;
- const sessao=acesso,btn=$('btn-bar-mesa-lancar');if(btn.disabled)return;
+ const sessao=acesso,btn=$('btn-bar-mesa-lancar'),trava=barEnvioKey(mesa);
+ if(barRecuperacoesEmCurso.has(trava))return;
+ barRecuperacoesEmCurso.add(trava);
  btn.disabled=true;btn.textContent='Conferindo pedido...';
  $('bar-mesa-msg').textContent='Conferindo o envio anterior. Aguarde para não repetir o pedido.';
  try{
@@ -22479,6 +22485,7 @@ async function barRecuperarEnvioPendente(mesa){
   await atualizarSaldoEItensMesa();
   if(sessao===acesso&&barMesaAtual?.id===mesa.id)$('bar-mesa-msg').textContent='Pedido confirmado. O consumo da mesa foi atualizado.';
  }finally{
+  barRecuperacoesEmCurso.delete(trava);
   if(sessao===acesso&&barMesaAtual?.id===mesa.id){btn.disabled=false;btn.textContent=barEnvioPendente(mesa)?'Recuperar envio pendente':'Lançar pedido';}
  }
 }
@@ -22496,7 +22503,10 @@ async function barEnviarPedidoSeguro(mesa,itens,carrinho,comanda){
    if(pending&&JSON.stringify(pending.origem)!==JSON.stringify(itens))throw Error('O envio pendente tem outro conteúdo. Reabra a mesa para recuperar o carrinho original.');
    if(!pending){pending={chave:crypto.randomUUID(),origem:itens,itens:itens.map((i,n)=>n===0?{...i,_comanda_esperada:comanda||null}:i),carrinho:JSON.parse(JSON.stringify(carrinho))};localStorage.setItem(key,JSON.stringify(pending))}
   };
-  if(typeof navigator!=='undefined'&&navigator.locks)await navigator.locks.request(key,prepare);else prepare();
+  if(typeof navigator!=='undefined'&&navigator.locks)await navigator.locks.request(key,{ifAvailable:true},lock=>{
+   if(!lock)throw Error('Outra aba está preparando este pedido. Aguarde e toque novamente em Recuperar envio pendente.');
+   prepare();
+  });else prepare();
   let result=pending.resultado;
   if(!result){
    const {data,error}=await barAguardarEnvio(supabase.rpc('bar_pedido_lancar',{p_mesa_id:mesa.id,p_itens:pending.itens,p_idempotencia:pending.chave}));
