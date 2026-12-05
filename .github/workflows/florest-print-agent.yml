@@ -5,6 +5,9 @@ on:
     paths: ['florest-print-agent/**', '.github/workflows/florest-print-agent.yml']
 permissions:
   contents: write
+concurrency:
+  group: print-agent-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   windows:
     runs-on: windows-2022
