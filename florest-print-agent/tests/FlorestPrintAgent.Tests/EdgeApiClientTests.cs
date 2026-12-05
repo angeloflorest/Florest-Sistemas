@@ -112,7 +112,7 @@ namespace FlorestPrintAgent.Tests
             Assert.Equal(AgentConstants.EdgeBaseUrl + "agent/heartbeat", request.RequestUri!.ToString());
             Assert.Equal("Bearer", request.Headers.Authorization!.Scheme);
             Assert.Equal(Token(token), request.Headers.Authorization.Parameter);
-            Assert.Contains("FlorestPrintAgent/1.2.0", request.Headers.UserAgent.ToString(), StringComparison.Ordinal);
+            Assert.Contains(FlorestPrintAgent.Core.AgentConstants.UserAgent, request.Headers.UserAgent.ToString(), StringComparison.Ordinal);
             Assert.False(request.Headers.Contains("apikey"));
 
             using (JsonDocument doc = JsonDocument.Parse(handler.Bodies.Single()))
