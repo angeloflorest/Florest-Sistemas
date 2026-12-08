@@ -279,10 +279,25 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     }
     tools.append(button('Pesquisar', () => { page = 0; return load(); }, { primary: true })); await load();
   }
-  async function picker(parent, label, initial = null) {
-    const box = el('div'), search = field(box, label, 'search'), choice = select(box, 'Produto cadastrado', initial ? [[initial.produto_id, initial.nome]] : [['', 'Selecione']]); parent.append(box); let timer, request = 0;
-    async function load() { const n = ++request, r = await rpc('catalogo', { busca: search.value, inativos: true }); if (!choice.isConnected || n !== request) return; const old = choice.value; choice.replaceChildren(new Option('Selecione', ''), ...r.itens.map(p => new Option(p.nome, p.id))); if (initial && !r.itens.some(p => p.id === initial.produto_id)) choice.append(new Option(initial.nome, initial.produto_id)); choice.value = old; }
-    search.oninput = () => { request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 300); }; search.onfocus = () => { if (choice.options.length < 2) load().catch(notify); }; return choice;
+  async function picker(parent, label, initial = null, excludeId = null) {
+    const box = el('div', null, 'ex-recipe-picker'), search = field(box, label, 'search'), choice = select(box, 'Produto cadastrado', initial ? [[initial.produto_id, initial.nome]] : [['', 'Selecione um produto']]); parent.append(box); let timer, request = 0;
+    const hint = el('small', 'Pesquise e selecione o produto na lista abaixo.', 'ex-muted'); box.append(hint);
+    async function load() {
+      const n = ++request, r = await rpc('catalogo', { busca: search.value, inativos: true });
+      if (!choice.isConnected || n !== request) return;
+      const old = choice.value, oldText = choice.selectedOptions[0]?.textContent;
+      const items = r.itens.filter(p => p.id !== excludeId);
+      choice.replaceChildren(new Option('Selecione um produto', ''), ...items.map(p => new Option(p.nome, p.id)));
+      // Filtrar a pesquisa não pode apagar silenciosamente uma seleção anterior.
+      if (old && !items.some(p => p.id === old)) choice.append(new Option(oldText, old));
+      choice.value = old || '';
+      hint.textContent = items.length ? 'Selecione o produto encontrado na lista.' : 'Nenhum produto encontrado. Tente outro nome ou código.';
+    }
+    choice.required = true; choice.onchange = () => choice.setCustomValidity('');
+    search.oninput = () => { request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 300); };
+    search.onfocus = () => { if (choice.options.length < 2) load().catch(notify); };
+    choice.onfocus = () => { if (choice.options.length < 2) load().catch(notify); };
+    load().catch(notify); return choice;
   }
   async function renderProducts() {
     const tools = actions(body); tools.append(button('Cadastro geral de produtos', abrirProdutos)); const search = field(tools, 'Pesquisar', 'search'), rows = el('div', null, 'ex-grid'); body.append(rows); let timer, page = 0;
@@ -290,12 +305,12 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     search.oninput = () => { clearTimeout(timer); page = 0; timer = setTimeout(() => load().catch(notify), 300); }; await load();
   }
   async function editProduct(id) {
-    const product = await rpc('produto', { id }), d = dialog('Configurar · ' + product.nome); d.append(el('p', 'Preço e tributação: cadastro de Produtos / Fiscal do ERP.', 'ex-muted'));
+    const product = await rpc('produto', { id }), d = dialog('Configurar · ' + product.nome); d.classList.add('ex-product-dialog'); d.append(el('p', 'Preço e tributação: cadastro de Produtos / Fiscal do ERP.', 'ex-muted'));
     const type = select(d, 'Tipo', [['simples', 'Produto simples'], ['combo', 'Combo personalizável'], ['prato', 'Prato com composição padrão']], product.tipo), count = field(d, 'Quantidade de itens do combo', 'number', product.quantidade_combo); count.min = '1'; count.max = '999';
     const active = field(d, 'Disponível no Express', 'checkbox'); active.checked = product.ativo;
     const components = panel(d, 'Componentes / sabores'), extraBox = panel(d, 'Acréscimos'), componentRows = [], extraRows = [];
     async function add(parent, list, value = null, isExtra = false) {
-      const row = el('div', null, 'ex-recipe-row'); parent.append(row); const productId = await picker(row, 'Pesquisar produto', value), consumption = field(row, 'Consumo por porção', 'number', value?.consumo || 1); consumption.min = '.0001'; consumption.step = '.0001';
+      const row = el('div', null, 'ex-recipe-row'); parent.append(row); const productId = await picker(row, 'Pesquisar produto', value, id), consumption = field(row, 'Consumo por porção', 'number', value?.consumo || 1); consumption.min = '.0001'; consumption.step = '.0001';
       const max = field(row, 'Máximo', 'number', value?.maximo || (isExtra ? 20 : 10)); max.min = '1'; max.max = '999';
       const standard = !isExtra ? field(row, 'Padrão', 'number', value?.padrao || 0) : null, min = !isExtra ? field(row, 'Mínimo', 'number', value?.minimo || 0) : null;
       const price = isExtra ? field(row, 'Preço (R$)', 'number', value?.preco ?? 0) : null; if (price) { price.min = '0'; price.step = '.01'; } if (standard) { standard.min = min.min = '0'; }
@@ -304,9 +319,19 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     for (const c of product.componentes) await add(components, componentRows, c);
     for (const c of product.acrescimos) await add(extraBox, extraRows, c, true);
     actions(components).append(button('Adicionar componente', () => add(components, componentRows))); actions(extraBox).append(button('Adicionar acréscimo', () => add(extraBox, extraRows, null, true)));
-    const value = x => ({ produto_id: x.productId.value, consumo: Number(x.consumption.value), maximo: Number(x.max.value), ...(x.price ? { preco: Number(x.price.value) } : { padrao: Number(x.standard.value), minimo: Number(x.min.value) }) });
+    const value = x => {
+      if (!x.productId.value) { x.productId.setCustomValidity('Selecione o produto desta linha ou remova a linha.'); x.productId.reportValidity(); x.productId.focus(); throw Error('Selecione um produto em cada componente e acréscimo antes de salvar.'); }
+      for (const control of [x.consumption, x.max, x.standard, x.min, x.price].filter(Boolean)) {
+        control.required = true;
+        if (!control.reportValidity()) { control.focus(); throw Error('Confira os valores destacados antes de salvar.'); }
+      }
+      if (x.standard && (Number(x.standard.value) < Number(x.min.value) || Number(x.standard.value) > Number(x.max.value))) { x.standard.focus(); throw Error('A quantidade padrão deve ficar entre o mínimo e o máximo.'); }
+      return { produto_id: x.productId.value, consumo: Number(x.consumption.value), maximo: Number(x.max.value), ...(x.price ? { preco: Number(x.price.value) } : { padrao: Number(x.standard.value), minimo: Number(x.min.value) }) };
+    };
+    const rowsValue = rows => { const result = rows.map(value); if (new Set(result.map(x => x.produto_id)).size !== result.length) throw Error('O mesmo produto foi selecionado mais de uma vez na mesma lista.'); return result; };
     function toggle() { components.hidden = type.value === 'simples'; count.parentElement.hidden = type.value !== 'combo'; } type.onchange = toggle; toggle();
-    actions(d).append(button('Salvar configuração', async () => { await write('produto_salvar', { produto_id: id, tipo: type.value, versao: product.versao, ativo: active.checked, quantidade_combo: Number(count.value), componentes: type.value === 'simples' ? [] : componentRows.map(value), acrescimos: extraRows.map(value) }); closeDialog(); await render(); }, { primary: true }));
+    const footer = el('footer', null, 'ex-product-footer'), message = el('div'); message.dataset.exFeedback = ''; message.setAttribute('role', 'alert'); footer.append(message); d.append(footer);
+    actions(footer).append(button('Salvar configuração', async () => { await write('produto_salvar', { produto_id: id, tipo: type.value, versao: product.versao, ativo: active.checked, quantidade_combo: Number(count.value), componentes: type.value === 'simples' ? [] : rowsValue(componentRows), acrescimos: rowsValue(extraRows) }); closeDialog(); await render(); }, { primary: true }));
   }
   function renderSettings() {
     const box = panel(body, 'Configurações Express'), tables = field(box, 'Quantidade de mesas', 'number', st.ctx.mesas); tables.min = '0'; tables.max = '500';
