@@ -77,17 +77,29 @@ try:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('dialog', lambda dialog: dialog.accept())
         page.goto('http://127.0.0.1:3017/test'); page.wait_for_function('window.ready === true')
+        assert page.locator('.ex-product').count() == 0
+        page.get_by_role('button', name=re.compile('^Novo atendimento')).click()
+        assert page.locator('.ex-product').count() == 0
+        page.get_by_label('Buscar produto · F4', exact=True).fill('Prato')
         page.get_by_role('button', name=re.compile('^Prato feito')).click()
         page.get_by_role('button', name='Diminuir Feijão').click()
         page.get_by_role('button', name='Aumentar Ovo').click()
-        page.get_by_role('button', name='Adicionar', exact=True).click()
-        page.get_by_role('button', name=re.compile('^Receber')).click()
+        page.get_by_role('button', name='Adicionar e receber', exact=True).click()
         page.get_by_label('Forma de recebimento', exact=True).select_option('Pix')
+        page.get_by_label('Emitir cupom fiscal após o pagamento',exact=True).check()
         page.get_by_role('button', name='Finalizar venda', exact=True).click()
         page.wait_for_function('!!window.lastFiscal')
+        assert 'SENHA' in page.evaluate('window.lastFiscal.detalhe')
+        page.evaluate('window.lastFiscal.aoFechar()')
+        page.get_by_text('Pagamento registrado',exact=True).wait_for()
+        assert page.locator('.ex-completed-password').inner_text().startswith('SENHA ')
+        page.get_by_role('button',name='Voltar aos atendimentos',exact=True).click()
         assert page.locator('.ex-ticket .ex-password').count() == 1
-        sale = page.evaluate('({id:window.lastFiscal.id,vendaId:window.lastFiscal.vendaId,detalhe:window.lastFiscal.detalhe})')
-        page.get_by_role('button', name='Confirmar entrega', exact=True).click()
+        card = page.locator('.ex-ticket').first
+        card.get_by_role('button',name='Detalhes',exact=True).click()
+        assert page.locator('.ex-cart-line button').count() == 0
+        page.get_by_role('button',name='Voltar aos atendimentos',exact=True).click()
+        page.get_by_role('button', name='Entregue', exact=True).click()
         page.get_by_text('Nenhum atendimento pendente.', exact=True).wait_for()
         assert page.locator('.ex-ticket .ex-password').count() == 0
         page.get_by_role('button', name='Mesas', exact=True).click()
@@ -99,17 +111,19 @@ try:
         page.get_by_text('Recebido: R$ ' + expected_money, exact=True).wait_for()
         page.get_by_role('button', name='Histórico', exact=True).click()
         page.get_by_role('button', name='Detalhes', exact=True).first.click()
+        assert page.get_by_role('button',name='Cancelar venda',exact=True).count() == 0
         page.get_by_role('button', name='Reimprimir comprovante', exact=True).click()
         frame = page.frame_locator('iframe.ex-receipt-preview')
-        assert frame.locator('.senha strong').inner_text().isdigit()
+        expect(frame.locator('.senha strong')).to_have_count(2)
+        assert frame.locator('.senha strong').first.inner_text().isdigit()
         assert 'Feijão' not in frame.locator('body').inner_text()
         page.get_by_role('button', name=re.compile('^Fechar')).click()
         page.get_by_role('button', name='Configurações', exact=True).click()
         page.get_by_role('button', name='Salvar', exact=True).wait_for()
         for width in [1280, 768, 390]:
             page.set_viewport_size({'width': width, 'height': 900})
-            page.get_by_role('button', name='PDV · Venda rápida', exact=True).click()
-            page.get_by_role('button', name='Nova venda', exact=False).wait_for()
+            page.get_by_role('button', name='Atendimentos', exact=True).click()
+            page.get_by_role('button', name='Novo atendimento', exact=False).wait_for()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'Overflow at {width}'
         assert not errors, errors
         browser.close()

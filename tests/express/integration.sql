@@ -95,9 +95,12 @@ BEGIN
   PERFORM public.express_rpc('finalizar',jsonb_build_object('id',a->>'id','versao',2,'pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Pix','valor',29997))),gen_random_uuid());RAISE EXCEPTION 'TEST: aceitou estoque insuficiente';
  EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Estoque insuficiente%' THEN RAISE;END IF;END;
  PERFORM public.express_rpc('cancelar',jsonb_build_object('id',a->>'id','motivo','Teste sem estoque'),gen_random_uuid());
- -- Cancelamento financeiro não devolve alimento preparado sem confirmação.
- PERFORM public.express_rpc('cancelar',jsonb_build_object('id',paid_id,'motivo','Teste estorno','devolver_estoque',false),gen_random_uuid());
- ASSERT (SELECT cancelada_em IS NOT NULL FROM public.vendas WHERE id=(r->>'venda_id')::uuid);
+ -- Pedido entregue permanece somente para consulta.
+ BEGIN
+  PERFORM public.express_rpc('cancelar',jsonb_build_object('id',paid_id,'motivo','Teste estorno','devolver_estoque',false),gen_random_uuid());
+  RAISE EXCEPTION 'TEST: cancelou pedido entregue';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Pedido entregue:%' THEN RAISE;END IF;END;
+ ASSERT (SELECT cancelada_em IS NULL FROM public.vendas WHERE id=(r->>'venda_id')::uuid);
  closed:=public.express_rpc('caixa_fechar',jsonb_build_object('caixa_id',cash,'contado',105,'motivo','Teste conferência'),gen_random_uuid());
  PERFORM public.express_rpc('caixa_abrir','{"valor":0}',gen_random_uuid());
  a:=public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());

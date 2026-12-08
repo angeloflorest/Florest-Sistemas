@@ -21,3 +21,10 @@ test('Comprovante mantém a senha, indica nota a prazo e escapa conteúdo comerc
   assert.doesNotMatch(html, /<script>/);
   assert.equal((html.match(/SENHA: 497/g) || []).length, 0);
 });
+
+test('Duas vias possuem a mesma senha e identificação do cliente e do estabelecimento', () => {
+  const html = comprovanteExpressHtml({ empresa: 'Teste', senha: 497, vias: 2, itens: [], pagamentos: [] });
+  assert.equal((html.match(/<strong>497<\/strong>/g) || []).length, 2);
+  assert.match(html, /VIA DO CLIENTE/);assert.match(html, /VIA DO ESTABELECIMENTO/);
+  assert.match(html, /break-after:page/);
+});

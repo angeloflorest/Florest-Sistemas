@@ -1,6 +1,6 @@
 import { EXPRESS_FORMAS, dinheiroExpress as money, validarEscolhasExpress, comprovanteExpressHtml } from './express-core.js';
 
-const labels = { mesa: 'Mesa', pedido: 'Pedido', pdv: 'Balcão', aberto: 'Em aberto', aguardando: 'Aguardando entrega', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado', pago: 'Pago', prazo: 'Nota a prazo', parcial: 'Parcialmente pago', pendente: 'A receber', estornado: 'Estornado' };
+const labels = { mesa: 'Mesa', pedido: 'Pedido', pdv: 'Balcão', aberto: 'Em aberto', aguardando: 'Em preparo', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado', pago: 'Pago', prazo: 'Nota a prazo', parcial: 'Parcialmente pago', pendente: 'A receber', estornado: 'Estornado' };
 const dateLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 const when = date => new Date(date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -52,7 +52,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   function shell() {
     root.replaceChildren(); header = el('header', null, 'ex-head'); const title = el('div'); title.append(el('h2', 'Express')); header.append(title); root.append(header);
     const nav = el('nav', null, 'ex-nav'); nav.setAttribute('aria-label', 'Express');
-    for (const [id, text] of [['mesas', 'Mesas'], ['pedidos', 'Pedidos'], ['pdv', 'PDV · Venda rápida'], ['produtos', 'Produtos'], ['caixa', 'Caixa'], ['historico', 'Histórico'], ['configuracoes', 'Configurações']]) {
+    for (const [id, text] of [['mesas', 'Mesas'], ['pedidos', 'Pedidos'], ['pdv', 'Atendimentos'], ['produtos', 'Produtos'], ['caixa', 'Caixa'], ['historico', 'Histórico'], ['configuracoes', 'Configurações']]) {
       if (['caixa', 'historico'].includes(id) && !can('caixa') || ['produtos', 'configuracoes'].includes(id) && !can('configurar')) continue;
       const b = button(text, () => change(id)); b.dataset.area = id; nav.append(b);
     }
@@ -94,7 +94,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       const d = dialog('Novo pedido'), customer = field(d, 'Nome do cliente'), mode = select(d, 'Atendimento', [['retirada', 'Retirada'], ['entrega', 'Delivery']]), address = field(d, 'Endereço para delivery', 'textarea');
       actions(d).append(button('Abrir pedido', async () => { if (mode.value === 'entrega' && address.value.trim().length < 5) throw Error('Informe o endereço de entrega.'); const r = await write('abrir', { ...data, cliente_nome: customer.value.trim(), modalidade: mode.value, endereco: address.value.trim() }); closeDialog(); await open(r.id); }, { primary: true })); return;
     }
-    const r = await write('abrir', data); await open(r.id);
+    const r = await write('abrir', data); await open(r.id); document.getElementById('ex-busca-produto')?.focus();
   }
   async function open(id) { st.selected = id; st.detail = await rpc('detalhe', { id }); st.area = 'pdv'; st.page = 0; await render(); }
   async function saveItems(items) {
@@ -102,16 +102,28 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     await write('lancar', { id: a.id, versao: a.versao, itens: items }); st.detail = await rpc('detalhe', { id: a.id });
   }
   async function renderSale() {
-    const toolbar = actions(body); if (can('lancar')) toolbar.append(button('Nova venda', () => newOrder(), { primary: true, key: 'F2' }));
-    if (st.detail?.origem === 'mesa') toolbar.append(button('Voltar às mesas', () => change('mesas')));
-    if (st.detail?.origem === 'pedido') toolbar.append(button('Voltar aos pedidos', () => change('pedidos')));
-    if (!st.ctx.caixa) { panel(body).append(el('p', 'Abra o caixa Express para vender.')); if (can('caixa')) toolbar.append(button('Abrir caixa', () => change('caixa'))); }
+    const toolbar = actions(body);
+    if (!st.detail) {
+      if (can('lancar')) toolbar.append(button('Novo atendimento', () => newOrder(), { primary: true, key: 'F2' }));
+      if (!st.ctx.caixa) { panel(body).append(el('p', 'Abra o caixa Express para vender.')); if (can('caixa')) toolbar.append(button('Abrir caixa', () => change('caixa'))); }
+      await renderQueue(body, 'pdv'); return;
+    }
+    toolbar.append(button('Voltar aos atendimentos', async () => { st.selected = null; st.detail = null; await render(); }));
+    if (st.detail.origem === 'mesa') toolbar.append(button('Voltar às mesas', () => change('mesas')));
+    if (st.detail.origem === 'pedido') toolbar.append(button('Voltar aos pedidos', () => change('pedidos')));
+    if (st.detail.estado !== 'aberto') {
+      const detail = panel(body, st.detail.senha != null ? 'Senha ' + st.detail.senha : 'Detalhes do atendimento'); renderCart(detail); return;
+    }
     const layout = el('div', null, 'ex-layout'); body.append(layout); const catalog = panel(layout, 'Escolha os produtos'), cart = panel(layout, 'Atendimento atual'); cart.classList.add('ex-cart');
     const tools = el('div', null, 'ex-toolbar'); catalog.append(tools); const search = field(tools, 'Buscar produto · F4', 'search', st.search); search.id = 'ex-busca-produto';
-    const products = el('div', null, 'ex-grid'); catalog.append(products); let request = 0, timer;
+    const products = el('div', null, 'ex-search-results'); catalog.append(products); let request = 0, timer;
+    const preferenceKey = `florest-express-vitrine:${st.user}:${st.company}`;
+    const showcase = field(tools, 'Mostrar produtos sem pesquisar', 'checkbox'); showcase.checked = localStorage.getItem(preferenceKey) === '1';
+    showcase.onchange = () => { localStorage.setItem(preferenceKey, showcase.checked ? '1' : '0'); st.page = 0; load().catch(notify); };
     async function load() {
       const seq = ++request, result = await rpc('catalogo', { busca: st.search, categoria: st.category, offset: st.page * 24 }); if (!products.isConnected || seq !== request) return;
       products.replaceChildren();
+      if (!st.search.trim() && !showcase.checked) { products.append(el('p', 'Pesquise pelo nome ou código para adicionar um produto.', 'ex-empty')); return; }
       for (const p of result.itens.slice(0, 24)) {
         const b = button('', () => customize(p)); b.classList.add('ex-product'); b.append(el('strong', p.nome), el('span', p.tipo === 'simples' ? p.categoria || 'Produto' : p.tipo === 'combo' ? 'Monte seu combo' : 'Personalize o prato', 'ex-muted'), el('span', money(p.preco_venda), 'ex-money')); b.disabled = !can('lancar') || !st.ctx.caixa; products.append(b);
       }
@@ -126,11 +138,12 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     }
     search.oninput = () => { st.search = search.value; st.page = 0; request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 300); };
     await load(); renderCart(cart);
-    if (st.detail?.origem !== 'mesa') { const queue = el('section', null, 'ex-queue'); body.append(queue); await renderQueue(queue, st.detail?.origem === 'pedido' ? 'pedido' : 'pdv'); }
+
   }
   function renderCart(cart) {
     const a = st.detail;
     if (!a) { cart.append(el('p', 'Escolha um produto para começar.', 'ex-empty')); return; }
+    if (a.senha != null) cart.append(el('div', 'Senha ' + a.senha, 'ex-password'));
     cart.append(el('span', a.origem === 'mesa' ? `Mesa ${a.mesa}` : a.origem === 'pedido' ? `${a.modalidade === 'entrega' ? 'Delivery' : 'Retirada'} · ${a.cliente_nome}` : 'Venda de balcão', 'ex-badge'));
     for (const item of a.itens) {
       const row = el('div', null, 'ex-cart-line'); row.append(el('strong', `${item.quantidade} × ${item.nome}`));
@@ -142,8 +155,8 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     }
     cart.append(el('div', money(a.total), 'ex-total')); const controls = actions(cart);
     if (a.estado === 'aberto' && can('caixa')) { const pay = button('Receber', () => payment(a), { primary: true, key: 'F8' }); pay.disabled = a.total <= 0; controls.append(pay); }
-    if (a.estado !== 'aberto') { if (can('caixa')) controls.append(button('Comprovante', () => receipt(a.id))); if (can('lancar') && ['aguardando', 'pronto'].includes(a.estado)) controls.append(button('Confirmar entrega', () => deliver(a), { primary: true })); }
-    if (can('cancelar')) controls.append(button(a.venda_id ? 'Cancelar venda' : 'Cancelar atendimento', () => cancel(a), { danger: true }));
+    if (a.estado !== 'aberto') { if (can('caixa')) controls.append(button('Comprovante', () => receipt(a.id))); if (can('lancar') && ['aguardando', 'pronto'].includes(a.estado)) controls.append(button('Entregue', () => deliver(a), { primary: true })); }
+    if (can('cancelar') && !['entregue', 'cancelado'].includes(a.estado)) controls.append(button(a.venda_id ? 'Cancelar venda' : 'Cancelar atendimento', () => cancel(a), { danger: true }));
   }
   async function customize(p, existing = null) {
     if (st.detail && st.detail.estado !== 'aberto') { st.selected = null; st.detail = null; }
@@ -152,7 +165,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const choices = {}, extras = {}, previous = existing?.solicitacao;
     for (const component of recipe.componentes || []) choices[component.produto_id] = previous?.escolhas?.find(c => c.produto_id === component.produto_id)?.quantidade ?? (recipe.tipo === 'prato' ? component.padrao || 0 : 0);
     for (const component of recipe.acrescimos || []) extras[component.produto_id] = previous?.extras?.find(c => c.produto_id === component.produto_id)?.quantidade || 0;
-    const counter = el('h3'); form.append(counter); let confirmButton;
+    const counter = el('h3'); form.append(counter); let confirmButton, receiveAfterAdd = false;
     function update() {
       const count = Object.values(choices).reduce((sum, n) => sum + n, 0); counter.textContent = recipe.tipo === 'combo' ? `${count} / ${recipe.quantidade_combo} selecionados` : 'Composição';
       try { const { totalUnitario } = validarEscolhasExpress(recipe, choices, extras); total.textContent = money(totalUnitario * Number(qty.value)); if (confirmButton) confirmButton.disabled = false; }
@@ -175,8 +188,10 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       validarEscolhasExpress(recipe, choices, extras); if (!Number.isInteger(Number(qty.value)) || Number(qty.value) < 1) throw Error('Informe uma quantidade inteira positiva.');
       if (!st.detail) { const r = await write('abrir', { origem: 'pdv' }); st.selected = r.id; st.detail = await rpc('detalhe', { id: r.id }); }
       const item = { id: existing?.id || crypto.randomUUID(), produto_id: recipe.id, quantidade: Number(qty.value), catalogo_versao: recipe.versao, observacao: observation.value.trim(), escolhas: Object.entries(choices).map(([produto_id, quantidade]) => ({ produto_id, quantidade })), extras: Object.entries(extras).map(([produto_id, quantidade]) => ({ produto_id, quantidade })) };
-      const items = st.detail.itens.filter(x => x.id !== existing?.id).map(x => x.solicitacao); items.push(item); await saveItems(items); closeDialog(); await render();
-    }, { primary: true }); actions(form).append(confirmButton); update();
+      const items = st.detail.itens.filter(x => x.id !== existing?.id).map(x => x.solicitacao); items.push(item); await saveItems(items); closeDialog(); await render(); if (receiveAfterAdd) await payment(st.detail);
+    }, { primary: true }); const addControls = actions(form); addControls.append(confirmButton);
+    if (can('caixa')) addControls.append(button('Adicionar e receber', async () => { receiveAfterAdd = true; try { await confirmButton.onclick(); } finally { receiveAfterAdd = false; } }, { primary: true }));
+    update();
   }
   async function renderTables() {
     const tables = await rpc('mesas'), grid = el('div', null, 'ex-grid'); body.append(grid);
@@ -185,7 +200,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   }
   async function renderOrders() { const tools = actions(body); if (can('lancar')) tools.append(button('Novo pedido', () => newOrder('pedido'), { primary: true })); await renderQueue(body, 'pedido'); }
   async function renderQueue(parent, origin) {
-    const head = el('div', null, 'ex-head'); head.append(el('h3', origin === 'pdv' ? 'Aguardando entrega · balcão' : 'Delivery e retirada')); parent.append(head);
+    const head = el('div', null, 'ex-head'); head.append(el('h3', origin === 'pdv' ? 'Pedidos em preparo e aguardando retirada' : 'Delivery e retirada')); parent.append(head);
     const search = field(head, 'Buscar senha, atendimento ou cliente', 'search'); let timer;
     const grid = el('div', null, 'ex-grid'), paging = actions(parent); parent.append(grid, paging);
     async function load() {
@@ -198,7 +213,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
         card.append(el('span', `${when(a.criado_em)} · ${money(a.total)}`, 'ex-muted'), el('span', `${labels[a.estado]} · ${labels[a.financeiro]}`, 'ex-badge' + (a.estado === 'pronto' ? ' ready' : '')));
         const controls = actions(card); controls.append(button('Detalhes', () => open(a.id)));
         if (can('lancar') && a.estado === 'aguardando') controls.append(button('Pedido pronto', async () => { await write('pronto', { id: a.id }); await refresh(); }));
-        if (can('lancar') && ['aguardando', 'pronto'].includes(a.estado)) controls.append(button('Confirmar entrega', () => deliver(a), { primary: true }));
+        if (can('lancar') && ['aguardando', 'pronto'].includes(a.estado)) controls.append(button('Entregue', () => deliver(a), { primary: true }));
         grid.append(card);
       }
       if (!list.itens.length) grid.append(el('p', 'Nenhum atendimento pendente.', 'ex-empty'));
@@ -207,7 +222,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     }
     search.oninput = () => { clearTimeout(timer); st.queuePage = 0; timer = setTimeout(() => load().catch(notify), 300); }; await load();
   }
-  async function deliver(a) { if (!confirm(`Confirmar entrega ${a.senha != null ? 'da senha ' + a.senha : 'deste atendimento'}?`)) return; await write('entregar', { id: a.id }); if (st.selected === a.id) { st.selected = null; st.detail = null; } await refresh(); }
+  async function deliver(a) { await write('entregar', { id: a.id }); if (st.selected === a.id) { st.selected = null; st.detail = null; } await refresh(); }
   async function cancel(a) {
     const d = dialog(a.venda_id ? 'Cancelar venda' : 'Cancelar atendimento'), reason = field(d, 'Motivo do cancelamento', 'textarea'); reason.maxLength = 300;
     let stock; if (a.venda_id) { stock = field(d, 'Produtos retornaram ao estoque, sem consumo ou descarte', 'checkbox'); d.append(el('p', 'Confirme a devolução do valor ao cliente antes de concluir.', 'ex-muted')); }
@@ -215,8 +230,10 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   }
   async function payment(a) {
     if (!st.ctx.caixa) throw Error('Abra o caixa Express para receber.');
-    if (a.origem === 'pdv' && st.ctx.senhas_disponiveis <= 0) throw Error('As 999 senhas estão ocupadas. Aguarde uma entrega antes de receber.');
-    const d = dialog('Receber · ' + money(a.total)); const method = select(d, 'Forma de recebimento', [...EXPRESS_FORMAS.map(x => [x, x]), ['dividido', 'Pagamento dividido'], ['prazo', 'Nota a prazo']]);
+    if (a.origem !== 'mesa' && st.ctx.senhas_disponiveis <= 0) throw Error('As 999 senhas estão ocupadas. Aguarde uma entrega antes de receber.');
+    const d = dialog('Receber · ' + money(a.total));
+    d.append(el('p', 'Ao finalizar, a senha será gerada e o pedido entrará na fila de preparo.', 'ex-muted'));
+    const fiscal = field(d, 'Emitir cupom fiscal após o pagamento', 'checkbox'); const method = select(d, 'Forma de recebimento', [...EXPRESS_FORMAS.map(x => [x, x]), ['dividido', 'Pagamento dividido'], ['prazo', 'Nota a prazo']]);
     const clientBox = panel(d, 'Cliente'), find = field(clientBox, 'Pesquisar cliente', 'search'), client = select(clientBox, 'Cliente', [['', 'Consumidor não identificado']], a.cliente_id || ''); let timer, request = 0;
     async function loadClients() { const n = ++request, rows = await rpc('clientes', { busca: find.value }); if (!client.isConnected || request !== n) return; const old = client.value; client.replaceChildren(new Option('Consumidor não identificado', ''), ...rows.map(c => new Option(c.nome, c.id))); client.value = old; }
     find.oninput = () => { clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 300); }; await loadClients();
@@ -234,20 +251,36 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       if (method.value !== 'prazo' && Math.round(payments.reduce((sum, p) => sum + p.valor, 0) * 100) !== Math.round(a.total * 100)) throw Error('A soma dos pagamentos deve ser igual ao total.');
       if (payments.length && prepararTaxas) payments = await prepararTaxas(payments);
       const result = await write('finalizar', { id: a.id, versao: a.versao, cliente_id: client.value || null, prazo: method.value === 'prazo', vencimento: method.value === 'prazo' ? due.value : null, cpf: cpf.value, pagamentos: payments });
-      closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result);
+      closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result, fiscal.checked);
     }, { primary: true }));
   }
-  async function completed(result) {
-    notify(result.senha != null ? `Venda registrada. Senha ${result.senha}.` : 'Venda registrada.', true);
-    perguntarCupom({ chave: 'express:' + result.venda_id, vendaId: result.venda_id, numeroVenda: result.numero_venda, detalhe: result.senha != null ? 'Express · SENHA ' + result.senha : 'Express · venda registrada', imprimirComprovante: () => receipt(result.id) });
+  async function completed(result, fiscal = false) {
+    const fiscalOptions = { chave: 'express:' + result.venda_id, vendaId: result.venda_id, numeroVenda: result.numero_venda, detalhe: result.senha != null ? 'Express · SENHA ' + result.senha : 'Express · venda registrada', imprimirComprovante: () => receipt(result.id) };
+    const show = () => {
+      const d = dialog('Pagamento registrado');
+      if (result.senha != null) d.append(el('div', 'SENHA ' + result.senha, 'ex-password ex-completed-password'));
+      d.append(el('p', 'O pedido está na fila de preparo. Ao entregar ao cliente, clique em Entregue.'));
+      actions(d).append(button('Reimprimir duas vias', () => receipt(result.id), { primary: true }), button('Emitir cupom fiscal', () => { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }), button('Voltar aos atendimentos', closeDialog));
+    };
+    show();
+    try { await printCopies(result.id); } catch (error) { notify(error); }
+    if (fiscal) { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }
+  }
+  async function printCopies(id, reprint = false) {
+    const storage = `florest-express-impressao:${st.user}:${st.company}:${id}`;
+    let key = !reprint && localStorage.getItem(storage);
+    if (!key) { key = crypto.randomUUID(); if (!reprint) localStorage.setItem(storage, key); }
+    const r = await write('imprimir', { id, chave_impressao: key, vias: 2 });
+    if (!r.impressora_configurada) throw Error('Falta configurar a impressora Caixa nas Configurações do ERP.');
+    notify('Duas vias com a senha enviadas ao Print Agent.', true);
   }
   async function receipt(id) {
-    const data = await rpc('recibo', { id }), d = dialog('Comprovante · Express'), frame = el('iframe', null, 'ex-receipt-preview'); frame.title = 'Comprovante não fiscal'; frame.setAttribute('sandbox', ''); frame.srcdoc = comprovanteExpressHtml(data); d.append(frame);
+    const data = await rpc('recibo', { id }), d = dialog('Comprovante · Express'), frame = el('iframe', null, 'ex-receipt-preview'); frame.title = 'Comprovante não fiscal'; frame.setAttribute('sandbox', ''); frame.srcdoc = comprovanteExpressHtml({ ...data, vias: 2 }); d.append(frame);
     const controls = actions(d);
     controls.append(button('Imprimir', async () => {
       const printFrame = el('iframe', null, 'ex-print'); printFrame.title = 'Imprimir comprovante';
-      await new Promise((resolve, reject) => { printFrame.onload = () => { try { printFrame.contentWindow.focus(); printFrame.contentWindow.print(); resolve(); setTimeout(() => printFrame.remove(), 60000); } catch (e) { printFrame.remove(); reject(e); } }; printFrame.srcdoc = comprovanteExpressHtml(data); document.body.append(printFrame); });
-    }, { primary: true }), button('Enviar ao Print Agent', async () => { const key = crypto.randomUUID(); const r = await write('imprimir', { id, chave_impressao: key }); if (!r.impressora_configurada) throw Error('Impressão registrada, mas falta configurar a impressora Caixa nas Configurações do ERP.'); notify('Comprovante enviado à impressora cadastrada.', true); }));
+      await new Promise((resolve, reject) => { printFrame.onload = () => { try { printFrame.contentWindow.focus(); printFrame.contentWindow.print(); resolve(); setTimeout(() => printFrame.remove(), 60000); } catch (e) { printFrame.remove(); reject(e); } }; printFrame.srcdoc = comprovanteExpressHtml({ ...data, vias: 2 }); document.body.append(printFrame); });
+    }, { primary: true }), button('Imprimir duas vias no Print Agent', () => printCopies(id, true)));
   }
   async function renderCash() {
     const result = await rpc('caixa'), cx = result.caixa, summary = result.resumo;
@@ -273,7 +306,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const rows = el('div', null, 'ex-grid'), paging = actions(body); body.append(rows, paging); let page = 0;
     async function load() { const result = await rpc('historico', { de: from.value, ate: to.value, origem: origin.value, busca: search.value, offset: page * 24 }); if (!rows.isConnected) return; rows.replaceChildren(); paging.replaceChildren();
       for (const a of result.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', `${labels[a.origem]} · ${a.ordem || 'Não finalizado'}${a.senha ? ' · Senha ' + a.senha : ''}`), el('span', `${when(a.criado_em)} · ${money(a.total)}`), el('span', `${labels[a.financeiro]} · ${labels[a.estado]}`, 'ex-badge'));
-        actions(card).append(button('Detalhes', async () => { const detail = await rpc('detalhe', { id: a.id }), d = dialog('Detalhes do atendimento'); d.append(el('p', `Venda ERP: ${detail.numero_venda || '—'}`)); for (const it of detail.itens) { d.append(el('strong', `${it.quantidade} × ${it.nome} · ${money(it.subtotal)}`)); for (const c of it.componentes) d.append(el('p', `${c.quantidade} × ${c.nome}`)); } if (detail.venda_id) actions(d).append(button('Reimprimir comprovante', () => receipt(a.id)), button('Consultar Fiscal', abrirFiscal)); if (can('cancelar') && a.estado !== 'cancelado') actions(d).append(button('Cancelar venda', () => cancel(detail), { danger: true })); })); rows.append(card); }
+        actions(card).append(button('Detalhes', async () => { const detail = await rpc('detalhe', { id: a.id }), d = dialog('Detalhes do atendimento'); d.append(el('p', `Venda ERP: ${detail.numero_venda || '—'}`)); for (const it of detail.itens) { d.append(el('strong', `${it.quantidade} × ${it.nome} · ${money(it.subtotal)}`)); for (const c of it.componentes) d.append(el('p', `${c.quantidade} × ${c.nome}`)); } if (detail.venda_id) actions(d).append(button('Reimprimir comprovante', () => receipt(a.id)), button('Consultar Fiscal', abrirFiscal)); if (can('cancelar') && !['entregue', 'cancelado'].includes(a.estado)) actions(d).append(button('Cancelar venda', () => cancel(detail), { danger: true })); })); rows.append(card); }
       if (!result.itens.length) rows.append(el('p', 'Nenhum atendimento no período.', 'ex-empty'));
       if (page) paging.append(button('Anterior', () => { page--; return load(); })); if (result.itens.length > 24) paging.append(button('Próxima', () => { page++; return load(); }));
     }
