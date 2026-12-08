@@ -1,0 +1,53 @@
+\set ON_ERROR_STOP on
+BEGIN;
+SET request.jwt.claim.sub='a0000000-0000-4000-8000-000000000001';
+DO $$
+DECLARE a jsonb;b jsonb;d jsonb;r jsonb;again jsonb;cfg jsonb;k uuid;first_senha int;baseline numeric;stock numeric;rec uuid;
+BEGIN
+ baseline:=(public.express_rpc('caixa')->'resumo'->>'total_recebido')::numeric;
+ SELECT quantidade_estoque INTO stock FROM public.produtos WHERE id='b0000000-0000-4000-8000-000000000004';
+ a:=public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());
+ first_senha:=(a->>'senha')::int;ASSERT first_senha BETWEEN 1 AND 999,'Senha não gerada na abertura';
+ b:=public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());ASSERT a->>'senha'<>b->>'senha','Senhas abertas repetidas';
+ PERFORM public.express_rpc('cancelar',b||jsonb_build_object('motivo','Teste local'),gen_random_uuid());
+ PERFORM public.express_rpc('lancar',a||jsonb_build_object('versao',1,'itens',jsonb_build_array(jsonb_build_object('produto_id','b0000000-0000-4000-8000-000000000004','quantidade',10,'catalogo_versao',0))),gen_random_uuid());
+ cfg:=a||jsonb_build_object('versao',2,'desconto',5,'acrescimo',2,'servico',1,'pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Dinheiro','valor',10)));
+ k:=gen_random_uuid();r:=public.express_rpc('receber',cfg,k);again:=public.express_rpc('receber',cfg,k);ASSERT r=again;
+ ASSERT NOT (r->>'concluido')::boolean;
+ d:=public.express_rpc('detalhe',a);ASSERT d->>'estado'='aberto';ASSERT d->>'venda_id' IS NULL;
+ ASSERT (d->'saldo_express'->>'pago')::numeric=10;ASSERT (d->>'total')::numeric=28;
+ ASSERT (public.express_rpc('caixa')->'resumo'->>'total_recebido')::numeric=baseline+10,'Parcial não refletiu no caixa';
+ ASSERT (SELECT quantidade_estoque=stock FROM public.produtos WHERE id='b0000000-0000-4000-8000-000000000004');
+ rec:=(d->'saldo_express'->'recebimentos'->0->>'id')::uuid;
+ PERFORM public.express_rpc('estornar',a||jsonb_build_object('recebimento_id',rec,'motivo','Teste estorno parcial'),gen_random_uuid());
+ ASSERT (public.express_rpc('caixa')->'resumo'->>'total_recebido')::numeric=baseline;
+ d:=public.express_rpc('detalhe',a);
+ r:=public.express_rpc('receber',a||jsonb_build_object('versao',d->'versao','pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Dinheiro','valor',10))),gen_random_uuid());
+ d:=public.express_rpc('detalhe',a);
+ r:=public.express_rpc('receber',a||jsonb_build_object('versao',d->'versao','pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Pix','valor',18))),gen_random_uuid());
+ ASSERT (r->>'concluido')::boolean;ASSERT (r->>'senha')::int=first_senha,'Senha mudou ao finalizar';
+ ASSERT (SELECT sum(valor)=28 FROM public.vendas_pagamentos WHERE venda_id=(r->>'venda_id')::uuid);
+ ASSERT (public.express_rpc('caixa')->'resumo'->>'total_recebido')::numeric=baseline+28,'Caixa contou parciais duas vezes';
+ ASSERT (SELECT quantidade_estoque=stock-10 FROM public.produtos WHERE id='b0000000-0000-4000-8000-000000000004');
+ d:=public.express_fiscal_contexto((r->>'venda_id')::uuid,'e0000000-0000-4000-8000-000000000001');ASSERT d->>'desconto'='5.00' AND d->>'outros'='3.00';
+ PERFORM public.express_rpc('entregar',a,gen_random_uuid());
+ -- Parcial seguido por nota a prazo somente do saldo restante.
+ b:=public.express_rpc('abrir','{"origem":"pedido","modalidade":"retirada"}',gen_random_uuid());ASSERT b->>'senha' IS NOT NULL;
+ PERFORM public.express_rpc('lancar',b||jsonb_build_object('versao',1,'itens',jsonb_build_array(jsonb_build_object('produto_id','b0000000-0000-4000-8000-000000000004','quantidade',2,'catalogo_versao',0))),gen_random_uuid());
+ r:=public.express_rpc('receber',b||jsonb_build_object('versao',2,'pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Pix','valor',2))),gen_random_uuid());
+ d:=public.express_rpc('detalhe',b);
+ r:=public.express_rpc('receber',b||jsonb_build_object('versao',d->'versao','prazo',true,'cliente_id','c0000000-0000-4000-8000-000000000001','pagamentos','[]'::jsonb),gen_random_uuid());
+ ASSERT (r->>'concluido')::boolean;
+ ASSERT (SELECT valor_original=4 AND vencimento=((date_trunc('month',now() AT TIME ZONE 'America/Sao_Paulo')+interval '1 month')::date) FROM public.contas_receber WHERE id=(r->>'titulo_id')::uuid);
+ ASSERT (SELECT sum(valor)=2 FROM public.vendas_pagamentos WHERE venda_id=(r->>'venda_id')::uuid);
+ ASSERT (public.express_fiscal_contexto((r->>'venda_id')::uuid,'e0000000-0000-4000-8000-000000000001')->>'a_prazo')::numeric=4;
+ d:=public.express_rpc('recibo',b);
+ ASSERT (SELECT sum((x->>'valor')::numeric) FROM jsonb_array_elements(d->'pagamentos')x)=6,'Comprovante de parcial com prazo divergente';
+ ASSERT jsonb_array_length(d->'pagamentos')=2;
+ PERFORM set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-000000000003',true);
+ BEGIN PERFORM public.express_rpc('receber','{}',gen_random_uuid());RAISE EXCEPTION 'TESTE: recebeu sem permissão';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ ASSERT NOT has_function_privilege('authenticated','private.express_receber(uuid,jsonb)','execute');
+ ASSERT NOT has_table_privilege('authenticated','private.express_recebimentos','SELECT');
+ ASSERT NOT has_function_privilege('authenticated','public.express_fiscal_contexto(uuid,uuid)','execute');
+END $$;
+ROLLBACK;

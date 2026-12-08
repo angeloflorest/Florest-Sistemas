@@ -48,7 +48,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     try { const result = await rpc(attempt.action, attempt.data, attempt.key); st.pending = null; localStorage.removeItem(pendingKey()); return result; }
     catch (error) { if (error.confirmed) { st.pending = null; localStorage.removeItem(pendingKey()); } throw error; }
   }
-  async function recover() { if (!st.pending) return; const attempt = st.pending; const result = await write(attempt.action, attempt.data); closeDialog(); await refresh(); if (attempt.action === 'finalizar') await completed(result); else notify('Operação confirmada.', true); }
+  async function recover() { if (!st.pending) return; const attempt = st.pending; const result = await write(attempt.action, attempt.data); closeDialog(); await refresh(); if (['finalizar', 'receber'].includes(attempt.action) && result.concluido !== false) await completed(result); else if (attempt.action === 'receber') { await open(result.id); await payment(st.detail); } else notify('Operação confirmada.', true); }
   function shell() {
     root.replaceChildren(); header = el('header', null, 'ex-head'); const title = el('div'); title.append(el('h2', 'Express')); header.append(title); root.append(header);
     const nav = el('nav', null, 'ex-nav'); nav.setAttribute('aria-label', 'Express');
@@ -207,7 +207,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       const list = await rpc('fila', { origem: origin, busca: search.value, offset: st.queuePage * 24 }); if (!grid.isConnected) return; grid.replaceChildren(); paging.replaceChildren();
       for (const a of list.itens.slice(0, 24)) {
         const card = el('article', null, 'ex-ticket ex-order-card');
-        card.append(el('span', a.ordem ? `Atendimento ${String(a.ordem).padStart(3, '0')}` : 'Venda em aberto', 'ex-muted'));
+        if (a.senha == null) card.append(el('span', a.estado === 'aberto' ? 'Atendimento em aberto' : 'Atendimento', 'ex-muted'));
         if (a.senha != null) { const password = el('div', null, 'ex-order-password'); password.append(el('span', 'SENHA'), el('strong', a.senha)); card.append(password); }
         if (a.cliente_nome) card.append(el('strong', a.cliente_nome));
         card.append(el('strong', a.produtos || 'Sem produtos', 'ex-order-products'));
@@ -226,37 +226,65 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   async function deliver(a) { await write('entregar', { id: a.id }); if (st.selected === a.id) { st.selected = null; st.detail = null; } await refresh(); }
   async function cancel(a) {
     const d = dialog(a.venda_id ? 'Cancelar venda' : 'Cancelar atendimento'), reason = field(d, 'Motivo do cancelamento', 'textarea'); reason.maxLength = 300;
-    let stock; if (a.venda_id) { stock = field(d, 'Produtos retornaram ao estoque, sem consumo ou descarte', 'checkbox'); d.append(el('p', 'Confirme a devolução do valor ao cliente antes de concluir.', 'ex-muted')); }
+    let stock; if (a.venda_id || Number(a.saldo_express?.pago) > 0) { stock = field(d, 'Produtos retornaram ao estoque, sem consumo ou descarte', 'checkbox'); d.append(el('p', 'Confirme a devolução do valor ao cliente antes de concluir.', 'ex-muted')); }
     actions(d).append(button('Confirmar cancelamento', async () => { await write('cancelar', { id: a.id, motivo: reason.value.trim(), devolver_estoque: !!stock?.checked }); closeDialog(); st.selected = null; st.detail = null; await refresh(); }, { danger: true }));
   }
   async function payment(a) {
     if (!st.ctx.caixa) throw Error('Abra o caixa Express para receber.');
-    if (a.origem !== 'mesa' && st.ctx.senhas_disponiveis <= 0) throw Error('As 999 senhas estão ocupadas. Aguarde uma entrega antes de receber.');
-    const d = dialog('Receber pagamento'); d.classList.add('ex-payment-dialog');
-    const summary = el('div', null, 'ex-payment-total'); summary.append(el('span', 'Total a receber'), el('strong', money(a.total))); d.append(summary);
-    d.append(el('p', 'Ao finalizar, a senha será gerada e o pedido entrará na fila de preparo.', 'ex-muted'));
-    const method = select(d, 'Forma de recebimento', [...EXPRESS_FORMAS.map(x => [x, x]), ['dividido', 'Pagamento dividido'], ['prazo', 'Nota a prazo']]);
+    a = await rpc('detalhe', { id: a.id }); st.detail = a;
+    if (a.estado !== 'aberto') throw Error('Este atendimento já foi recebido.');
+    const f = a.saldo_express, paid = Number(f.pago), d = dialog(a.senha != null ? 'Receber · Senha ' + a.senha : 'Receber pagamento'); d.classList.add('ex-bar-payment');
+    const summary = el('div', null, 'bar-saldo-resumo bar-saldo-resumo-vertical'); d.append(summary);
+    const totals = {};
+    for (const [key, label] of [['subtotal', 'Total consumido'], ['pago', 'Já pago'], ['saldo', 'Falta pagar']]) {
+      const row = el('div', label, 'bar-saldo-resumo-item' + (key === 'saldo' ? ' bar-saldo-resumo-destaque' : '')); totals[key] = el('strong'); row.append(totals[key]); summary.append(row);
+    }
+    const history = panel(d, 'Recebimentos individuais');
+    for (const r of f.recebimentos || []) {
+      const row = el('div', null, 'ex-received-row'); row.append(el('span', `${when(r.criado_em)} · ${money(r.valor)} · ${r.formas.map(x => x.forma_pagamento).join(' + ')}${r.estornado ? ' · Estornado' : ''}`));
+      if (!r.estornado && can('cancelar')) row.append(button('Estornar', async () => { const reason = prompt('Motivo do estorno:'); if (reason === null) return; await write('estornar', { id: a.id, recebimento_id: r.id, motivo: reason }); await payment(a); })); history.append(row);
+    }
+    if (!(f.recebimentos || []).length) history.append(el('p', 'Nenhum recebimento registrado.', 'ex-muted'));
+    d.append(el('h3', 'Receber pagamento'));
+    const amount = field(d, 'Valor a receber agora (R$)', 'number', Math.max(0, Number(a.total) - paid).toFixed(2)); amount.min = '.01'; amount.step = '.01';
+    d.append(el('p', 'Informe o valor e clique na forma para receber. O saldo restante continua aberto.', 'ex-muted'));
+    d.append(el('h3', 'Forma de pagamento — clique para receber'));
+    const cards = el('div', null, 'bar-forma-cards'); d.append(cards);
     const clientDetails = el('details', null, 'ex-payment-client'); clientDetails.append(el('summary', 'Cliente e CPF (opcional)')); d.append(clientDetails);
-    const clientBox = panel(clientDetails), find = field(clientBox, 'Pesquisar cliente', 'search'), client = select(clientBox, 'Cliente', [['', 'Consumidor não identificado']], a.cliente_id || ''); let timer, request = 0;
+    const find = field(clientDetails, 'Pesquisar cliente', 'search'), client = select(clientDetails, 'Cliente', [['', 'Consumidor não identificado']]), cpf = field(clientDetails, 'CPF na nota (opcional)'); cpf.inputMode = 'numeric';
+    let timer, request = 0;
     async function loadClients() { const n = ++request, rows = await rpc('clientes', { busca: find.value }); if (!client.isConnected || request !== n) return; const old = client.value; client.replaceChildren(new Option('Consumidor não identificado', ''), ...rows.map(c => new Option(c.nome, c.id))); client.value = old; }
-    find.oninput = () => { clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 300); }; await loadClients();
-    const cpf = field(clientBox, 'CPF na nota (opcional)'); cpf.inputMode = 'numeric';
-    const split = panel(d, 'Dividir pagamento'), splitRows = [];
-    for (const name of EXPRESS_FORMAS) { const i = field(split, name + ' (R$)', 'number', '0'); i.min = '0'; i.step = '.01'; splitRows.push({ name, i }); }
-    const cash = field(d, 'Valor entregue em dinheiro (R$)', 'number', a.total.toFixed(2)); cash.min = '0'; cash.step = '.01'; const balance = el('p', '', 'ex-muted'); d.append(balance);
-    function toggle() { split.hidden = method.value !== 'dividido'; if (method.value === 'prazo') clientDetails.open = true; clientDetails.querySelector('summary').textContent = method.value === 'prazo' ? 'Cliente da nota a prazo (obrigatório)' : 'Cliente e CPF (opcional)'; cash.parentElement.hidden = method.value !== 'Dinheiro'; balance.textContent = method.value === 'Dinheiro' ? `Troco: ${money(Math.max(0, Number(cash.value) - a.total))}` : method.value === 'prazo' ? 'Vencimento automático no dia 1º do mês seguinte. O valor ficará no Financeiro.' : 'Confira o recebimento antes de finalizar.'; }
-    method.onchange = toggle; cash.oninput = toggle; toggle();
-    const footer = el('footer', null, 'ex-payment-footer'); d.append(footer);
-    actions(footer).append(button('Finalizar venda', async () => {
-      if (st.pending?.action === 'finalizar') { await recover(); return; }
-      let payments = method.value === 'prazo' ? [] : method.value === 'dividido' ? splitRows.filter(x => Number(x.i.value) > 0).map(x => ({ forma_pagamento: x.name, valor: Number(x.i.value) })) : [{ forma_pagamento: method.value, valor: a.total }];
-      if (method.value === 'prazo' && !client.value) throw Error('Selecione o cliente da nota a prazo.');
-      if (method.value === 'Dinheiro' && Number(cash.value) < a.total) throw Error('O dinheiro informado é menor que o total.');
-      if (method.value !== 'prazo' && Math.round(payments.reduce((sum, p) => sum + p.valor, 0) * 100) !== Math.round(a.total * 100)) throw Error('A soma dos pagamentos deve ser igual ao total.');
-      if (payments.length && prepararTaxas) payments = await prepararTaxas(payments);
-      const result = await write('finalizar', { id: a.id, versao: a.versao, cliente_id: client.value || null, prazo: method.value === 'prazo', cpf: cpf.value, pagamentos: payments });
-      closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result);
-    }, { primary: true }));
+    find.oninput = () => { clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 300); };
+    const advanced = el('details', null, 'ex-payment-adjustments'); advanced.append(el('summary', 'Ajustes da conta — desconto, acréscimo, taxa de serviço')); d.append(advanced);
+    const fields = el('div', null, 'ex-adjustment-fields'); advanced.append(fields);
+    const discount = field(fields, 'Desconto (R$)', 'number', f.desconto), extra = field(fields, 'Acréscimo (R$)', 'number', f.acrescimo), service = field(fields, 'Taxa de serviço (R$)', 'number', f.servico);
+    for (const input of [discount, extra, service]) { input.min = '0'; input.step = '.01'; }
+    function values() { return { desconto: Number(discount.value), acrescimo: Number(extra.value), servico: Number(service.value) }; }
+    function balance() { const v = values(); return Math.round((Number(f.subtotal) - v.desconto + v.acrescimo + v.servico - paid) * 100) / 100; }
+    function update() { totals.subtotal.textContent = money(f.subtotal); totals.pago.textContent = money(paid); totals.saldo.textContent = money(balance()); amount.value = Math.max(0, balance()).toFixed(2); }
+    for (const input of [discount, extra, service]) input.oninput = update; update();
+    let receiving = false;
+    async function receive(form, prazo = false) {
+      if (receiving) return;
+      if (prazo && !client.value) { clientDetails.open = true; client.focus(); throw Error('Selecione o cliente da nota a prazo.'); }
+      const v = Number(amount.value);
+      if (!prazo && (!Number.isFinite(v) || v <= 0 || v > balance())) throw Error('Informe um valor positivo até o saldo em aberto.');
+      receiving = true; cards.querySelectorAll('button').forEach(b => b.disabled = true);
+      try {
+        let payments = prazo ? [] : [{ forma_pagamento: form, valor: v }];
+        if (payments.length && prepararTaxas) payments = await prepararTaxas(payments);
+        const result = await write('receber', { id: a.id, versao: a.versao, ...values(), cliente_id: client.value || null, prazo, cpf: cpf.value, pagamentos: payments });
+        st.detail = await rpc('detalhe', { id: a.id });
+        if (result.concluido) { closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result); }
+        else { await payment(st.detail); notify('Recebimento registrado. Receba o saldo restante na forma desejada.', true); }
+      } finally { receiving = false; cards.querySelectorAll('button').forEach(b => b.disabled = false); }
+    }
+    for (const [form, label] of [['Dinheiro','DINHEIRO'], ['Pix','PIX'], ['Cartão de Débito','DÉBITO'], ['Cartão de Crédito','CRÉDITO']]) { const b = button(label, () => receive(form)); b.className = 'bar-forma-card'; cards.append(b); }
+    const creditPanel = panel(d, 'Nota a Prazo — Cliente'); creditPanel.hidden = true; creditPanel.classList.add('ex-credit-panel');
+    creditPanel.append(el('p', 'O saldo restante será lançado em Contas a Receber. Os pagamentos anteriores serão preservados. Vencimento: dia 1º do mês seguinte.'));
+    actions(creditPanel).append(button('Confirmar Nota a Prazo', () => receive(null, true), { primary: true }), button('Voltar', () => creditPanel.hidden = true));
+    const credit = button('NOTA A PRAZO — CLIENTE', async () => { creditPanel.hidden = false; clientDetails.open = true; await loadClients(); client.focus(); }); credit.className = 'bar-forma-card ex-credit-card'; cards.append(credit);
+    await loadClients();
   }
   async function completed(result) {
     const fiscalOptions = { chave: 'express:' + result.venda_id, vendaId: result.venda_id, numeroVenda: result.numero_venda, detalhe: result.senha != null ? 'Express · SENHA ' + result.senha : 'Express · venda registrada', imprimirComprovante: () => receipt(result.id) };
@@ -310,7 +338,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const tools = el('div', null, 'ex-toolbar'); body.append(tools); const from = field(tools, 'De', 'date', dateLocal()), to = field(tools, 'Até', 'date', dateLocal()), origin = select(tools, 'Origem', [['', 'Todas'], ['mesa', 'Mesas'], ['pedido', 'Pedidos'], ['pdv', 'PDV']]), search = field(tools, 'Venda, senha ou cliente', 'search');
     const rows = el('div', null, 'ex-grid'), paging = actions(body); body.append(rows, paging); let page = 0;
     async function load() { const result = await rpc('historico', { de: from.value, ate: to.value, origem: origin.value, busca: search.value, offset: page * 24 }); if (!rows.isConnected) return; rows.replaceChildren(); paging.replaceChildren();
-      for (const a of result.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', `${labels[a.origem]} · ${a.ordem || 'Não finalizado'}${a.senha ? ' · Senha ' + a.senha : ''}`), el('span', `${when(a.criado_em)} · ${money(a.total)}`), el('span', `${labels[a.financeiro]} · ${labels[a.estado]}`, 'ex-badge'));
+      for (const a of result.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', `${labels[a.origem]} · ${a.senha ? 'Senha ' + a.senha : 'Não finalizado'}`), el('span', `${when(a.criado_em)} · ${money(a.total)}`), el('span', `${labels[a.financeiro]} · ${labels[a.estado]}`, 'ex-badge'));
         actions(card).append(button('Detalhes', async () => { const detail = await rpc('detalhe', { id: a.id }), d = dialog('Detalhes do atendimento'); d.append(el('p', `Venda ERP: ${detail.numero_venda || '—'}`)); for (const it of detail.itens) { d.append(el('strong', `${it.quantidade} × ${it.nome} · ${money(it.subtotal)}`)); for (const c of it.componentes) d.append(el('p', `${c.quantidade} × ${c.nome}`)); } if (detail.venda_id) actions(d).append(button('Reimprimir comprovante', () => receipt(a.id)), button('Consultar Fiscal', abrirFiscal)); if (can('cancelar') && !['entregue', 'cancelado'].includes(a.estado)) actions(d).append(button('Cancelar venda', () => cancel(detail), { danger: true })); })); rows.append(card); }
       if (!result.itens.length) rows.append(el('p', 'Nenhum atendimento no período.', 'ex-empty'));
       if (page) paging.append(button('Anterior', () => { page--; return load(); })); if (result.itens.length > 24) paging.append(button('Próxima', () => { page++; return load(); }));

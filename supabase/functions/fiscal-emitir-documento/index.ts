@@ -624,6 +624,16 @@ Deno.serve(async (req: Request) => {
     gastronomiaFiscal={desconto,outros,total};rotisseriaFiscal=true;
   }
 
+  // Express: ajustes oficiais e saldo de nota a prazo conferidos no servidor.
+  let expressFiscal: Record<string, unknown> | null = null;
+  if(vendaGate?.tipo==='express'){
+    const {data:contexto,error:erro}=await admin.rpc('express_fiscal_contexto',{p_venda_id:gateDoc.venda_id,p_empresa_id:empresaId});
+    if(erro||!contexto)return responder({error:'Conclua o recebimento do Express antes de emitir.'},422);
+    const desconto=Number(contexto.desconto),outros=Number(contexto.outros),total=Number(contexto.total);
+    if(![desconto,outros,total].every(Number.isFinite)||desconto<0||outros<0||total<=0)return responder({error:'Totais fiscais do Express inválidos.'},422);
+    expressFiscal=contexto;gastronomiaFiscal={desconto,outros,total};rotisseriaFiscal=true;
+  }
+
   // ---------------------------------------------------------
   // Bar: a emissão exige mesa fechada, saldo financeiro zero e recebimentos conferidos.
   // O contexto usa o cálculo oficial da comanda, incluindo pagamentos por valor e ajustes.
@@ -938,6 +948,9 @@ Deno.serve(async (req: Request) => {
         return responder({ error: "Não foi possível concluir a emissão. Tente novamente." }, 500);
       }
 
+      if(expressFiscal && Number(expressFiscal.a_prazo)>0){
+        (pagamentosPdv ?? []).push({ordem:(pagamentosPdv ?? []).length+1,forma_pagamento:'Nota a Prazo',valor:Number(expressFiscal.a_prazo)} as any);
+      }
       if ((pagamentosPdv ?? []).length > 0) {
         // Soma por forma, em CENTAVOS inteiros (sem erro de ponto flutuante), preservando a ordem
         // da primeira aparição de cada forma. Duas linhas da mesma forma (ex.: dois Pix) viram um
@@ -1686,4 +1699,3 @@ Deno.serve(async (req: Request) => {
     return responder({ error: "Não foi possível concluir a emissão. Tente novamente ou verifique a configuração fiscal." }, 500);
   }
 });
-

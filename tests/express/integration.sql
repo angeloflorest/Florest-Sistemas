@@ -77,13 +77,12 @@ BEGIN
  -- Após esgotar os inéditos, uma senha entregue pode ser reutilizada, nunca uma ativa.
  INSERT INTO private.express_atendimentos(empresa_id,caixa_id,origem,estado,senha,criado_por)
  SELECT private.exigir_empresa_ativa(),cash,'pdv','aguardando',n,auth.uid() FROM generate_series(1,999)n;
- a:=public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());
- PERFORM public.express_rpc('lancar',jsonb_build_object('id',a->>'id','versao',1,'itens',jsonb_build_array(jsonb_build_object('produto_id','b0000000-0000-4000-8000-000000000004','quantidade',1,'catalogo_versao',0))),gen_random_uuid());
  BEGIN
-  PERFORM public.express_rpc('finalizar',jsonb_build_object('id',a->>'id','versao',2,'pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Pix','valor',3))),gen_random_uuid());RAISE EXCEPTION 'TEST: aceitou senha duplicada';
+  PERFORM public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());RAISE EXCEPTION 'TEST: abriu sem senha disponível';
  EXCEPTION WHEN SQLSTATE 'EX999' THEN NULL;END;
- ASSERT (SELECT venda_id IS NULL FROM private.express_atendimentos WHERE id=(a->>'id')::uuid);
  DELETE FROM private.express_atendimentos WHERE venda_id IS NULL AND estado='aguardando' AND senha=497;
+ a:=public.express_rpc('abrir','{"origem":"pdv"}',gen_random_uuid());ASSERT (a->>'senha')::int=497;
+ PERFORM public.express_rpc('lancar',jsonb_build_object('id',a->>'id','versao',1,'itens',jsonb_build_array(jsonb_build_object('produto_id','b0000000-0000-4000-8000-000000000004','quantidade',1,'catalogo_versao',0))),gen_random_uuid());
  again:=public.express_rpc('finalizar',jsonb_build_object('id',a->>'id','versao',2,'pagamentos',jsonb_build_array(jsonb_build_object('forma_pagamento','Pix','valor',3))),gen_random_uuid());ASSERT (again->>'senha')::int=497;
  -- Capacidade esgotada não perdeu a venda nem consumiu estoque antes de falhar.
  PERFORM public.express_rpc('entregar',jsonb_build_object('id',a->>'id'),gen_random_uuid());

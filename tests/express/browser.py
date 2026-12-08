@@ -85,18 +85,19 @@ try:
         assert len(REQUESTS) == before, 'Tela parada fez consultas automáticas'
         page.get_by_role('button', name=re.compile('^Novo atendimento')).click()
         assert page.locator('.ex-product').count() == 0
+        opening_password = page.locator('.ex-cart .ex-password').inner_text()
+        assert opening_password.startswith('Senha ')
         page.get_by_label('Buscar produto · F4', exact=True).fill('Prato')
         page.get_by_role('button', name=re.compile('^Prato feito')).click()
         page.get_by_role('button', name='Diminuir Feijão').click()
         page.get_by_role('button', name='Aumentar Ovo').click()
         page.get_by_role('button', name='Adicionar e receber', exact=True).click()
-        page.get_by_label('Forma de recebimento', exact=True).select_option('prazo')
-        page.get_by_text('Vencimento automático no dia 1º do mês seguinte. O valor ficará no Financeiro.',exact=True).wait_for()
+        assert page.get_by_label('Forma de recebimento',exact=True).count() == 0
         assert page.locator('input[type=date]').count() == 0
-        page.get_by_label('Forma de recebimento', exact=True).select_option('Pix')
-        assert page.get_by_label('Emitir cupom fiscal após o pagamento',exact=True).count() == 0
-        assert page.locator('input[type=date]').count() == 0
-        page.get_by_role('button', name='Finalizar venda', exact=True).click()
+        page.get_by_label('Valor a receber agora (R$)',exact=True).fill('10')
+        page.get_by_role('button',name='DINHEIRO',exact=True).click()
+        expect(page.locator('.bar-saldo-resumo-item').filter(has_text='Já pago').locator('strong')).to_have_text('R$ 10,00')
+        page.get_by_role('button',name='PIX',exact=True).click()
         page.get_by_role('button',name='Sim, emitir cupom fiscal',exact=True).wait_for()
         assert page.evaluate('!window.lastFiscal')
         page.get_by_role('button',name='Sim, emitir cupom fiscal',exact=True).click()
@@ -104,7 +105,7 @@ try:
         assert 'SENHA' in page.evaluate('window.lastFiscal.detalhe')
         page.evaluate('window.lastFiscal.aoFechar()')
         page.get_by_text('Pagamento registrado',exact=True).wait_for()
-        assert page.locator('.ex-completed-password').inner_text().startswith('SENHA ')
+        assert page.locator('.ex-completed-password').inner_text() == opening_password.upper()
         page.get_by_role('button',name='Voltar aos atendimentos',exact=True).click()
         assert page.locator('.ex-order-password strong').count() == 1
         card = page.locator('.ex-ticket').first
