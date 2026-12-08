@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTAINER = os.environ.get('EXPRESS_TEST_CONTAINER', 'florest-express-test')
 DATABASE = os.environ.get('EXPRESS_TEST_DATABASE', 'express4')
 UID = 'a0000000-0000-4000-8000-000000000001'
+REQUESTS = []
 
 def quote(value):
     return "'" + str(value).replace("'", "''") + "'"
@@ -51,6 +52,7 @@ window.app=criarExpress({supabase,acessoAtual:()=>({userId:'a0000000-0000-4000-8
     def do_POST(self):
         try:
             data = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            REQUESTS.append(data['p_acao'])
             result = {'data': rpc(data['p_acao'], data.get('p_dados'), data.get('p_chave')), 'error': None}
         except Exception as error:
             result = {'data': None, 'error': {'message': str(error), 'code': 'P0001'}}
@@ -78,6 +80,9 @@ try:
         page.on('dialog', lambda dialog: dialog.accept())
         page.goto('http://127.0.0.1:3017/test'); page.wait_for_function('window.ready === true')
         assert page.locator('.ex-product').count() == 0
+        before = len(REQUESTS)
+        page.wait_for_timeout(11500)
+        assert len(REQUESTS) == before, 'Tela parada fez consultas automáticas'
         page.get_by_role('button', name=re.compile('^Novo atendimento')).click()
         assert page.locator('.ex-product').count() == 0
         page.get_by_label('Buscar produto · F4', exact=True).fill('Prato')
@@ -85,23 +90,30 @@ try:
         page.get_by_role('button', name='Diminuir Feijão').click()
         page.get_by_role('button', name='Aumentar Ovo').click()
         page.get_by_role('button', name='Adicionar e receber', exact=True).click()
+        page.get_by_label('Forma de recebimento', exact=True).select_option('prazo')
+        page.get_by_text('Vencimento automático no dia 1º do mês seguinte. O valor ficará no Financeiro.',exact=True).wait_for()
+        assert page.locator('input[type=date]').count() == 0
         page.get_by_label('Forma de recebimento', exact=True).select_option('Pix')
-        page.get_by_label('Emitir cupom fiscal após o pagamento',exact=True).check()
+        assert page.get_by_label('Emitir cupom fiscal após o pagamento',exact=True).count() == 0
+        assert page.locator('input[type=date]').count() == 0
         page.get_by_role('button', name='Finalizar venda', exact=True).click()
+        page.get_by_role('button',name='Sim, emitir cupom fiscal',exact=True).wait_for()
+        assert page.evaluate('!window.lastFiscal')
+        page.get_by_role('button',name='Sim, emitir cupom fiscal',exact=True).click()
         page.wait_for_function('!!window.lastFiscal')
         assert 'SENHA' in page.evaluate('window.lastFiscal.detalhe')
         page.evaluate('window.lastFiscal.aoFechar()')
         page.get_by_text('Pagamento registrado',exact=True).wait_for()
         assert page.locator('.ex-completed-password').inner_text().startswith('SENHA ')
         page.get_by_role('button',name='Voltar aos atendimentos',exact=True).click()
-        assert page.locator('.ex-ticket .ex-password').count() == 1
+        assert page.locator('.ex-order-password strong').count() == 1
         card = page.locator('.ex-ticket').first
         card.get_by_role('button',name='Detalhes',exact=True).click()
         assert page.locator('.ex-cart-line button').count() == 0
         page.get_by_role('button',name='Voltar aos atendimentos',exact=True).click()
         page.get_by_role('button', name='Entregue', exact=True).click()
         page.get_by_text('Nenhum atendimento pendente.', exact=True).wait_for()
-        assert page.locator('.ex-ticket .ex-password').count() == 0
+        assert page.locator('.ex-order-password strong').count() == 0
         page.get_by_role('button', name='Mesas', exact=True).click()
         expect(page.get_by_role('button', name=re.compile('^Mesa '))).to_have_count(20)
         page.get_by_role('button', name='Pedidos', exact=True).click()

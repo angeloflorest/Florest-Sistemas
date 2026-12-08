@@ -2865,7 +2865,7 @@
 .xmlc-resumo ul{max-height:240px;overflow:auto;margin:8px 0 0;padding-left:20px}
 </style>
 <link rel="stylesheet" href="./rotisseria.css?v=20261205-impressao-legivel">
-<link rel="stylesheet" href="./express.css?v=20261208-atendimento">
+<link rel="stylesheet" href="./express.css?v=20261208-recebimento">
 <link rel="stylesheet" href="./bar-pedidos.css">
 </head>
 <body>
@@ -10083,7 +10083,7 @@ function mariaAbrir(){
 // ---------- Navegação entre módulos ----------
 let expressApp;
 async function iniciarExpress(){
- const {criarExpress}=await import('./express.js?v=20261208-atendimento');
+ const {criarExpress}=await import('./express.js?v=20261208-recebimento');
  expressApp ||= criarExpress({supabase,acessoAtual:()=>acesso,perguntarCupom:perguntarCupomVenda,prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),abrirProdutos:()=>abrirView('produtos'),abrirFiscal:()=>abrirView('fiscal'),abrirFinanceiro:()=>abrirView('financeiro'),abrirImpressoras:()=>abrirView('configuracoes')});
  return expressApp.start();
 }

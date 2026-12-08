@@ -202,14 +202,15 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   async function renderQueue(parent, origin) {
     const head = el('div', null, 'ex-head'); head.append(el('h3', origin === 'pdv' ? 'Pedidos em preparo e aguardando retirada' : 'Delivery e retirada')); parent.append(head);
     const search = field(head, 'Buscar senha, atendimento ou cliente', 'search'); let timer;
-    const grid = el('div', null, 'ex-grid'), paging = actions(parent); parent.append(grid, paging);
+    const grid = el('div', null, 'ex-grid ex-queue-grid'), paging = actions(parent); parent.append(grid, paging);
     async function load() {
       const list = await rpc('fila', { origem: origin, busca: search.value, offset: st.queuePage * 24 }); if (!grid.isConnected) return; grid.replaceChildren(); paging.replaceChildren();
       for (const a of list.itens.slice(0, 24)) {
-        const card = el('article', null, 'ex-ticket');
+        const card = el('article', null, 'ex-ticket ex-order-card');
         card.append(el('span', a.ordem ? `Atendimento ${String(a.ordem).padStart(3, '0')}` : 'Venda em aberto', 'ex-muted'));
-        if (a.senha != null) card.append(el('div', 'Senha ' + a.senha, 'ex-password'));
-        card.append(el('strong', a.cliente_nome || (a.modalidade === 'entrega' ? 'Delivery' : a.modalidade === 'retirada' ? 'Retirada' : a.produtos || 'Sem produtos')), el('span', a.produtos || '', 'ex-note'));
+        if (a.senha != null) { const password = el('div', null, 'ex-order-password'); password.append(el('span', 'SENHA'), el('strong', a.senha)); card.append(password); }
+        if (a.cliente_nome) card.append(el('strong', a.cliente_nome));
+        card.append(el('strong', a.produtos || 'Sem produtos', 'ex-order-products'));
         card.append(el('span', `${when(a.criado_em)} · ${money(a.total)}`, 'ex-muted'), el('span', `${labels[a.estado]} · ${labels[a.financeiro]}`, 'ex-badge' + (a.estado === 'pronto' ? ' ready' : '')));
         const controls = actions(card); controls.append(button('Detalhes', () => open(a.id)));
         if (can('lancar') && a.estado === 'aguardando') controls.append(button('Pedido pronto', async () => { await write('pronto', { id: a.id }); await refresh(); }));
@@ -231,40 +232,44 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   async function payment(a) {
     if (!st.ctx.caixa) throw Error('Abra o caixa Express para receber.');
     if (a.origem !== 'mesa' && st.ctx.senhas_disponiveis <= 0) throw Error('As 999 senhas estão ocupadas. Aguarde uma entrega antes de receber.');
-    const d = dialog('Receber · ' + money(a.total));
+    const d = dialog('Receber pagamento'); d.classList.add('ex-payment-dialog');
+    const summary = el('div', null, 'ex-payment-total'); summary.append(el('span', 'Total a receber'), el('strong', money(a.total))); d.append(summary);
     d.append(el('p', 'Ao finalizar, a senha será gerada e o pedido entrará na fila de preparo.', 'ex-muted'));
-    const fiscal = field(d, 'Emitir cupom fiscal após o pagamento', 'checkbox'); const method = select(d, 'Forma de recebimento', [...EXPRESS_FORMAS.map(x => [x, x]), ['dividido', 'Pagamento dividido'], ['prazo', 'Nota a prazo']]);
-    const clientBox = panel(d, 'Cliente'), find = field(clientBox, 'Pesquisar cliente', 'search'), client = select(clientBox, 'Cliente', [['', 'Consumidor não identificado']], a.cliente_id || ''); let timer, request = 0;
+    const method = select(d, 'Forma de recebimento', [...EXPRESS_FORMAS.map(x => [x, x]), ['dividido', 'Pagamento dividido'], ['prazo', 'Nota a prazo']]);
+    const clientDetails = el('details', null, 'ex-payment-client'); clientDetails.append(el('summary', 'Cliente e CPF (opcional)')); d.append(clientDetails);
+    const clientBox = panel(clientDetails), find = field(clientBox, 'Pesquisar cliente', 'search'), client = select(clientBox, 'Cliente', [['', 'Consumidor não identificado']], a.cliente_id || ''); let timer, request = 0;
     async function loadClients() { const n = ++request, rows = await rpc('clientes', { busca: find.value }); if (!client.isConnected || request !== n) return; const old = client.value; client.replaceChildren(new Option('Consumidor não identificado', ''), ...rows.map(c => new Option(c.nome, c.id))); client.value = old; }
     find.oninput = () => { clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 300); }; await loadClients();
-    const due = field(d, 'Vencimento da nota a prazo', 'date', dateLocal()), cpf = field(d, 'CPF na nota (opcional)'); cpf.inputMode = 'numeric';
+    const cpf = field(clientBox, 'CPF na nota (opcional)'); cpf.inputMode = 'numeric';
     const split = panel(d, 'Dividir pagamento'), splitRows = [];
     for (const name of EXPRESS_FORMAS) { const i = field(split, name + ' (R$)', 'number', '0'); i.min = '0'; i.step = '.01'; splitRows.push({ name, i }); }
     const cash = field(d, 'Valor entregue em dinheiro (R$)', 'number', a.total.toFixed(2)); cash.min = '0'; cash.step = '.01'; const balance = el('p', '', 'ex-muted'); d.append(balance);
-    function toggle() { split.hidden = method.value !== 'dividido'; due.parentElement.hidden = method.value !== 'prazo'; cash.parentElement.hidden = method.value !== 'Dinheiro'; balance.textContent = method.value === 'Dinheiro' ? `Troco: ${money(Math.max(0, Number(cash.value) - a.total))}` : method.value === 'prazo' ? 'Cliente e vencimento obrigatórios. O valor ficará no Financeiro.' : 'Confira o recebimento antes de finalizar.'; }
+    function toggle() { split.hidden = method.value !== 'dividido'; if (method.value === 'prazo') clientDetails.open = true; clientDetails.querySelector('summary').textContent = method.value === 'prazo' ? 'Cliente da nota a prazo (obrigatório)' : 'Cliente e CPF (opcional)'; cash.parentElement.hidden = method.value !== 'Dinheiro'; balance.textContent = method.value === 'Dinheiro' ? `Troco: ${money(Math.max(0, Number(cash.value) - a.total))}` : method.value === 'prazo' ? 'Vencimento automático no dia 1º do mês seguinte. O valor ficará no Financeiro.' : 'Confira o recebimento antes de finalizar.'; }
     method.onchange = toggle; cash.oninput = toggle; toggle();
-    actions(d).append(button('Finalizar venda', async () => {
+    const footer = el('footer', null, 'ex-payment-footer'); d.append(footer);
+    actions(footer).append(button('Finalizar venda', async () => {
       if (st.pending?.action === 'finalizar') { await recover(); return; }
       let payments = method.value === 'prazo' ? [] : method.value === 'dividido' ? splitRows.filter(x => Number(x.i.value) > 0).map(x => ({ forma_pagamento: x.name, valor: Number(x.i.value) })) : [{ forma_pagamento: method.value, valor: a.total }];
-      if (method.value === 'prazo' && (!client.value || !due.value)) throw Error('Selecione o cliente e o vencimento.');
+      if (method.value === 'prazo' && !client.value) throw Error('Selecione o cliente da nota a prazo.');
       if (method.value === 'Dinheiro' && Number(cash.value) < a.total) throw Error('O dinheiro informado é menor que o total.');
       if (method.value !== 'prazo' && Math.round(payments.reduce((sum, p) => sum + p.valor, 0) * 100) !== Math.round(a.total * 100)) throw Error('A soma dos pagamentos deve ser igual ao total.');
       if (payments.length && prepararTaxas) payments = await prepararTaxas(payments);
-      const result = await write('finalizar', { id: a.id, versao: a.versao, cliente_id: client.value || null, prazo: method.value === 'prazo', vencimento: method.value === 'prazo' ? due.value : null, cpf: cpf.value, pagamentos: payments });
-      closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result, fiscal.checked);
+      const result = await write('finalizar', { id: a.id, versao: a.versao, cliente_id: client.value || null, prazo: method.value === 'prazo', cpf: cpf.value, pagamentos: payments });
+      closeDialog(); st.selected = null; st.detail = null; await refresh(); await completed(result);
     }, { primary: true }));
   }
-  async function completed(result, fiscal = false) {
+  async function completed(result) {
     const fiscalOptions = { chave: 'express:' + result.venda_id, vendaId: result.venda_id, numeroVenda: result.numero_venda, detalhe: result.senha != null ? 'Express · SENHA ' + result.senha : 'Express · venda registrada', imprimirComprovante: () => receipt(result.id) };
     const show = () => {
       const d = dialog('Pagamento registrado');
       if (result.senha != null) d.append(el('div', 'SENHA ' + result.senha, 'ex-password ex-completed-password'));
       d.append(el('p', 'O pedido está na fila de preparo. Ao entregar ao cliente, clique em Entregue.'));
-      actions(d).append(button('Reimprimir duas vias', () => receipt(result.id), { primary: true }), button('Emitir cupom fiscal', () => { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }), button('Voltar aos atendimentos', closeDialog));
+      const fiscalQuestion = panel(d, 'Deseja emitir cupom fiscal?');
+      actions(fiscalQuestion).append(button('Sim, emitir cupom fiscal', () => { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }, { primary: true }), button('Não, continuar sem emitir', closeDialog));
+      actions(d).append(button('Reimprimir duas vias', () => receipt(result.id), { primary: true }), button('Voltar aos atendimentos', closeDialog));
     };
     show();
-    try { await printCopies(result.id); } catch (error) { notify(error); }
-    if (fiscal) { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }
+    try { await printCopies(result.id); } catch (error) { notify('Pagamento registrado. Impressão pendente: ' + (error.message || error)); }
   }
   async function printCopies(id, reprint = false) {
     const storage = `florest-express-impressao:${st.user}:${st.company}:${id}`;
@@ -384,7 +389,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     if (st.company !== st.ctx.empresa_id) { st.selected = null; st.detail = null; } st.company = st.ctx.empresa_id;
     try { st.pending = JSON.parse(localStorage.getItem(pendingKey()) || 'null'); } catch { st.pending = null; }
     shell(); await render(); document.addEventListener('keydown', keydown);
-    st.timer = setInterval(() => { if (st.running && !document.hidden && !root.classList.contains('hidden') && !st.dialog?.open && !document.activeElement?.matches('input,select,textarea')) refresh().catch(notify); }, 10000);
+    // Sem polling: leituras somente ao abrir, pesquisar, concluir uma ação ou clicar em Atualizar.
   }
   let initializing = null;
   return {
