@@ -44,3 +44,6 @@
 *.psd
 *.ai
 *.pdf
+
+# O build do Florest Garçom precisa dos recursos gráficos do aplicativo.
+!/florest-garcom/assets/**/*.png
