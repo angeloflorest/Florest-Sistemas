@@ -21,8 +21,11 @@
   min-height: 100vh;
 }
 .spettos-day header {
-  background: linear-gradient(90deg,#100d0bf5 12%,#100d0b22), linear-gradient(0deg,#100d0b,transparent 85%),
-    url('assets/spettos-day-destaque.webp') right 48% / cover;
+  padding-block: clamp(28px,5vw,64px) 26px;
+  background:
+    linear-gradient(90deg,#100d0b 4%,#100d0bee 29%,#100d0b45 58%,transparent 83%),
+    linear-gradient(0deg,#100d0b 0%,transparent 40%),
+    url('assets/spettos-day-churrasco.webp') right 53% / cover no-repeat #100d0b;
   border-bottom: 1px solid var(--menu-border);
 }
 .spettos-day header small { display: none; }
@@ -32,10 +35,11 @@
   background: url('assets/spettos-day-arte.jpg') top center / 100% auto no-repeat;
 }
 .spettos-day h1 {
-  font-size: clamp(3rem,9vw,7rem);
-  line-height: .95;
+  font: 900 clamp(2.8rem,7.5vw,6.4rem)/.94 system-ui,sans-serif;
+  letter-spacing: -.055em;
   text-transform: uppercase;
-  margin: 14px 0;
+  color: var(--menu-cream);
+  margin: 16px 0 10px;
 }
 .spettos-day header input,
 .spettos-day nav,
@@ -56,7 +60,7 @@
   width: 100%;
   height: auto;
   min-height: 0;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   object-fit: cover;
   padding: 0;
 }
@@ -95,7 +99,17 @@
   .spettos-day .spettos-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 }
 .spettos-day .product img {
-  object-fit: scale-down;
+  display: block;
   object-position: center;
-  background: #fff;
+  background: var(--menu-surface);
+}
+
+@media (max-width: 520px) {
+  .spettos-day header {
+    background-position: center,center,62% center;
+    background-image:
+      linear-gradient(90deg,#100d0be8,#100d0b24),
+      linear-gradient(0deg,#100d0b 0%,transparent 62%),
+      url('assets/spettos-day-churrasco.webp');
+  }
 }
