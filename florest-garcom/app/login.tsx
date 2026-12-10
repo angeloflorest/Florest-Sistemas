@@ -17,6 +17,7 @@ import { colors, radius, spacing, typography } from "../lib/theme";
 
 export default function Login() {
   const { estado, entrar, sair, perfil, estabelecimento, carregandoEstabelecimento } = useAuth();
+  const [trocandoEmpresa, setTrocandoEmpresa] = useState(false);
   const [empresaEmail, setEmpresaEmail] = useState("");
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
@@ -31,11 +32,21 @@ export default function Login() {
     paddingBottom: spacing.lg + insets.bottom,
   };
 
+  const redefinirCampos = () => {
+    setEmpresaEmail("");
+    setUsuario("");
+    setSenha("");
+    setErro(null);
+  };
+
+  const iniciarTroca = () => {
+    redefinirCampos();
+    setTrocandoEmpresa(true);
+  };
+
   if (estado === "logado_com_acesso") return <Redirect href="/(app)/modulos" />;
 
-  // Autenticado, mas sem a permissão bar_pedidos (nem proprietário) — regra explícita do app:
-  // nunca deixar entrar nas telas internas, e mostrar exatamente esta mensagem. "Sair" aqui
-  // encerra só a sessão deste usuário; o vínculo da empresa com o aparelho continua intacto.
+  // A tela de acesso bloqueado permite encerrar a sessão e informar outra empresa.
   if (estado === "logado_sem_acesso") {
     return (
       <View style={[styles.container, areaSegura]}>
@@ -48,7 +59,20 @@ export default function Login() {
             <Text style={typography.muted}>Empresa: {perfil.empresaNome}</Text>
           ) : null}
           <View style={{ height: spacing.lg }} />
-          <PrimaryButton titulo="Sair" variante="secundaria" onPress={sair} />
+          <PrimaryButton titulo="Sair" variante="secundaria" desabilitado={enviando} onPress={sair} />
+          <PrimaryButton titulo="Trocar empresa" estilo={styles.acaoEmpresa} carregando={enviando}
+            onPress={async () => {
+              iniciarTroca();
+              setEnviando(true);
+              try {
+                await sair();
+              } catch {
+                setErro("Não foi possível sair. Tente novamente.");
+              } finally {
+                setEnviando(false);
+              }
+            }} />
+          {erro ? <Text style={styles.erro}>{erro}</Text> : null}
         </View>
       </View>
     );
@@ -60,12 +84,12 @@ export default function Login() {
     return <LoadingView mensagem="Carregando..." />;
   }
 
-  const vinculado = estabelecimento !== null;
+  const empresaSalva = trocandoEmpresa ? null : estabelecimento;
 
   const aoTocarEntrar = async () => {
     setErro(null);
-    const empresaParaEnviar = vinculado ? estabelecimento!.empresaEmail : empresaEmail;
-    if (!vinculado && !empresaEmail.trim()) {
+    const empresaParaEnviar = empresaSalva?.empresaEmail ?? empresaEmail;
+    if (!empresaParaEnviar.trim()) {
       setErro("Informe o e-mail da empresa.");
       return;
     }
@@ -74,10 +98,13 @@ export default function Login() {
       return;
     }
     setEnviando(true);
-    const resultado = await entrar(empresaParaEnviar, usuario, senha);
-    setEnviando(false);
-    if (!resultado.ok) {
-      setErro(resultado.mensagem ?? "Não foi possível entrar.");
+    try {
+      const resultado = await entrar(empresaParaEnviar, usuario, senha);
+      if (!resultado.ok) setErro(resultado.mensagem ?? "Não foi possível entrar.");
+    } catch {
+      setErro("Não foi possível entrar. Tente novamente.");
+    } finally {
+      setEnviando(false);
     }
     // Sucesso: o próprio `estado` (AuthContext) muda sozinho para "logado_com_acesso" ou
     // "logado_sem_acesso" assim que o perfil é carregado — nenhum redirecionamento manual aqui.
@@ -102,24 +129,27 @@ export default function Login() {
         />
         <Text style={styles.titulo}>Florest Garçom</Text>
         <Text style={typography.muted}>
-          {vinculado ? "Entre com seu usuário do Florest ERP" : "Entre com a conta da sua empresa no Florest ERP"}
+          {empresaSalva ? "Entre com seu usuário do Florest ERP" : "Entre com a conta da sua empresa no Florest ERP"}
         </Text>
 
         <View style={{ height: spacing.xl }} />
 
-        {vinculado ? (
+        {empresaSalva ? (
           <>
             <Text style={styles.rotulo}>Empresa</Text>
             <TextInput
-              value={estabelecimento!.empresaNome ?? estabelecimento!.empresaEmail}
+              value={empresaSalva.empresaNome ?? empresaSalva.empresaEmail}
               editable={false}
               style={[styles.campo, styles.campoSomenteLeitura]}
             />
+            <PrimaryButton titulo="Trocar empresa" variante="secundaria" estilo={styles.acaoEmpresa}
+              desabilitado={enviando} onPress={iniciarTroca} />
           </>
         ) : (
           <>
             <Text style={styles.rotulo}>E-mail da empresa</Text>
             <TextInput
+              editable={!enviando}
               value={empresaEmail}
               onChangeText={setEmpresaEmail}
               autoCapitalize="none"
@@ -129,6 +159,13 @@ export default function Login() {
               placeholderTextColor={colors.muted}
               style={styles.campo}
             />
+            {estabelecimento ? (
+              <PrimaryButton titulo="Usar empresa salva" variante="secundaria" estilo={styles.acaoEmpresa}
+                desabilitado={enviando} onPress={() => {
+                  redefinirCampos();
+                  setTrocandoEmpresa(false);
+                }} />
+            ) : null}
           </>
         )}
 
@@ -189,6 +226,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   campoSomenteLeitura: { backgroundColor: colors.border, color: colors.muted },
+  acaoEmpresa: { marginTop: spacing.sm },
   erro: { color: colors.danger, marginTop: spacing.md, textAlign: "center" },
   mensagemBloqueio: { marginTop: spacing.md, textAlign: "center" },
 });
