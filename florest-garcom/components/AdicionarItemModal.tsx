@@ -16,8 +16,18 @@ import type { EscolhaSelecionada, ItemDraft } from "../types/pedido";
 import { EscolhaGrupoSeletor } from "./EscolhaGrupoSeletor";
 import { PrimaryButton } from "./PrimaryButton";
 
+export type ProdutoParaAdicionar = Pick<BarProdutoCardapio, "id" | "nome" | "preco_venda" | "tipo"> & {
+  grupos: {
+    id: string;
+    nome: string;
+    quantidade_escolhas: number;
+    opcoes: { produto_id: string; nome: string }[];
+  }[];
+};
+
 interface Props {
-  produto: BarProdutoCardapio | null;
+  regrasGastronomia?: Record<string, { minimo: number; maximo: number }>;
+  produto: ProdutoParaAdicionar | null;
   visivel: boolean;
   onFechar: () => void;
   onAdicionar: (item: ItemDraft) => void;
@@ -30,7 +40,7 @@ interface Props {
  * que o garçom preencheu o que é estruturalmente exigido (uma opção por escolha obrigatória) antes
  * de deixar adicionar ao carrinho, para evitar um retrabalho óbvio, não como regra de segurança.
  */
-export function AdicionarItemModal({ produto, visivel, onFechar, onAdicionar }: Props) {
+export function AdicionarItemModal({ produto, visivel, onFechar, onAdicionar, regrasGastronomia }: Props) {
   const [quantidade, setQuantidade] = useState(1);
   const [observacao, setObservacao] = useState("");
   // grupoId -> produtoIds escolhidos
@@ -62,8 +72,11 @@ export function AdicionarItemModal({ produto, visivel, onFechar, onAdicionar }: 
 
   const todasEscolhasCompletas = useMemo(() => {
     if (!produto || produto.grupos.length === 0) return true;
-    return produto.grupos.every((g) => (escolhasPorGrupo[g.id]?.length ?? 0) === g.quantidade_escolhas);
-  }, [produto, escolhasPorGrupo]);
+    return produto.grupos.every((g) => {
+      const quantidade = (escolhasPorGrupo[g.id] ?? []).filter(Boolean).length;
+      return quantidade >= (regrasGastronomia?.[g.id]?.minimo ?? g.quantidade_escolhas);
+    });
+  }, [produto, escolhasPorGrupo, regrasGastronomia]);
 
   if (!produto) return null;
 
@@ -73,7 +86,7 @@ export function AdicionarItemModal({ produto, visivel, onFechar, onAdicionar }: 
     const escolhas: EscolhaSelecionada[] | undefined =
       produto.grupos.length > 0
         ? produto.grupos.flatMap((grupo) =>
-            (escolhasPorGrupo[grupo.id] ?? []).map((produtoId) => {
+            (escolhasPorGrupo[grupo.id] ?? []).filter(Boolean).map((produtoId) => {
               const opcao = grupo.opcoes.find((o) => o.produto_id === produtoId);
               return {
                 grupo_id: grupo.id,
@@ -127,14 +140,25 @@ export function AdicionarItemModal({ produto, visivel, onFechar, onAdicionar }: 
               </View>
             </View>
 
-            {produto.grupos.map((grupo) => (
-              <EscolhaGrupoSeletor
-                key={grupo.id}
-                grupo={grupo}
-                selecionados={escolhasPorGrupo[grupo.id] ?? []}
-                onAlternar={(produtoId) => alternarOpcao(grupo.id, grupo.quantidade_escolhas, produtoId)}
-              />
-            ))}
+            {produto.grupos.map((grupo) => {
+              const escolhidos = escolhasPorGrupo[grupo.id] ?? [];
+              if (!regrasGastronomia) return (
+                <EscolhaGrupoSeletor key={grupo.id} grupo={grupo} selecionados={escolhidos}
+                  onAlternar={(produtoId) => alternarOpcao(grupo.id, grupo.quantidade_escolhas, produtoId)} />
+              );
+
+              const limite = regrasGastronomia[grupo.id]?.maximo ?? grupo.quantidade_escolhas;
+              return Array.from({ length: limite }, (_, posicao) => (
+                <EscolhaGrupoSeletor key={`${grupo.id}-${posicao}`}
+                  grupo={{ ...grupo, nome: limite === 1 ? grupo.nome : `${grupo.nome} · Opção ${posicao + 1}`, quantidade_escolhas: 1 }}
+                  selecionados={escolhidos[posicao] ? [escolhidos[posicao]] : []}
+                  onAlternar={(id) => setEscolhasPorGrupo((atuais) => {
+                    const valores = [...(atuais[grupo.id] ?? [])];
+                    valores[posicao] = valores[posicao] === id ? "" : id;
+                    return { ...atuais, [grupo.id]: valores };
+                  })} />
+              ));
+            })}
 
             <Text style={[typography.body, styles.rotuloObservacao]}>Observação (opcional)</Text>
             <TextInput

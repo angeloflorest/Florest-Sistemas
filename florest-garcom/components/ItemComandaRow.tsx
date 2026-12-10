@@ -8,7 +8,7 @@ function formatarReais(valor: number): string {
 }
 
 /** Item já lançado no backend (bar_pedidos_itens) — só leitura, nunca editável pelo app. */
-export function ItemComandaRow({ item, preco }: { item: BarPedidoItemHistorico; preco: number }) {
+export function ItemComandaRow({ item, preco }: { item: Pick<BarPedidoItemHistorico, "estornado" | "jaFaturado" | "quantidade" | "produto_nome" | "observacao"> & { escolhas: { produto_nome: string }[] }; preco: number }) {
   const status = item.estornado ? "Cancelado" : item.jaFaturado ? "Pago" : "Em aberto";
   const corStatus = item.estornado ? colors.danger : item.jaFaturado ? colors.success : colors.muted;
 

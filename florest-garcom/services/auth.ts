@@ -18,6 +18,7 @@ export interface PerfilAtual {
   empresaNome: string | null;
   empresaBloqueada: boolean;
   empresaStatusConta: string | null;
+  barAtivo: boolean;
   gastronomiaAtiva: boolean;
 }
 
@@ -161,21 +162,28 @@ export async function carregarPerfilAtual(): Promise<PerfilAtual | null> {
   const empresa = Array.isArray(data.empresas) ? data.empresas[0] : data.empresas;
 
   const permissoes: string[] = Array.isArray(data.permissoes) ? data.permissoes : [];
-  const podeUsarGastronomia = data.papel === PAPEL_PROPRIETARIO ||
+  const proprietario = data.papel === PAPEL_PROPRIETARIO;
+  const podeUsarBar = proprietario || permissoes.includes(PERMISSAO_BAR_PEDIDOS);
+  const podeUsarGastronomia = proprietario ||
     ["gastronomia_visualizar", "gastronomia_mesas", "gastronomia_pedidos"].every(
       (permissao) => permissoes.includes(permissao)
     );
-  let gastronomiaAtiva = false;
-  if (podeUsarGastronomia) {
-    const modulo = await supabase.rpc("empresa_tem_modulo", { p_modulo: "gastronomia" });
-    gastronomiaAtiva = modulo.data === true && !modulo.error;
-  }
+  const moduloAtivo = async (modulo: string, temPermissao: boolean) => {
+    if (!temPermissao) return false;
+    const resultado = await supabase.rpc("empresa_tem_modulo", { p_modulo: modulo });
+    return resultado.data === true && !resultado.error;
+  };
+  const [barAtivo, gastronomiaAtiva] = await Promise.all([
+    moduloAtivo("bar", podeUsarBar),
+    moduloAtivo("gastronomia", podeUsarGastronomia),
+  ]);
 
   return {
     userId: user.id,
     nome: data.nome,
     papel: data.papel ?? null,
     permissoes,
+    barAtivo,
     gastronomiaAtiva,
     ativo: data.ativo !== false,
     empresaNome: empresa?.nome ?? null,
@@ -190,8 +198,7 @@ function perfilAtivo(perfil: PerfilAtual | null): perfil is PerfilAtual {
 }
 
 export function temAcessoAoBar(perfil: PerfilAtual | null): boolean {
-  return perfilAtivo(perfil) && (perfil.papel === PAPEL_PROPRIETARIO ||
-    perfil.permissoes.includes(PERMISSAO_BAR_PEDIDOS));
+  return perfilAtivo(perfil) && perfil.barAtivo;
 }
 
 export function temAcessoAGastronomia(perfil: PerfilAtual | null): boolean {

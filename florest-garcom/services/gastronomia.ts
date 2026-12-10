@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabase";
 
 export interface MesaGastronomia { id: string; numero: number }
@@ -12,8 +13,9 @@ export interface AtendimentoGastronomia {
   itens: {
     id: string;
     quantidade: number;
+    preco_unitario: number;
     cancelado: boolean;
-    snapshot: { produto_nome: string; observacao?: string };
+    snapshot: { produto_nome: string; observacao?: string; escolhas_resolvidas?: { produto_nome: string }[] };
   }[];
 }
 
@@ -76,8 +78,36 @@ async function chamar<T>(acao: string, dados: object = {}, chave?: string): Prom
   return resultado.data as T;
 }
 
-export const carregarGastronomia = () => chamar<ContextoGastronomia>("contexto");
+export const carregarGastronomia = (semCatalogo = false) =>
+  chamar<ContextoGastronomia>("contexto", { sem_catalogo: semCatalogo });
 export const consultarMesaGastronomia = (id: string) =>
   chamar<{ mesa: MesaGastronomia; atendimento: AtendimentoGastronomia | null }>("mesa_consultar", { mesa_id: id });
 export const lancarGastronomia = (pedido: LancamentoGastronomia) =>
   chamar<unknown>(pedido.acao, pedido.dados, pedido.chave);
+
+
+const chavePendente = (usuario: string) => `gastronomia:pendente:${usuario}`;
+
+export async function carregarPedidoPendente(usuario: string) {
+  const registrado = await AsyncStorage.getItem(chavePendente(usuario));
+  return registrado ? JSON.parse(registrado) as LancamentoGastronomia : undefined;
+}
+
+export async function confirmarPedidoGastronomia(usuario: string, pedido: LancamentoGastronomia) {
+  const chave = chavePendente(usuario);
+  const anterior = await carregarPedidoPendente(usuario);
+  if (anterior && anterior.chave !== pedido.chave) {
+    throw new Error("Confirme o pedido pendente antes de lançar outro.");
+  }
+  await AsyncStorage.setItem(chave, JSON.stringify(pedido));
+  try {
+    await lancarGastronomia(pedido);
+  } catch (falha) {
+    if (falha instanceof ErroGastronomia && falha.confirmado) await AsyncStorage.removeItem(chave);
+    throw falha;
+  }
+  await AsyncStorage.removeItem(chave);
+}
+
+export const mensagemGastronomia = (erro: unknown) =>
+  erro instanceof Error ? erro.message : "Não foi possível concluir a operação.";

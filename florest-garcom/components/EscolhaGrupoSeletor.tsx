@@ -4,7 +4,7 @@ import { colors, radius, spacing, typography } from "../lib/theme";
 import type { BarProdutoGrupo } from "../types/database";
 
 interface Props {
-  grupo: BarProdutoGrupo;
+  grupo: Pick<BarProdutoGrupo, "nome" | "quantidade_escolhas"> & { opcoes: { produto_id: string; nome: string }[] };
   selecionados: string[]; // produto_id escolhidos deste grupo, até quantidade_escolhas
   onAlternar: (produtoId: string) => void;
 }
@@ -31,7 +31,7 @@ export function EscolhaGrupoSeletor({ grupo, selecionados, onAlternar }: Props) 
           const bloqueadoPorLimite = !marcado && completo;
           return (
             <Pressable
-              key={opcao.id}
+              key={opcao.produto_id}
               disabled={bloqueadoPorLimite}
               onPress={() => onAlternar(opcao.produto_id)}
               style={[

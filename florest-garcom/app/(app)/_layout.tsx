@@ -26,7 +26,9 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="modulos" options={{ title: "Florest Garçom", headerBackVisible: false }} />
-      <Stack.Screen name="gastronomia" options={{ title: "Gastronomia" }} />
+      <Stack.Screen name="gastronomia/index" options={{ title: "Mesas" }} />
+      <Stack.Screen name="gastronomia/[mesaId]/index" options={{ title: "Mesa" }} />
+      <Stack.Screen name="gastronomia/[mesaId]/cardapio" options={{ title: "Adicionar produto" }} />
       <Stack.Screen name="mesas/index" options={{ title: "Mesas" }} />
       <Stack.Screen name="mesas/[mesaId]/index" options={{ title: "Mesa" }} />
       <Stack.Screen name="mesas/[mesaId]/cardapio" options={{ title: "Adicionar produto" }} />

@@ -11,7 +11,7 @@ export function ProdutoListItem({
   produto,
   onPress,
 }: {
-  produto: BarProdutoCardapio;
+  produto: Pick<BarProdutoCardapio, "nome" | "preco_venda" | "tipo"> & { grupos: readonly unknown[] };
   onPress: () => void;
 }) {
   const temEscolhas = produto.tipo === "composto" && produto.grupos.length > 0;

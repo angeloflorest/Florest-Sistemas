@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, radius, spacing, typography } from "../lib/theme";
 import type { BarMesa } from "../types/database";
 
-export function MesaCard({ mesa, onPress }: { mesa: BarMesa; onPress: () => void }) {
+export function MesaCard({ mesa, onPress }: { mesa: Pick<BarMesa, "numero" | "status">; onPress: () => void }) {
   const ocupada = mesa.status === "ocupada";
 
   return (
