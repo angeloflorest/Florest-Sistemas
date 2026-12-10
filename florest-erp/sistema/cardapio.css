@@ -7,3 +7,90 @@
 /* Fotos inteiras: preserva proporção de garrafas, pratos e imagens quadradas. */
 .product img{height:220px;object-fit:contain;object-position:center;background:#fff;padding:12px}
 @media(max-width:520px){.product img{width:118px;height:180px;min-height:0;align-self:center;padding:8px}}
+
+/* Identidade visual da Spettos Day, aplicada após carregar o catálogo da loja. */
+.spettos-day {
+  --menu-black: #100d0b;
+  --menu-surface: #211714;
+  --menu-border: #573025;
+  --menu-gold: #ffc04b;
+  --menu-cream: #fff4e3;
+  --menu-muted: #d0bba6;
+  background: var(--menu-black);
+  color: var(--menu-cream);
+  min-height: 100vh;
+}
+.spettos-day header {
+  background: linear-gradient(90deg,#100d0bf5 12%,#100d0b22), linear-gradient(0deg,#100d0b,transparent 85%),
+    url('assets/spettos-day-destaque.webp') right 48% / cover;
+  border-bottom: 1px solid var(--menu-border);
+}
+.spettos-day header small { display: none; }
+.spettos-day .spettos-brand {
+  width: clamp(230px,32vw,345px);
+  aspect-ratio: 1024 / 423;
+  background: url('assets/spettos-day-arte.jpg') top center / 100% auto no-repeat;
+}
+.spettos-day h1 {
+  font-size: clamp(3rem,9vw,7rem);
+  line-height: .95;
+  text-transform: uppercase;
+  margin: 14px 0;
+}
+.spettos-day header input,
+.spettos-day nav,
+.spettos-day footer,
+.spettos-day .product {
+  background: var(--menu-surface);
+  border-color: var(--menu-border);
+  color: var(--menu-cream);
+}
+.spettos-day header input::placeholder { color: var(--menu-muted); }
+.spettos-day nav button { color: var(--menu-cream); background: #3b211b; }
+.spettos-day nav button.active,
+.spettos-day .product button,
+.spettos-day footer button { color: var(--menu-black); background: var(--menu-gold); }
+.spettos-day .product { display: flex; border-radius: 12px; }
+.spettos-day .product img,
+.spettos-day .photo-empty {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  padding: 0;
+}
+.spettos-day .photo-empty {
+  background: repeating-linear-gradient(135deg,var(--menu-surface) 0 10px,var(--menu-black) 10px 20px);
+  color: var(--menu-muted);
+  font-size: .82rem;
+  text-align: center;
+}
+.spettos-day .product p { color: var(--menu-muted); }
+.spettos-day .price { color: var(--menu-gold); }
+.spettos-day #erro { color: #ffc6b3; }
+@media (max-width: 520px) {
+  .spettos-day main {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding-inline: 12px;
+    gap: 9px;
+  }
+  .spettos-day .product .info { padding: 10px; gap: 8px; }
+  .spettos-day .product h3 { font-size: .9rem; overflow-wrap: anywhere; }
+}
+.spettos-day main { display: block; }
+.spettos-day .spettos-count { margin: 0 0 24px; color: var(--menu-muted); }
+.spettos-day .spettos-section { margin-bottom: 32px; }
+.spettos-day .spettos-section h2 {
+  font-size: clamp(1.7rem,4vw,3rem);
+  margin: 0 0 14px;
+  text-transform: uppercase;
+}
+.spettos-day .spettos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,225px),1fr));
+  gap: 16px;
+}
+@media (max-width: 520px) {
+  .spettos-day .spettos-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+}
