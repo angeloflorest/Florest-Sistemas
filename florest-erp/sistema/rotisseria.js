@@ -32,7 +32,32 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
  const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await fn();}catch(e){notice(e);}finally{if(b.isConnected)b.disabled=b.dataset.sent==='true';}};return b;};
  const visible=()=>!document.hidden&&!root.classList.contains('hidden');
  function permitted(k){return !!st.ctx?.permissoes?.[k];}
- async function rpc(action,data={}){const epoch=st.epoch;const {data:result,error}=await supabase.rpc('rotisseria_rpc',{p_acao:action,p_dados:data,p_chave:st.token});if(epoch!==st.epoch||acessoAtual().userId!==st.user)throw Error('A sessão mudou. Abra o módulo novamente.');if(error){const e=Error(error.message||'Não foi possível consultar a Rotisseria.');e.confirmedFailure=/^[A-Z0-9]{5}$|^PGRST/.test(error.code||'');throw e;}return result;}
+ const readActions=new Set(['contexto','detalhe','buscar','clientes','catalogo_venda','config_dados','pagamentos_contexto','caixa_dados','historico']);
+ async function rpc(action,data={}){
+  const epoch=st.epoch,read=readActions.has(action);
+  const args={p_acao:action,p_dados:data,p_chave:st.token};
+  for(let attempt=0;;attempt++){
+   if(epoch!==st.epoch||acessoAtual().userId!==st.user)throw Error('A sessão mudou. Abra o módulo novamente.');
+   const request=supabase.rpc('rotisseria_rpc',args);
+   const signal=read&&typeof request.abortSignal==='function'?AbortSignal.timeout(7000):null;
+   let response;
+   try{response=await (signal?request.abortSignal(signal):request);}
+   catch(error){response={error};}
+   if(epoch!==st.epoch||acessoAtual().userId!==st.user)throw Error('A sessão mudou. Abra o módulo novamente.');
+   const {data:result,error,status}=response;
+   if(!error)return result;
+   const code=error.code||'';
+   const gatewayFailure=[502,503,504,520,522,523,524].includes(status);
+   const connectionFailure=/^PGRST00[0-3]$/.test(code)||status===0||error.name==='TypeError'||signal?.aborted;
+   if(read&&(gatewayFailure||connectionFailure)&&attempt===0){
+    await new Promise(resolve=>setTimeout(resolve,450+Math.random()*350));
+    continue;
+   }
+   const e=Error(gatewayFailure||connectionFailure?'Conexão instável com o servidor. '+(read?'Tente atualizar em instantes.':'Confira o resultado da operação antes de repetir.'):error.message||'Não foi possível consultar a Rotisseria.');
+   e.confirmedFailure=!gatewayFailure&&!connectionFailure&&(/^[A-Z0-9]{5}$|^PGRST/.test(code));
+   throw e;
+  }
+ }
  function field(parent,label,type='text',value=''){const wrap=el('label',undefined,'rt-field'),input=el(type==='select'?'select':type==='textarea'?'textarea':'input');input.setAttribute('aria-label',label);wrap.append(el('span',label));if(type!=='select'&&type!=='textarea')input.type=type;input.value=value;wrap.append(input);parent.append(wrap);return input;}
  function select(parent,label,options,value){const s=field(parent,label,'select');for(const [v,t]of options){const o=el('option',t);o.value=v;s.append(o);}s.value=value||'';return s;}
  function submit(form,label,fn){const b=el('button',label,'rt-primary');b.type='submit';form.append(b);form.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await fn();}catch(err){notice(err);}finally{if(b.isConnected)b.disabled=b.dataset.sent==='true';}};return b;}
