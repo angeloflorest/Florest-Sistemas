@@ -16,7 +16,7 @@ export function ordenarAtendimentosRotisseria(rows){return [...rows].sort((a,b)=
 const atendimentoRotisseria=a=>(a.origem==='cardapio'?'Pedido ':'Comanda ')+a.numero;
 export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,mensagemFiscal,fiscalPermitido,abrirImpressoras,prepararTaxas,imprimirFiscal,contingenciaFiscal}){
  const root=document.getElementById('view-rotisseria');
- const st={ctx:null,area:'comandas',selected:null,detail:null,running:null,pending:false,channel:null,timer:null,debounce:null,epoch:0,user:null,token:null,historyPage:0,openSeq:0,productSeq:0};
+ const st={ctx:null,area:'comandas',selected:null,detail:null,running:null,pending:false,channel:null,timer:null,debounce:null,recovery:null,recoveryDelay:8000,epoch:0,user:null,token:null,historyPage:0,openSeq:0,productSeq:0};
  const $=id=>document.getElementById(id), money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), when=d=>new Date(d).toLocaleString('pt-BR');
  const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
  function notice(e,{status='error'}={}){
@@ -47,13 +47,14 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
    const {data:result,error,status}=response;
    if(!error)return result;
    const code=error.code||'';
-   const gatewayFailure=[502,503,504,520,522,523,524].includes(status);
+   const gatewayFailure=[502,503,504,520,521,522,523,524].includes(status);
    const connectionFailure=/^PGRST00[0-3]$/.test(code)||status===0||error.name==='TypeError'||signal?.aborted;
    if(read&&(gatewayFailure||connectionFailure)&&attempt===0){
     await new Promise(resolve=>setTimeout(resolve,450+Math.random()*350));
     continue;
    }
    const e=Error(gatewayFailure||connectionFailure?'Conexão instável com o servidor. '+(read?'Tente atualizar em instantes.':'Confira o resultado da operação antes de repetir.'):error.message||'Não foi possível consultar a Rotisseria.');
+   e.transient=!!(gatewayFailure||connectionFailure);
    e.confirmedFailure=!gatewayFailure&&!connectionFailure&&(/^[A-Z0-9]{5}$|^PGRST/.test(code));
    throw e;
   }
@@ -153,7 +154,35 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
  async function quantityDialog(p){const target=st.detail?.id,request=++st.productSeq;let recipe=null;if(p.tipo_item){recipe=await rpc('catalogo_venda',{produto_id:p.id});}if(request!==st.productSeq||st.selected!==target||st.area!=='comandas')return;if(!st.detail||st.detail.estado!=='aberta')throw Error('Selecione uma comanda aberta.');const session=st.detail.id,d=dialog(p.nome),form=el('form');d.append(form);const unit=(p.unidade_comercial||'UN').toUpperCase(),weight=['KG','K','QUILO'].includes(unit),fraction=weight||p.venda_granel;const amount=recipe?.tipo==='combo'?{value:'1',focus(){}}:field(form,weight?'Peso em kg (ex.: 1,132)':`Quantidade (${unit})`,'text',fraction?'':'1');amount.inputMode=fraction?'decimal':'numeric';amount.required=true;const preview=el('p','Preço: '+money(p.preco_venda)+(weight?' por kg':` / ${unit}`),'rt-total');form.append(preview);amount.oninput=()=>{try{preview.textContent='Total: '+money(quantidadeRotisseria(amount.value)*Number(p.preco_venda));}catch{preview.textContent='Informe a quantidade para calcular.';}};
  let getChoices=()=>({escolhas:[],acompanhamentos:[]});if(recipe)getChoices=(await import('./rotisseria-produtos.js')).montarEscolhasRotisseria(form,recipe,produtosUI());
  let pending=null;submit(form,recipe?.tipo==='combo'?'Confirmar combo':'Confirmar lançamento',async()=>{if(st.selected!==session||st.detail?.estado!=='aberta')throw Error('A comanda mudou. Feche esta janela e selecione novamente.');const qtd=quantidadeRotisseria(amount.value);if(!fraction&&!Number.isInteger(qtd))throw Error('Informe uma quantidade inteira para este produto.');const proposed={id:session,produto_id:p.id,quantidade:qtd,preco:Number(p.preco_venda),chave:pending?.chave||crypto.randomUUID(),...(recipe?{catalogo_versao:recipe.versao,...getChoices()}: {})};if(pending&&JSON.stringify(pending)!==JSON.stringify(proposed))throw Error('Há um envio sem confirmação. Confirme os mesmos dados e escolhas antes de alterá-los.');pending||=proposed;try{await rpc('lancar',pending);}catch(e){if(e.confirmedFailure)pending=null;throw e;}closeDialog();await refresh();notice('');});amount.focus();}
- async function refresh(){if(st.running){st.pending=true;return st.running;}st.running=(async()=>{do{st.pending=false;const ctx=await rpc('contexto',{config_em:st.ctx?.config?.atualizado_em||null});st.ctx={...ctx,config:{...st.ctx?.config,...ctx.config},destaques:ctx.destaques??st.ctx?.destaques??[]};const old=st.detail,target=st.selected;let detail=target?await rpc('detalhe',{id:target}):null;if(target!==st.selected){st.pending=true;continue;}if(!visible())continue;st.detail=detail;status();if(st.area==='comandas'){cards();if(old?.id===detail?.id){renderItems();if(detail&&detail.estado!=='aberta')renderDetail();}else if(detail)renderDetail();}}while(st.pending);})().catch(e=>{notice('Dados desatualizados. '+e.message+' Tente novamente em instantes.');throw e;}).finally(()=>{st.running=null;});return st.running;}
+ function clearRecovery(){
+  clearTimeout(st.recovery);
+  st.recovery=null;
+  st.recoveryDelay=8000;
+  const banner=$('rt-connection');
+  if(banner)banner.hidden=true;
+ }
+ function scheduleRecovery(callback){
+  if(st.recovery!==null)return;
+  const epoch=st.epoch;
+  st.recovery=setTimeout(()=>{
+   st.recovery=null;
+   if(epoch!==st.epoch||root.classList.contains('hidden'))return;
+   if(document.hidden){scheduleRecovery(callback);return;}
+   void callback().catch(()=>{});
+  },st.recoveryDelay);
+  st.recoveryDelay=Math.min(st.recoveryDelay*2,ROTISSERIA_INTERVALO_MS);
+ }
+ function showStaleData(){
+  let banner=$('rt-connection');
+  if(!banner){
+   banner=el('p','Conexão instável. A tela mostra a última consulta. Reconectando automaticamente…','rt-feedback-info');
+   banner.id='rt-connection';
+   banner.setAttribute('role','status');
+   $('rt-status')?.after(banner);
+  }
+  banner.hidden=false;
+ }
+ async function refresh(){if(st.running){st.pending=true;return st.running;}st.running=(async()=>{do{st.pending=false;const ctx=await rpc('contexto',{config_em:st.ctx?.config?.atualizado_em||null});st.ctx={...ctx,config:{...st.ctx?.config,...ctx.config},destaques:ctx.destaques??st.ctx?.destaques??[]};const old=st.detail,target=st.selected;let detail=target?await rpc('detalhe',{id:target}):null;if(target!==st.selected){st.pending=true;continue;}if(!visible())continue;st.detail=detail;clearRecovery();status();if(st.area==='comandas'){cards();if(old?.id===detail?.id){renderItems();if(detail&&detail.estado!=='aberta')renderDetail();}else if(detail)renderDetail();}}while(st.pending);})().catch(e=>{if(e.transient&&visible()&&$('rt-status')){showStaleData();scheduleRecovery(refresh);}else if(visible())notice('Dados desatualizados. '+e.message);throw e;}).finally(()=>{st.running=null;});return st.running;}
  async function receiveDialog(a,parent=null,footer=null){
   if(!st.ctx.caixa)throw Error('Abra o caixa da Rotisseria antes de receber.');
   const d=parent||dialog('Receber · '+atendimentoRotisseria(a));d.append(el('p','Carregando recebimento…','rt-payment-loading'));
@@ -252,7 +281,7 @@ export function criarRotisseria({supabase,perguntarCupom,acessoAtual,emitirNFCe,
  basic.append(btn('Salvar configurações',()=>form.requestSubmit(),'rt-primary'));const list=el('div');basic.append(list);let choices=(config.produtos||[]).map(p=>({...p,nome:st.ctx.destaques.find(x=>x.id===p.id)?.nome||p.nome||'Produto cadastrado'}));
  const render=()=>{list.replaceChildren();for(const [index,p]of choices.entries()){const row=el('div',undefined,'rt-config-product');row.append(image(p),el('strong',p.nome));const upload=field(row,'Foto do produto','file');upload.accept='image/*';upload.onchange=async()=>{try{upload.disabled=true;p.foto=await photo(upload.files[0]);render();}catch(e){notice(e);}finally{upload.disabled=false;}};row.append(btn('↑',()=>{if(index){[choices[index-1],choices[index]]=[choices[index],choices[index-1]];render();}}),btn('↓',()=>{if(index<choices.length-1){[choices[index+1],choices[index]]=[choices[index],choices[index+1]];render();}}),btn('Remover',()=>{choices=choices.filter(x=>x!==p);render();}));list.append(row);}};render();const add=section(form,'Escolher produtos para os botões da comanda');searchProducts(add,p=>{if(choices.some(x=>x.id===p.id))throw Error('Produto já está nos destaques.');if(choices.length>=20)throw Error('O limite é de 20 produtos destacados.');choices.push({id:p.id,nome:p.nome,foto:p.foto||''});render();},false);
  const printing=section(form,'Impressora da Rotisseria');const printer=select(printing,'Impressora para comprovantes',[['','Selecione uma impressora'],...data.impressoras.map(p=>[p.id,p.nome])],config.impressora_id);printing.append(btn('Cadastrar / conectar impressoras',abrirImpressoras),el('p','Usa o cadastro e o Print Agent existentes do ERP. O cupom fiscal segue o fluxo fiscal atual.','rt-muted'));submit(form,'Salvar configurações',async()=>{await rpc('config_salvar',{quantidade:Number(count.value),destaques:Number(highlights.value),produtos:choices.map(({id,nome,foto})=>({id,nome,foto})),impressora_id:printer.value||null});await refresh();notice('');});}
- async function start(){const a=acessoAtual();if(st.user!==a.userId){stop();st.user=a.userId;st.ctx=null;st.selected=null;st.detail=null;st.area='comandas';}await token();try{if(st.running)await st.running.catch(()=>{});st.ctx=await rpc('contexto');if(st.selected)st.detail=await rpc('detalhe',{id:st.selected});shell();await changeArea(st.area);if(!st.channel){st.channel=supabase.channel('rotisseria:'+st.ctx.empresa_id).on('postgres_changes',{event:'*',schema:'public',table:'rotisseria_sinais',filter:'empresa_id=eq.'+st.ctx.empresa_id},()=>{if(!visible())return;clearTimeout(st.debounce);st.debounce=setTimeout(()=>refresh().catch(()=>{}),350);}).subscribe();}if(!st.timer)st.timer=setInterval(()=>{if(visible())refresh().catch(()=>{});},ROTISSERIA_INTERVALO_MS);}catch(e){root.replaceChildren(el('h2','Módulo Rotisseria'),el('p',e.message),btn('Tentar novamente',start));}}
- function stop(){st.epoch++;clearInterval(st.timer);clearTimeout(st.debounce);st.timer=null;if(st.channel)supabase.removeChannel(st.channel);st.channel=null;st.pending=false;closeDialog();closeComanda();}
+ async function start(){const a=acessoAtual();if(st.user!==a.userId){stop();st.user=a.userId;st.ctx=null;st.selected=null;st.detail=null;st.area='comandas';}await token();try{if(st.running)await st.running.catch(()=>{});st.ctx=await rpc('contexto');clearRecovery();if(st.selected)st.detail=await rpc('detalhe',{id:st.selected});shell();await changeArea(st.area);if(!st.channel){st.channel=supabase.channel('rotisseria:'+st.ctx.empresa_id).on('postgres_changes',{event:'*',schema:'public',table:'rotisseria_sinais',filter:'empresa_id=eq.'+st.ctx.empresa_id},()=>{if(!visible()||st.recovery!==null)return;clearTimeout(st.debounce);st.debounce=setTimeout(()=>refresh().catch(()=>{}),350);}).subscribe();}if(!st.timer)st.timer=setInterval(()=>{if(visible()&&st.recovery===null)refresh().catch(()=>{});},ROTISSERIA_INTERVALO_MS);}catch(e){root.replaceChildren(el('h2','Módulo Rotisseria'),el('p',e.transient?'Conexão instável. O ERP tentará reconectar automaticamente.':e.message),btn('Tentar novamente',async()=>{clearRecovery();await start();}));if(e.transient)scheduleRecovery(start);}}
+ function stop(){st.epoch++;clearRecovery();clearInterval(st.timer);clearTimeout(st.debounce);st.timer=null;if(st.channel)supabase.removeChannel(st.channel);st.channel=null;st.pending=false;closeDialog();closeComanda();}
  return {start,stop};
 }
