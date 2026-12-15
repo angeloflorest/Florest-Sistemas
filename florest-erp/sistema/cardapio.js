@@ -12,6 +12,46 @@ function field(parent,name,type='text',value=''){const label=el('label',name),in
 function totals(type){const subtotal=cart.reduce((s,x)=>s+x.quantidade*x.preco,0),service=Math.round(subtotal*catalog.servico_percentual)/100,delivery=type==='entrega'?Number(catalog.taxa_entrega):0;return{subtotal,service,delivery,total:Math.round((subtotal+service+delivery)*100)/100}}
 function update(){if(catalog&&!catalog.mesa)return deliveryUpdate();const n=cart.reduce((n,x)=>n+x.quantidade,0);$('ver-carrinho').textContent='Ver pedido ('+n+') · '+money(totals(catalog.mesa?'mesa':'retirada').total);$('acompanhar').hidden=!!catalog.mesa||!receipt;save()}
 const normalizeMenuText=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+
+// A identidade visual é exclusiva do link público da Gulícia.
+function applyGuliciaTheme(){
+ if(token!=='49feebb7e409438c815e81e4473e6684246a3d61f29b4f7fb1c4dd7e054f64af' || catalog.nome?.trim().toUpperCase()!=='GULICIA PASTELARIA')return;
+ document.title='Pastelaria Gulícia · Cardápio';
+ document.body.classList.add('gulicia');
+ document.querySelector('header small').textContent='PASTELARIA';
+ $('nome').textContent='Gulícia';
+ const style=document.createElement('style');
+ style.textContent=`
+ body.gulicia{background:#271a18;color:#fff8df;min-height:100vh}
+ .gulicia header{background:radial-gradient(ellipse at 80% 0%,#68352a,transparent 70%),#341e1b;border-bottom:4px solid #ffc928;text-align:center;padding-top:26px}
+ .gulicia header small{display:block;color:#ffda43;letter-spacing:.29em;font-weight:900}
+ .gulicia h1{font:italic 900 56px/1 Georgia,serif;letter-spacing:-3px;display:inline-block;transform:rotate(-5deg);background:#b22627;padding:0 24px 9px;border-radius:55% 14% 54% 16%;text-shadow:2px 3px #331b19;box-shadow:0 3px #ffcf30}
+ .gulicia #mesa{margin:6px auto;font-size:14px}
+ .gulicia header input{max-width:620px;background:#fff9ef}
+ .gulicia nav,.gulicia footer{background:#201514;border-color:#6f4938}
+ .gulicia nav:has(button:only-child){display:none}
+ .gulicia main{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+ .gulicia .product{background:#3c2723;border:1px solid #805437;border-radius:14px}
+ .gulicia .product:has(.photo-empty){display:block}.gulicia .photo-empty,.gulicia .info p{display:none}
+ .gulicia .product .info{display:grid;width:100%;max-width:none;grid-template-columns:1fr auto;align-items:center;padding:16px}
+ .gulicia .info h3{grid-column:1/-1;line-height:1.3;align-self:start}
+ .gulicia .price{color:#ffda38;font-size:22px}
+ .gulicia button:not(.secondary){background:#ffce27;color:#291916}
+ .gulicia nav button.active{background:#b52626;color:white}
+ .gulicia .gulicia-title{grid-column:1/-1;background:linear-gradient(100deg,#b62626,#831c1c);padding:10px 16px;border-left:5px solid #ffce27;margin:10px 0 0;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+ .gulicia dialog{color:#281817;background:#fff9ec}
+ .gulicia #erro{color:#ffd28c}
+ `;
+ document.head.append(style);
+}
+function guliciaSection(p){
+ if(p.nome.startsWith('Combo '))return 'Combos';
+ if(p.nome.startsWith('Adicional '))return 'Adicionais';
+ if(p.nome.startsWith('Pastel Especial'))return 'Especial Gulícia';
+ if(p.nome.startsWith('Pastel '))return 'Pastéis';
+ return 'Bebidas';
+}
+
 function applySpettosTheme(){
  if(catalog.nome?.trim().toLocaleUpperCase('pt-BR')!=='SPETTOS DAY')return;
  document.body.classList.add('spettos-day');
@@ -43,7 +83,14 @@ if(themed){
   destinations.set(group.id,grid);
  }
 }
-for(const p of rows){const card=el('article',null,'product');if(p.foto?.startsWith('https://')){const img=el('img');img.src=p.foto;img.alt=p.nome;img.loading='lazy';img.referrerPolicy='no-referrer';card.append(img)}else card.append(el('div',themed?'Sem foto cadastrada':p.nome[0],'photo-empty'));const info=el('div',null,'info');info.append(el('h3',p.nome),el('p',cats.find(c=>c.id===p.categoria)?.nome||'Cardápio'),el('div',money(p.preco),'price'),button('Escolher',()=>choose(p)));card.append(info);(destinations.get(p.categoria)||destinations.get(null)||products).append(card)}if(!rows.length)$('produtos').append(el('p','Nenhum produto disponível nesta seleção.'))}
+let lastSection='';
+for(const p of rows){
+ if(document.body.classList.contains('gulicia')&&!cats.length){
+  const section=guliciaSection(p);
+  if(lastSection!==section)products.append(el('h2',section,'gulicia-title'));
+  lastSection=section;
+ }
+ const card=el('article',null,'product');if(p.foto?.startsWith('https://')){const img=el('img');img.src=p.foto;img.alt=p.nome;img.loading='lazy';img.referrerPolicy='no-referrer';card.append(img)}else card.append(el('div',themed?'Sem foto cadastrada':p.nome[0],'photo-empty'));const info=el('div',null,'info');info.append(el('h3',p.nome),el('p',cats.find(c=>c.id===p.categoria)?.nome||'Cardápio'),el('div',money(p.preco),'price'),button('Escolher',()=>choose(p)));card.append(info);(destinations.get(p.categoria)||destinations.get(null)||products).append(card)}if(!rows.length)$('produtos').append(el('p','Nenhum produto disponível nesta seleção.'))}
 function choose(p){if(!catalog.mesa)return deliveryChoose(p);if(catalog.mesa&&!tableIdentity)return tableIdentify();if(catalog.mesa&&(pending||cart.length))return tableCart();if(pending)throw Error('Resolva a confirmação pendente no carrinho antes de alterar o pedido.');const body=modal(p.nome),form=el('form');body.append(form,el('p','Preço-base '+money(p.preco)+'. Opções incluídas, sem adicional separado.'));const qty=field(form,'Quantidade','number',1);qty.min=1;qty.max=100;qty.step=1;qty.required=true;const choices=[];for(const g of p.grupos){form.append(el('h3',g.nome+' · escolha de '+g.minimo+' a '+g.maximo));for(let i=0;i<g.maximo;i++){const s=select(form,'Opção '+(i+1),[['','Selecione'],...g.opcoes.map(o=>[o.produto_id,o.nome])]);s.required=i<g.minimo;choices.push({g:g.id,nome:g.nome,s})}}const obs=field(form,'Observação','textarea');obs.maxLength=150;const add=el('button',catalog.mesa?'Enviar pedido':'Adicionar ao pedido');add.type='submit';form.append(add);form.onsubmit=async e=>{e.preventDefault();if(busy||!form.reportValidity())return;cart.push({bar_produto_id:p.id,nome:p.nome,preco:Number(p.preco),quantidade:Number(qty.value),observacao:obs.value,escolhas:choices.filter(x=>x.s.value).map(x=>({grupo_id:x.g,produto_id:x.s.value,nome:x.s.selectedOptions[0].textContent,grupo:x.nome}))});update();if(catalog.mesa){await tableSend();return}$('modal').close()}}
 function cartView(){if(catalog.mesa)return tableCart();return deliveryCheckout()}
 async function tracking(){if(catalog.mesa)return tableSuccess();if(!receipt||polling)return;polling=true;try{const r=await api('acompanhar',{segredo:receipt.segredo},receipt.chave),body=modal('Pedido #'+r.numero);body.append(el('p',(r.tipo==='mesa'?'Pedido enviado à sua mesa':r.tipo==='entrega'?'Entrega':'Retirada')+' · '+({pendente:'Recebido pelo estabelecimento',aguardando_retirada:'Pronto para retirada',aguardando_despacho:'Pronto, aguardando saída',saiu_entrega:'Saiu para entrega',retirado:'Retirado',entregue:'Entregue'}[r.andamento]||r.andamento)),el('p','Situação: '+r.estado),el('p','Valor deste pedido: '+money(r.total_pedido)),el('p',r.pagamento_confirmado?'Pagamento confirmado pelo estabelecimento.':'Forma escolhida: '+r.forma_escolhida+'. Confira o pagamento com o estabelecimento.'));body.append(button('Atualizar acompanhamento',tracking,'secondary'))}catch(e){error(e)}finally{polling=false}}
@@ -157,4 +204,4 @@ async function deliveryConfirmPending(){
 function deliverySuccess(){const body=modal('Pedido recebido com sucesso!');body.append(el('p','Seu pedido foi recebido pelo estabelecimento.'),button('Voltar ao cardápio',()=>{$('modal').close();render()}));$('erro').textContent=''}
 
 $('fechar').onclick=()=>{if(!busy&&(!catalog.mesa||tableIdentity))$('modal').close()};$('modal').addEventListener('cancel',e=>{if(busy||(catalog.mesa&&!tableIdentity))e.preventDefault()});$('busca').oninput=render;$('ver-carrinho').onclick=cartView;$('acompanhar').onclick=tracking;
-try{if(!/^[a-f0-9]{64}$/.test(token))throw Error('Use o link ou QR Code fornecido pelo estabelecimento.');catalog=await api('catalogo');$('nome').textContent=catalog.nome;applySpettosTheme();$('mesa').textContent=catalog.mesa?'Você está na Mesa '+catalog.mesa:catalog.entrega&&catalog.retirada?'Entrega e retirada':catalog.entrega?'Entrega':'Retirada no estabelecimento';const nav=$('categorias');const all=button('Todos',()=>{category='';render()});all.dataset.category='';const themed=document.body.classList.contains('spettos-day');const categories=[...catalog.categorias].sort(themed?spettosCategoryOrder:(a,b)=>(a.ordem||0)-(b.ordem||0));if(!themed)nav.append(all);else category=categories[0]?.id||'';for(const c of categories){const b=button((c.pai?'↳ ':'')+c.nome,()=>{category=c.id;render()});b.dataset.category=c.id;nav.append(b)}if(themed)nav.append(all);if(catalog.mesa)tableIdentify();else{deliveryInit();render();update()}}catch(e){$('nome').textContent='Cardápio indisponível';error(e)}
+try{if(!/^[a-f0-9]{64}$/.test(token))throw Error('Use o link ou QR Code fornecido pelo estabelecimento.');catalog=await api('catalogo');$('nome').textContent=catalog.nome;applySpettosTheme();applyGuliciaTheme();$('mesa').textContent=catalog.mesa?'Você está na Mesa '+catalog.mesa:catalog.entrega&&catalog.retirada?'Entrega e retirada':catalog.entrega?'Entrega':'Retirada no estabelecimento';const nav=$('categorias');const all=button('Todos',()=>{category='';render()});all.dataset.category='';const themed=document.body.classList.contains('spettos-day');const categories=[...catalog.categorias].sort(themed?spettosCategoryOrder:(a,b)=>(a.ordem||0)-(b.ordem||0));if(!themed)nav.append(all);else category=categories[0]?.id||'';for(const c of categories){const b=button((c.pai?'↳ ':'')+c.nome,()=>{category=c.id;render()});b.dataset.category=c.id;nav.append(b)}if(themed)nav.append(all);if(catalog.mesa)tableIdentify();else{deliveryInit();render();update()}}catch(e){$('nome').textContent='Cardápio indisponível';error(e)}
