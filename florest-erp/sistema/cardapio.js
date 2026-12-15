@@ -28,7 +28,6 @@ function applyGuliciaTheme(){
  document.title='Pastelaria Gulícia · Cardápio';
  document.body.classList.add('gulicia');
  loadGuliciaImages();
- document.querySelector('header').append(el('div','Imagens ilustrativas geradas por IA','gulicia-note'));
  document.querySelector('header small').textContent='PASTELARIA';
  $('nome').textContent='Gulícia';
  const style=document.createElement('style');
@@ -50,7 +49,6 @@ function applyGuliciaTheme(){
  .gulicia button:not(.secondary){background:#ffce27;color:#291916}
  .gulicia nav button.active{background:#b52626;color:white}
  .gulicia .gulicia-title{grid-column:1/-1;background:linear-gradient(100deg,#b62626,#831c1c);padding:10px 16px;border-left:5px solid #ffce27;margin:10px 0 0;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
- .gulicia-note{font-size:12px;margin:10px auto 0;color:#ffedd5}
  .gulicia .product:has(img){display:grid;grid-template-columns:36% 1fr;align-items:stretch}
  .gulicia .product img{padding:0;background:#321d16;height:100%;min-height:135px;width:100%;object-fit:contain}
  .gulicia .product:has(img) .info{padding:12px;gap:8px}
