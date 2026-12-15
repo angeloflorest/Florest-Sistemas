@@ -20,7 +20,6 @@ function loadGuliciaImages(){
  for(let i=0;i<4;i++){
   const batch=fetch('./gulicia-'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
   for(const [id,n] of Object.entries(photos))if(n%4===i)guliciaPhotos.set(id,batch.then(images=>images[n]));
-  if(i===2)batch.then(images=>{if(images[58])document.querySelector('header').style.background='linear-gradient(95deg,#241411 2%,#32180fd9 46%,#24141150),url('+images[58]+') right center / cover';});
  }
 }
 function applyGuliciaTheme(){
@@ -28,35 +27,44 @@ function applyGuliciaTheme(){
  document.title='Pastelaria Gulícia · Cardápio';
  document.body.classList.add('gulicia');
  loadGuliciaImages();
- document.querySelector('header small').textContent='PASTELARIA';
- $('nome').textContent='Gulícia';
+ document.querySelector('header small').textContent='CARDÁPIO DIGITAL';
+ const logo=el('img',null,'gulicia-logo');
+ logo.src='./assets/gulicia-logo.webp';
+ logo.alt='Pastelaria Gulícia';
+ logo.width=511;
+ logo.height=474;
+ $('nome').replaceChildren(logo);
  const style=document.createElement('style');
  style.textContent=`
- body.gulicia{background:#271a18;color:#fff8df;min-height:100vh}
- .gulicia header{background:radial-gradient(ellipse at 80% 0%,#68352a,transparent 70%),#341e1b;border-bottom:4px solid #ffc928;text-align:center;padding-top:26px}
- .gulicia header small{display:block;color:#ffda43;letter-spacing:.29em;font-weight:900}
- .gulicia h1{font:italic 900 56px/1 Georgia,serif;letter-spacing:-3px;display:inline-block;transform:rotate(-5deg);background:#b22627;padding:0 24px 9px;border-radius:55% 14% 54% 16%;text-shadow:2px 3px #331b19;box-shadow:0 3px #ffcf30}
+ body.gulicia{background:#fff4e2;color:#301717;min-height:100vh}
+ .gulicia header{background:radial-gradient(ellipse at 50% 0%,#fff6d8,#ffe7bc 75%);color:#541b19;border-bottom:4px solid #a31e24;text-align:center;padding-block:16px 18px}
+ .gulicia header small{display:block;color:#841a20;letter-spacing:.25em;font-weight:900}
+ .gulicia h1{margin:6px auto 0}
+ .gulicia-logo{display:block;width:clamp(140px,34vw,198px);height:auto;margin-inline:auto}
  .gulicia #mesa{margin:6px auto;font-size:14px}
- .gulicia header input{max-width:620px;background:#fff9ef}
- .gulicia nav,.gulicia footer{background:#201514;border-color:#6f4938}
+ .gulicia header input{max-width:620px;background:#fffdf7;border-color:#bd8e74;color:#301717}
+ .gulicia nav,.gulicia footer{background:#fff4e2;border-color:#e6c6a6}
  .gulicia nav:has(button:only-child){display:none}
  .gulicia main{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
- .gulicia .product{background:#3c2723;border:1px solid #805437;border-radius:14px}
+ .gulicia .product{background:#fffdf8;border:1px solid #e6c6a6;border-radius:14px}
  .gulicia .product:has(.photo-empty){display:block}.gulicia .photo-empty,.gulicia .info p{display:none}
  .gulicia .product .info{display:grid;width:100%;max-width:none;grid-template-columns:1fr auto;align-items:center;padding:16px}
- .gulicia .info h3{grid-column:1/-1;line-height:1.3;align-self:start}
- .gulicia .price{color:#ffda38;font-size:22px}
- .gulicia button:not(.secondary){background:#ffce27;color:#291916}
- .gulicia nav button.active{background:#b52626;color:white}
- .gulicia .gulicia-title{grid-column:1/-1;background:linear-gradient(100deg,#b62626,#831c1c);padding:10px 16px;border-left:5px solid #ffce27;margin:10px 0 0;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+ .gulicia .info h3{grid-column:1/-1;line-height:1.3;align-self:start;overflow-wrap:anywhere}
+ .gulicia .price{color:#85191f;font-size:22px}
+ .gulicia button:not(.secondary){background:#ffc934;color:#351916}
+ .gulicia button.secondary,.gulicia nav button:not(.active){background:#f5ddc1;color:#591d1a}
+ .gulicia nav button.active,.gulicia #ver-carrinho{background:#a31e24;color:#fff}
+ .gulicia .gulicia-title{grid-column:1/-1;background:linear-gradient(100deg,#a31e24,#74151a);color:#fff8ea;padding:10px 16px;border-left:5px solid #ffce27;margin:10px 0 0;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
  .gulicia .product:has(img){display:grid;grid-template-columns:36% 1fr;align-items:stretch}
- .gulicia .product img{padding:0;background:#321d16;height:100%;min-height:135px;width:100%;object-fit:contain}
+ .gulicia .product img{padding:0;background:#fff1d7;height:100%;min-height:135px;width:100%;object-fit:contain}
  .gulicia .product:has(img) .info{padding:12px;gap:8px}
  .gulicia .product:has(img) button{padding:10px;min-height:40px;font-size:14px}
  .gulicia .product:has(img) .price{font-size:18px}
  @media(max-width:370px){.gulicia .product:has(img) .info{display:flex;align-items:start}}
- .gulicia dialog{color:#281817;background:#fff9ec}
- .gulicia #erro{color:#ffd28c}
+ .gulicia dialog,.gulicia.delivery-menu .delivery-order{color:#301717;background:#fffdf8;border-color:#e6c6a6}
+ .gulicia .summary,.gulicia.delivery-menu .delivery-order .summary{background:#fff0d9}
+ .gulicia #erro{color:#8a1820}
+ .gulicia :focus-visible{outline:3px solid #7c1722;outline-offset:2px}
  `;
  document.head.append(style);
 }
