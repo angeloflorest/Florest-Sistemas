@@ -213,22 +213,33 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   async function customize(p, existing = null) {
     if (st.detail && st.detail.estado !== 'aberto') { st.selected = null; st.detail = null; }
     const recipe = await rpc('produto', { id: p.id }), d = dialog(recipe.nome), form = el('div'); d.append(form);
-    const qty = field(form, 'Quantidade', 'number', existing?.quantidade || 1); qty.min = '1'; qty.max = '9999'; qty.step = '1';
+    const qty = field(form, recipe.tipo === 'combo' ? 'Quantidade de combos' : 'Quantidade', 'number', existing?.quantidade || 1); qty.min = '1'; qty.max = '9999'; qty.step = '1';
     const choices = {}, extras = {}, previous = existing?.solicitacao;
     for (const component of recipe.componentes || []) choices[component.produto_id] = previous?.escolhas?.find(c => c.produto_id === component.produto_id)?.quantidade ?? (recipe.tipo === 'prato' ? component.padrao || 0 : 0);
     for (const component of recipe.acrescimos || []) extras[component.produto_id] = previous?.extras?.find(c => c.produto_id === component.produto_id)?.quantidade || 0;
     const counter = el('h3'); form.append(counter); let confirmButton, receiveAfterAdd = false;
+    const selectedCount = () => Object.values(choices).reduce((sum, n) => sum + Number(n), 0);
+    const comboFull = () => recipe.tipo === 'combo' && selectedCount() >= Number(recipe.quantidade_combo);
     function update() {
-      const count = Object.values(choices).reduce((sum, n) => sum + n, 0); counter.textContent = recipe.tipo === 'combo' ? `${count} / ${recipe.quantidade_combo} selecionados` : 'Composição';
+      const count = selectedCount(); counter.textContent = recipe.tipo === 'combo' ? `${count} / ${recipe.quantidade_combo} selecionados` : 'Composição';
       try { const { totalUnitario } = validarEscolhasExpress(recipe, choices, extras); total.textContent = money(totalUnitario * Number(qty.value)); if (confirmButton) confirmButton.disabled = false; }
       catch (e) { total.textContent = money((Number(recipe.preco_venda) + (recipe.acrescimos || []).reduce((sum, c) => sum + Number(c.preco) * (extras[c.produto_id] || 0), 0)) * Number(qty.value)); if (confirmButton) confirmButton.disabled = true; }
-      form.querySelectorAll('[data-increase]').forEach(b => { const c = recipe.componentes.find(x => x.produto_id === b.dataset.increase); b.disabled = choices[c.produto_id] >= c.maximo || recipe.tipo === 'combo' && count >= recipe.quantidade_combo; });
+      form.querySelectorAll('[data-increase]').forEach(b => { const c = recipe.componentes.find(x => x.produto_id === b.dataset.increase); b.disabled = choices[c.produto_id] >= c.maximo || comboFull(); });
     }
     function stepper(c, state, isExtra) {
       const row = el('div', null, 'ex-counters'); const title = el('div'); title.append(el('strong', c.nome)); if (isExtra) title.append(el('div', '+ ' + money(c.preco), 'ex-muted')); row.append(title);
       const controls = el('div', null, 'ex-stepper'), output = el('output', state[c.produto_id]);
       const dec = button('−', () => { state[c.produto_id] = Math.max(isExtra ? 0 : Number(c.minimo || 0), state[c.produto_id] - 1); output.value = state[c.produto_id]; update(); }); dec.setAttribute('aria-label', 'Diminuir ' + c.nome);
-      const inc = button('+', () => { state[c.produto_id] = Math.min(Number(c.maximo), state[c.produto_id] + 1); output.value = state[c.produto_id]; update(); }); inc.setAttribute('aria-label', 'Aumentar ' + c.nome); if (!isExtra) inc.dataset.increase = c.produto_id;
+      // O contador controla o bloqueio, inclusive após o último clique.
+      const inc = el('button', '+', 'ex-button');
+      inc.type = 'button';
+      inc.onclick = () => {
+        if (!isExtra && comboFull()) return update();
+        state[c.produto_id] = Math.min(Number(c.maximo), Number(state[c.produto_id]) + 1);
+        output.value = state[c.produto_id];
+        update();
+      };
+      inc.setAttribute('aria-label', 'Aumentar ' + c.nome); if (!isExtra) inc.dataset.increase = c.produto_id;
       controls.append(dec, output, inc); row.append(controls); form.append(row);
     }
     for (const c of recipe.componentes || []) stepper(c, choices, false);
