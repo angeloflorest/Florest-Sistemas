@@ -3072,6 +3072,7 @@
     <div class="nav-item enabled" data-view="financeiro" id="nav-financeiro"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 2.5v19"/><path d="M16.8 6.8c0-1.8-2.1-2.8-4.8-2.8s-4.8 1.2-4.8 2.8 1.9 2.4 4.8 2.9 4.8 1.3 4.8 3-2.1 3-4.8 3-4.8-.9-4.8-2.6"/></svg></span><span class="nav-label">Financeiro</span></div>
     <div class="nav-item enabled" data-view="fiscal" id="nav-fiscal"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg></span><span class="nav-label">Fiscal</span></div>
     <div class="nav-item enabled" data-view="relatorios" id="nav-relatorios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V10.2M12 20.5V4.5M19.5 20.5v-7.3"/></svg></span><span class="nav-label">Relatórios</span></div>
+    <div class="nav-item enabled hidden" data-view="meu-site" id="nav-meu-site"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-9 9 0 18q9-9 0-18Z"/></svg></span><span class="nav-label">Meu Site</span></div>
     <div class="nav-item enabled" data-view="configuracoes" id="nav-configuracoes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5c.1-.5.1-1 0-1.5l1.9-1.3-2-3.4-2.2.7a7.8 7.8 0 0 0-1.3-.8L15.4 5h-4l-.4 2.2c-.5.2-.9.5-1.3.8l-2.2-.7-2 3.4L7.4 12c-.1.5-.1 1 0 1.5l-1.9 1.3 2 3.4 2.2-.7c.4.3.8.6 1.3.8l.4 2.2h4l.4-2.2c.5-.2.9-.5 1.3-.8l2.2.7 2-3.4-1.9-1.3Z"/></svg></span><span class="nav-label">Configurações</span></div>
     <div class="nav-item enabled" data-view="usuarios" id="nav-usuarios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.9.6 3 2.3 3 4.7"/></svg></span><span class="nav-label">Usuários e Acessos</span></div>
     <div class="nav-item enabled hidden" data-view="maria" id="nav-maria"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M9 8.5h6M9 11.5h3.5"/></svg></span><span class="nav-label">MARIA Assistente Inteligente</span></div>
@@ -4619,6 +4620,7 @@
     </div>
 
     <!-- ===== VIEW: CONFIGURAÇÕES ===== -->
+    <div id="view-meu-site" class="hidden"></div>
     <div id="view-configuracoes" class="hidden">
       <div class="view-header">
         <div>
@@ -7819,6 +7821,7 @@ async function carregarPerfilEMostrarApp(userId, email){
 
 // ---------- Aplicar o acesso na tela ----------
 function aplicarAcessoNaTela(){
+  $('nav-meu-site').classList.toggle('hidden', acesso.papel!=='proprietario');
   MODULOS_ACESSO.forEach(m => $('nav-' + m.view).classList.toggle('hidden', !podeAcessar(m.k)));
   // Seção inteira de cada módulo comercial (rótulo "MÓDULO PET" + itens): some junto quando a
   // empresa não tem o módulo contratado, nunca deixando um título "órfão" sem nenhum item visível
@@ -10098,6 +10101,12 @@ const CARREGADORES_VIEW = {
  'express':()=>iniciarExpress(),
  'rotisseria':()=>iniciarRotisseria(),
   'clientes': () => carregarClientes(),
+  'meu-site': async () => {
+    const root=$('view-meu-site');
+    root.textContent='Carregando site…';
+    try { const site=await import('./meu-site.js'); await site.abrir(root,supabase); }
+    catch(e){ root.textContent=e.message||'Não foi possível abrir Meu Site.'; }
+  },
   'produtos': () => carregarProdutos(1),
   'estoque': () => carregarEstoque(1),
   'pdv': () => { cmdFecharTudo(); prepararPdv(); ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); },
@@ -10123,7 +10132,7 @@ function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
   const cfgAcessoView = MODULOS_ACESSO.find(m => m.view === view);
-  if(!cfgAcessoView || !podeAcessar(cfgAcessoView.k)) return;
+  if(view==='meu-site' ? acesso.papel!=='proprietario' : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
   if(view !== 'bar') barPedidosApp?.stop();
