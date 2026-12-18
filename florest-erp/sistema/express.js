@@ -432,6 +432,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const mode = select(tools,'Buscar por',[['venda','Número da venda'],['senha','Senha'],['valor','Valor total']],'venda');
     const search = field(tools,'Vendas finalizadas','search');
     const rows = el('div', null, 'ex-grid'), paging = actions(body); body.append(rows, paging);
+    rows.style.gridTemplateColumns='repeat(auto-fill,minmax(min(100%,305px),1fr))';
     let page = 0,seq=0,timer;
     async function load() {
       const token=++seq, campo=mode.value;
@@ -451,7 +452,47 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
         const card=el('article',null,'ex-ticket');
         const fiscal=({autorizada:'emitido',cancelada:'cancelado',processando:'em processamento',rejeitada:'rejeitado'})[a.cupom] || 'não emitido';
         card.append(el('strong','Venda '+a.numero_venda+(a.senha!=null?' · Senha '+a.senha:'')),el('span',when(a.criado_em)+' · '+money(a.total)),el('span','Cupom fiscal '+fiscal,'ex-badge'));
-        actions(card).append(button('Detalhes', async () => { const detail = await rpc('detalhe', { id: a.id }), d = dialog('Detalhes do atendimento'); d.append(el('p', `Venda ERP: ${detail.numero_venda || '—'}`)); for (const it of detail.itens) { d.append(el('strong', `${it.quantidade} × ${it.nome} · ${money(it.subtotal)}`)); for (const c of it.componentes) d.append(el('p', `${c.quantidade} × ${c.nome}`)); } if (detail.venda_id) actions(d).append(button('Reimprimir comprovante', () => receipt(a.id)), button('Consultar Fiscal', abrirFiscal)); })); rows.append(card); }
+        function showItems(parent,items){
+          for(const it of items || []){
+            const row=el('div');
+            row.append(el('strong',it.quantidade+' × '+it.nome),el('div',money(it.subtotal),'ex-muted'));
+            for(const c of it.componentes || []) row.append(el('div',(c.tipo==='acrescimo'?'+ ':'')+c.quantidade+' × '+c.nome,'ex-note'));
+            if(it.observacao) row.append(el('div',it.observacao,'ex-muted'));
+            parent.append(row);
+          }
+        }
+        showItems(card,a.itens);
+        const controls=actions(card);
+        controls.append(button('Detalhes',async()=>{
+          const detail=await rpc('detalhe',{id:a.id}), d=dialog('Venda '+a.numero_venda+' · '+money(a.total));
+          showItems(d,detail.itens);
+          actions(d).append(button('Reimprimir comprovante',()=>receipt(a.id)),button('Consultar Fiscal',abrirFiscal));
+        }));
+        async function manage(correct){
+          const detail=await rpc('detalhe',{id:a.id});
+          if(!detail.venda_id || detail.estado==='cancelado') throw Error('Atualize o histórico desta venda.');
+          const d=dialog((correct?'Alterar venda ':'Cancelar venda ')+a.numero_venda+' · '+money(a.total));
+          d.append(el('p',correct?'Ao confirmar, o ERP cancela a venda original, estorna o valor no caixa e repõe os itens no estoque. Um novo atendimento será aberto com os mesmos itens para edição. Finalize novamente após conferir os valores.':'O ERP estornará o valor no caixa e manterá o registro do cancelamento.'));
+          d.append(el('p','O ERP não devolve dinheiro ao cliente automaticamente. Confira o pagamento para evitar cobrança em duplicidade.','ex-muted'));
+          const reason=field(d,'Motivo obrigatório','textarea'); reason.maxLength=300;
+          const stock=correct?null:field(d,'Devolver produtos ao estoque','checkbox');
+          actions(d).append(button(correct?'Estornar e abrir para edição':'Confirmar cancelamento',async()=>{
+            if(reason.value.trim().length<3) throw Error('Informe o motivo com pelo menos 3 caracteres.');
+            const result=await write('cancelar',{id:a.id,venda_id:detail.venda_id,versao:detail.versao,historico:true,corrigir:correct,motivo:reason.value.trim(),devolver_estoque:correct||stock.checked});
+            closeDialog();
+            if(correct && result.id) return open(result.id);
+            await refresh();
+          },{danger:true}));
+        }
+        if(can('cancelar')){
+          if(!st.ctx.caixa || st.ctx.caixa.id!==a.caixa_id) card.append(el('small','Caixa fechado · somente consulta'));
+          else if(['autorizada','processando'].includes(a.cupom)) card.append(el('small',a.cupom==='autorizada'?'Cancele a NFC-e no Fiscal antes de alterar.':'Aguarde o processamento fiscal.'));
+          else {
+            if(can('lancar')) controls.append(button('Alterar',()=>manage(true)));
+            controls.append(button('Cancelar venda',()=>manage(false),{danger:true}));
+          }
+        }
+        rows.append(card); }
       if (!result.itens.length) rows.append(el('p', 'Nenhuma venda finalizada encontrada.', 'ex-empty'));
       if (page) paging.append(button('Anterior', () => { page--; return load(); })); if (result.itens.length > 10) paging.append(button('Próxima', () => { page++; return load(); }));
     }
