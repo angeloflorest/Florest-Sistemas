@@ -284,12 +284,28 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       const token=++seq; const list = await rpc('fila', { origem: origin, busca: search.value, offset: st.queuePage * 24 }); if (token!==seq || !grid.isConnected) return; grid.replaceChildren(); paging.replaceChildren();
       for (const a of list.itens.slice(0, 24)) {
         const card = el('article', null, 'ex-ticket ex-order-card');
-        if (a.senha == null) card.append(el('span', a.estado === 'aberto' ? 'Atendimento em aberto' : 'Atendimento', 'ex-muted'));
-        if (a.senha != null) { const password = el('div', null, 'ex-order-password'); password.append(el('span', 'SENHA'), el('strong', a.senha)); card.append(password); }
+        const top = el('div', null, 'ex-order-password');
+        const idLabel = el('div');
+        if (a.senha != null) idLabel.append(el('small','Senha '),el('strong',a.senha));
+        else idLabel.append(el('strong', 'Atend. ' + (a.ordem ?? '')));
+        const info = el('div');
+        info.append(el('b',money(a.total)),el('small',when(a.criado_em)));
+        top.append(idLabel,info); card.append(top);
         if (a.cliente_nome) card.append(el('strong', a.cliente_nome));
-        card.append(el('strong', a.produtos || 'Sem produtos', 'ex-order-products'));
-        card.append(el('span', `${when(a.criado_em)} · ${money(a.total)}`, 'ex-muted'), el('span', `${labels[a.estado]} · ${labels[a.financeiro]}`, 'ex-badge' + (a.estado === 'pronto' ? ' ready' : '')));
-        const controls = actions(card); controls.append(button('Detalhes', () => open(a.id)));
+        const lines = a.linhas_pedido || (a.produtos || '').split(' · ').filter(Boolean).map(nome=>({nome}));
+        const products = el('ul',null,'ex-order-products');
+        products.setAttribute('aria-label','Produtos do pedido');
+        for (const item of lines) {
+          const line = el('li');
+          if(item.quantidade != null) line.append(el('b',Number(item.quantidade).toLocaleString('pt-BR')+'×'));
+          line.append(el('span',item.nome)); products.append(line);
+        }
+        if (!lines.length) products.append(el('li','Sem produtos'));
+        card.append(products);
+        const footer = el('div', null, 'ex-order-footer');
+        footer.append(el('span',labels[a.estado]+' · '+labels[a.financeiro], 'ex-badge'+(a.estado==='pronto'?' ready':'')), button('Detalhes',()=>open(a.id)));
+        card.append(footer);
+        const controls = actions(card);
         if (can('lancar') && a.estado === 'aguardando') controls.append(button('Pedido pronto', async () => { await write('pronto', { id: a.id }); await refresh(); }));
         if (can('lancar') && ['aguardando', 'pronto'].includes(a.estado)) controls.append(button('Entregue', () => deliver(a), { primary: true }));
         grid.append(card);
