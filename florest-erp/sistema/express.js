@@ -472,13 +472,12 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
           const detail=await rpc('detalhe',{id:a.id});
           if(!detail.venda_id || detail.estado==='cancelado') throw Error('Atualize o histórico desta venda.');
           const d=dialog((correct?'Alterar venda ':'Cancelar venda ')+a.numero_venda+' · '+money(a.total));
-          d.append(el('p',correct?'Ao confirmar, o ERP cancela a venda original, estorna o valor no caixa e repõe os itens no estoque. Um novo atendimento será aberto com os mesmos itens para edição. Finalize novamente após conferir os valores.':'O ERP estornará o valor no caixa e manterá o registro do cancelamento.'));
+          d.append(el('p',correct?'Ao confirmar, o ERP cancela a venda original, estorna o valor no caixa e repõe os itens no estoque. Um novo atendimento será aberto com os mesmos itens para edição. Finalize novamente após conferir os valores.':'O ERP estornará o valor no caixa, reporá os itens no estoque e retirará a venda da lista de finalizadas.'));
           d.append(el('p','O ERP não devolve dinheiro ao cliente automaticamente. Confira o pagamento para evitar cobrança em duplicidade.','ex-muted'));
           const reason=field(d,'Motivo obrigatório','textarea'); reason.maxLength=300;
-          const stock=correct?null:field(d,'Devolver produtos ao estoque','checkbox');
           actions(d).append(button(correct?'Estornar e abrir para edição':'Confirmar cancelamento',async()=>{
             if(reason.value.trim().length<3) throw Error('Informe o motivo com pelo menos 3 caracteres.');
-            const result=await write('cancelar',{id:a.id,venda_id:detail.venda_id,versao:detail.versao,historico:true,corrigir:correct,motivo:reason.value.trim(),devolver_estoque:correct||stock.checked});
+            const result=await write('cancelar',{id:a.id,venda_id:detail.venda_id,versao:detail.versao,historico:true,corrigir:correct,motivo:reason.value.trim(),devolver_estoque:true});
             closeDialog();
             if(correct && result.id) return open(result.id);
             await refresh();
