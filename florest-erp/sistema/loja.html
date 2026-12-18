@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Loja • Florest</title>
+<body style="margin:0"><div id="site">Carregando loja…</div><script type="module">
+import {vitrine} from './meu-site.js'
+const host=document.querySelector('#site'),loja=new URLSearchParams(location.search).get('loja')
+async function request(pedido=null){
+const r=await fetch('https://etulhyboogqhyyevpnlo.supabase.co/rest/v1/rpc/vitrine_publica',{method:'POST',headers:{apikey:'sb_publishable_UCNen-tR3sZvlMvNBCzh3w_6Wer5Pin','Content-Type':'application/json'},body:JSON.stringify({loja,pedido})})
+const data=await r.json()
+if(!r.ok)throw Error(data.code==='P0001'?data.message:'Não foi possível confirmar. Tente novamente.')
+return data
+}
+try{const c=await request();document.title=c.nome;vitrine(host,c,request)}catch{host.textContent='Loja indisponível no momento.'}
+</script></body></html>
