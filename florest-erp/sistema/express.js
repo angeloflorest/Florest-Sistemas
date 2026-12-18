@@ -7,7 +7,7 @@ const when = date => new Date(date).toLocaleString('pt-BR', { day: '2-digit', mo
 
 export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTaxas, abrirProdutos, abrirFiscal, abrirFinanceiro, abrirImpressoras }) {
   const root = document.getElementById('view-express');
-  const st = { ctx: null, area: 'pdv', selected: null, detail: null, running: false, epoch: 0, search: '', category: '', page: 0, queuePage: 0, timer: null, refreshBusy: false, dialog: null, edits: false, user: null, company: null, pending: null };
+  const st = { ctx: null, area: 'pdv', selected: null, detail: null, running: false, epoch: 0, search: '', page: 0, queuePage: 0, timer: null, refreshBusy: false, dialog: null, edits: false, user: null, company: null, pending: null };
   let body, feedback, header;
   const can = key => !!st.ctx?.permissoes?.[key];
   function notify(error, ok = false) {
@@ -66,7 +66,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     if (st.pending) bar.append(button('Conferir operação', recover, { primary: true }));
     header.append(bar);
   }
-  async function change(area) { closeDialog(); if (area === 'pdv' && st.detail?.origem !== 'pdv') { st.selected = null; st.detail = null; } st.area = area; st.page = st.queuePage = 0; st.search = st.category = ''; feedback.textContent = ''; await render(); }
+  async function change(area) { closeDialog(); if (area === 'pdv' && st.detail?.origem !== 'pdv') { st.selected = null; st.detail = null; } st.area = area; st.page = st.queuePage = 0; st.search = ''; feedback.textContent = ''; await render(); }
   async function refresh() {
     if (st.refreshBusy) return; st.refreshBusy = true;
     try {
@@ -96,7 +96,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     }
     const r = await write('abrir', data); await open(r.id); document.getElementById('ex-busca-produto')?.focus();
   }
-  async function open(id) { st.selected = id; st.detail = await rpc('detalhe', { id }); st.area = 'pdv'; st.page = 0; await render(); }
+  async function open(id) { st.selected = id; st.detail = await rpc('detalhe', { id }); st.area = 'pdv'; st.search=''; st.page = 0; await render(); root.querySelector('#ex-busca-produto')?.focus(); }
   async function saveItems(items) {
     const a = st.detail; if (!a || a.estado !== 'aberto') throw Error('Selecione um atendimento aberto.');
     await write('lancar', { id: a.id, versao: a.versao, itens: items }); st.detail = await rpc('detalhe', { id: a.id });
@@ -115,29 +115,81 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       const detail = panel(body, st.detail.senha != null ? 'Senha ' + st.detail.senha : 'Detalhes do atendimento'); renderCart(detail); return;
     }
     const layout = el('div', null, 'ex-layout'); body.append(layout); const catalog = panel(layout, 'Escolha os produtos'), cart = panel(layout, 'Atendimento atual'); cart.classList.add('ex-cart');
-    const tools = el('div', null, 'ex-toolbar'); catalog.append(tools); const search = field(tools, 'Buscar produto · F4', 'search', st.search); search.id = 'ex-busca-produto';
-    const products = el('div', null, 'ex-search-results'); catalog.append(products); let request = 0, timer;
-    const preferenceKey = `florest-express-vitrine:${st.user}:${st.company}`;
-    const showcase = field(tools, 'Mostrar produtos sem pesquisar', 'checkbox'); showcase.checked = localStorage.getItem(preferenceKey) === '1';
-    showcase.onchange = () => { localStorage.setItem(preferenceKey, showcase.checked ? '1' : '0'); st.page = 0; load().catch(notify); };
-    async function load() {
-      const seq = ++request, result = await rpc('catalogo', { busca: st.search, categoria: st.category, offset: st.page * 24 }); if (!products.isConnected || seq !== request) return;
-      products.replaceChildren();
-      if (!st.search.trim() && !showcase.checked) { products.append(el('p', 'Pesquise pelo nome ou código para adicionar um produto.', 'ex-empty')); return; }
-      for (const p of result.itens.slice(0, 24)) {
-        const b = button('', () => customize(p)); b.classList.add('ex-product'); b.append(el('strong', p.nome), el('span', p.tipo === 'simples' ? p.categoria || 'Produto' : p.tipo === 'combo' ? 'Monte seu combo' : 'Personalize o prato', 'ex-muted'), el('span', money(p.preco_venda), 'ex-money')); b.disabled = !can('lancar') || !st.ctx.caixa; products.append(b);
-      }
-      if (!result.itens.length) products.append(el('p', 'Nenhum produto encontrado.', 'ex-empty'));
-      if (!tools.querySelector('select')) {
-        const category = select(tools, 'Categoria', [['', 'Todas'], ...result.categorias.map(c => [c, c])], st.category);
-        category.onchange = () => { st.category = category.value; st.page = 0; load().catch(notify); };
-      }
-      const old = catalog.querySelector('[data-paging]'); old?.remove(); const paging = actions(catalog); paging.dataset.paging = '';
-      if (st.page) paging.append(button('Anterior', () => { st.page--; return load(); }));
-      if (result.itens.length > 24) paging.append(button('Mais produtos', () => { st.page++; return load(); }));
+    const tools = el('div', null, 'ex-toolbar'); catalog.append(tools);
+    const search = field(tools, 'Buscar produto · F4', 'search', st.search);
+    search.id = 'ex-busca-produto';
+    search.placeholder = 'Digite o nome do produto';
+    search.autocomplete = 'off';
+    const hint = el('small', '', 'ex-muted');
+    hint.setAttribute('role', 'status');
+    const products = el('div', null, 'ex-search-results'), paging = el('div', null, 'ex-actions');
+    catalog.append(hint, products, paging);
+    let timer, request = 0, index = -1, waiting = false, enter = false, opening = false;
+    const buttons = () => [...products.querySelectorAll('button')];
+    function highlight(next) {
+      const list = buttons();
+      if (!list.length) return;
+      index = Math.max(0, Math.min(next, list.length - 1));
+      list.forEach((b,i) => {
+        b.style.boxShadow = i === index ? 'inset 4px 0 #efb500' : '';
+        b.style.backgroundColor = i === index ? '#fff7d6' : '';
+      });
+      list[index].scrollIntoView({block:'nearest'});
     }
-    search.oninput = () => { st.search = search.value; st.page = 0; request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 300); };
-    await load(); renderCart(cart);
+    function reset() {
+      clearTimeout(timer); request++; index = -1; waiting = false; enter = false;
+      products.replaceChildren(); paging.replaceChildren();
+    }
+    function idle() {
+      hint.textContent = 'Pesquise por uma ou mais palavras, em qualquer ordem.';
+    }
+    async function load() {
+      if (!products.isConnected || !st.running) return;
+      const seq = ++request;
+      waiting = true; hint.textContent = 'Buscando…';
+      const current = () => seq === request && products.isConnected && st.running && !root.classList.contains('hidden');
+      try {
+        const result = await rpc('catalogo', {modo:'rapido', busca:st.search.trim(), offset:st.page*24});
+        if (!current()) return;
+        products.replaceChildren(); paging.replaceChildren(); index = -1;
+        for (const p of result.itens.slice(0,24)) {
+          const b = button('', async () => {
+            if (opening || !current()) return;
+            opening = true;
+            try { await customize(p); } finally { opening = false; }
+          });
+          b.classList.add('ex-product');
+          const detail = [ p.tipo==='combo'?'Montar combo':p.tipo==='prato'?'Personalizar prato':'Unidade: '+(p.unidade_comercial||'UN')].filter(Boolean).join(' · ');
+          b.append(el('strong',p.nome),el('span',detail,'ex-muted'),el('span',money(p.preco_venda),'ex-money'));
+          b.disabled = !can('lancar') || !st.ctx.caixa;
+          products.append(b);
+        }
+        const size = buttons().length;
+        hint.textContent = size ? (st.page*24+1)+'–'+(st.page*24+size)+' · ↑ ↓ navegar · Enter abrir · Esc limpar' : 'Nenhum produto encontrado. Tente outra palavra.';
+        function move(step) { reset(); st.page+=step; search.focus(); return load(); }
+        if (st.page) paging.append(button('Anterior',()=>move(-1)));
+        if (result.itens.length>24) paging.append(button('Mais produtos',()=>move(1)));
+        if (size && document.activeElement===search) highlight(0);
+        if (enter && size === 1 && document.activeElement===search && !st.dialog?.open) buttons()[0].click();
+      } catch (err) { if(current()){ hint.textContent='Não foi possível pesquisar. Tente novamente.'; notify(err); } }
+      finally { if(seq===request){ waiting=false; enter=false; } }
+    }
+    search.oninput = () => {
+      reset(); st.search=search.value; st.page=0;
+      if(!st.search.trim()) return idle();
+      waiting=true; hint.textContent='Buscando…'; timer=setTimeout(load,140);
+    };
+    search.onkeydown = ev => {
+      if(ev.isComposing || ev.key==='Tab')return;
+      if(ev.key==='Escape'){ev.preventDefault(); search.value='';search.oninput();return;}
+      if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();highlight(index+(ev.key==='ArrowDown'?1:-1));return;}
+      if(ev.key==='Enter'){
+        ev.preventDefault(); if(ev.repeat||opening)return;
+        if(waiting)enter=true;else buttons()[Math.max(0,index)]?.click();
+      }
+    };
+    renderCart(cart);
+    if(st.search.trim())await load();else idle();
 
   }
   function renderCart(cart) {
@@ -188,23 +240,37 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       validarEscolhasExpress(recipe, choices, extras); if (!Number.isInteger(Number(qty.value)) || Number(qty.value) < 1) throw Error('Informe uma quantidade inteira positiva.');
       if (!st.detail) { const r = await write('abrir', { origem: 'pdv' }); st.selected = r.id; st.detail = await rpc('detalhe', { id: r.id }); }
       const item = { id: existing?.id || crypto.randomUUID(), produto_id: recipe.id, quantidade: Number(qty.value), catalogo_versao: recipe.versao, observacao: observation.value.trim(), escolhas: Object.entries(choices).map(([produto_id, quantidade]) => ({ produto_id, quantidade })), extras: Object.entries(extras).map(([produto_id, quantidade]) => ({ produto_id, quantidade })) };
-      const items = st.detail.itens.filter(x => x.id !== existing?.id).map(x => x.solicitacao); items.push(item); await saveItems(items); closeDialog(); await render(); if (receiveAfterAdd) await payment(st.detail);
+      const items = st.detail.itens.filter(x => x.id !== existing?.id).map(x => x.solicitacao); items.push(item); await saveItems(items); closeDialog(); st.search=''; st.page=0; await render(); if (receiveAfterAdd) await payment(st.detail); else root.querySelector('#ex-busca-produto')?.focus();
     }, { primary: true }); const addControls = actions(form); addControls.append(confirmButton);
     if (can('caixa')) addControls.append(button('Adicionar e receber', async () => { receiveAfterAdd = true; try { await confirmButton.onclick(); } finally { receiveAfterAdd = false; } }, { primary: true }));
     update();
   }
   async function renderTables() {
     const tables = await rpc('mesas'), grid = el('div', null, 'ex-grid'); body.append(grid);
+    if(tables.length>6){
+      const find=field(body,'Localizar mesa · F4','search');
+      find.placeholder='Número da mesa';
+      body.insertBefore(find.parentElement,grid);
+      const empty=el('p','Mesa não encontrada.','ex-empty'); empty.hidden=true; body.append(empty);
+      find.oninput=()=>{
+        let matches=0;
+        [...grid.children].forEach((card,i)=>{
+          const visible=String(tables[i].numero).startsWith(find.value.trim());
+          card.style.display=visible?'':'none'; if(visible)matches++;
+        });
+        empty.hidden=matches>0;
+      };
+    }
     for (const t of tables) { const b = button('', () => t.id ? open(t.id) : newOrder('mesa', t.numero)); b.classList.add('ex-product'); b.append(el('strong', `Mesa ${t.numero}`), el('span', t.id ? labels[t.estado] : 'Disponível', 'ex-badge'), el('b', t.id ? money(t.total) : 'Abrir mesa')); grid.append(b); }
     if (!tables.length) body.append(el('p', 'Configure a quantidade de mesas em Configurações.', 'ex-empty'));
   }
   async function renderOrders() { const tools = actions(body); if (can('lancar')) tools.append(button('Novo pedido', () => newOrder('pedido'), { primary: true })); await renderQueue(body, 'pedido'); }
   async function renderQueue(parent, origin) {
     const head = el('div', null, 'ex-head'); head.append(el('h3', origin === 'pdv' ? 'Pedidos em preparo e aguardando retirada' : 'Delivery e retirada')); parent.append(head);
-    const search = field(head, 'Buscar senha, atendimento ou cliente', 'search'); let timer;
+    const search = field(head, 'Buscar senha, atendimento ou cliente', 'search'); let timer, seq=0;
     const grid = el('div', null, 'ex-grid ex-queue-grid'), paging = actions(parent); parent.append(grid, paging);
     async function load() {
-      const list = await rpc('fila', { origem: origin, busca: search.value, offset: st.queuePage * 24 }); if (!grid.isConnected) return; grid.replaceChildren(); paging.replaceChildren();
+      const token=++seq; const list = await rpc('fila', { origem: origin, busca: search.value, offset: st.queuePage * 24 }); if (token!==seq || !grid.isConnected) return; grid.replaceChildren(); paging.replaceChildren();
       for (const a of list.itens.slice(0, 24)) {
         const card = el('article', null, 'ex-ticket ex-order-card');
         if (a.senha == null) card.append(el('span', a.estado === 'aberto' ? 'Atendimento em aberto' : 'Atendimento', 'ex-muted'));
@@ -221,7 +287,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       if (st.queuePage) paging.append(button('Anterior', () => { st.queuePage--; return load(); }));
       if (list.itens.length > 24) paging.append(button('Mais atendimentos', () => { st.queuePage++; return load(); }));
     }
-    search.oninput = () => { clearTimeout(timer); st.queuePage = 0; timer = setTimeout(() => load().catch(notify), 300); }; await load();
+    search.oninput = () => { seq++; clearTimeout(timer); grid.replaceChildren(); paging.replaceChildren(); st.queuePage = 0; timer = setTimeout(() => load().catch(notify), 160); }; await load();
   }
   async function deliver(a) { await write('entregar', { id: a.id }); if (st.selected === a.id) { st.selected = null; st.detail = null; } await refresh(); }
   async function cancel(a) {
@@ -254,7 +320,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const find = field(clientDetails, 'Pesquisar cliente', 'search'), client = select(clientDetails, 'Cliente', [['', 'Consumidor não identificado']]), cpf = field(clientDetails, 'CPF na nota (opcional)'); cpf.inputMode = 'numeric';
     let timer, request = 0;
     async function loadClients() { const n = ++request, rows = await rpc('clientes', { busca: find.value }); if (!client.isConnected || request !== n) return; const old = client.value; client.replaceChildren(new Option('Consumidor não identificado', ''), ...rows.map(c => new Option(c.nome, c.id))); client.value = old; }
-    find.oninput = () => { clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 300); };
+    find.oninput = () => { request++; clearTimeout(timer); timer = setTimeout(() => loadClients().catch(notify), 160); };
     const advanced = el('details', null, 'ex-payment-adjustments'); advanced.append(el('summary', 'Ajustes da conta — desconto, acréscimo, taxa de serviço')); d.append(advanced);
     const fields = el('div', null, 'ex-adjustment-fields'); advanced.append(fields);
     const discount = field(fields, 'Desconto (R$)', 'number', f.desconto), extra = field(fields, 'Acréscimo (R$)', 'number', f.acrescimo), service = field(fields, 'Taxa de serviço (R$)', 'number', f.servico);
@@ -336,20 +402,23 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   function movement(cash, type) { const d = dialog(type === 'sangria' ? 'Retirar dinheiro · sangria' : 'Adicionar dinheiro · suprimento'), value = field(d, 'Valor em dinheiro (R$)', 'number'), reason = field(d, 'Motivo'); value.min = '.01'; value.step = '.01'; actions(d).append(button('Confirmar', async () => { await write('movimento', { caixa_id: cash.id, tipo: type, valor: Number(value.value), motivo: reason.value.trim() }); closeDialog(); await refresh(); }, { primary: true })); }
   async function renderHistory() {
     const tools = el('div', null, 'ex-toolbar'); body.append(tools); const from = field(tools, 'De', 'date', dateLocal()), to = field(tools, 'Até', 'date', dateLocal()), origin = select(tools, 'Origem', [['', 'Todas'], ['mesa', 'Mesas'], ['pedido', 'Pedidos'], ['pdv', 'PDV']]), search = field(tools, 'Venda, senha ou cliente', 'search');
-    const rows = el('div', null, 'ex-grid'), paging = actions(body); body.append(rows, paging); let page = 0;
-    async function load() { const result = await rpc('historico', { de: from.value, ate: to.value, origem: origin.value, busca: search.value, offset: page * 24 }); if (!rows.isConnected) return; rows.replaceChildren(); paging.replaceChildren();
+    const rows = el('div', null, 'ex-grid'), paging = actions(body); body.append(rows, paging); let page = 0,seq=0,timer;
+    async function load() { const token=++seq; const result = await rpc('historico', { de: from.value, ate: to.value, origem: origin.value, busca: search.value, offset: page * 24 }); if (token!==seq || !rows.isConnected) return; rows.replaceChildren(); paging.replaceChildren();
       for (const a of result.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', `${labels[a.origem]} · ${a.senha ? 'Senha ' + a.senha : 'Não finalizado'}`), el('span', `${when(a.criado_em)} · ${money(a.total)}`), el('span', `${labels[a.financeiro]} · ${labels[a.estado]}`, 'ex-badge'));
         actions(card).append(button('Detalhes', async () => { const detail = await rpc('detalhe', { id: a.id }), d = dialog('Detalhes do atendimento'); d.append(el('p', `Venda ERP: ${detail.numero_venda || '—'}`)); for (const it of detail.itens) { d.append(el('strong', `${it.quantidade} × ${it.nome} · ${money(it.subtotal)}`)); for (const c of it.componentes) d.append(el('p', `${c.quantidade} × ${c.nome}`)); } if (detail.venda_id) actions(d).append(button('Reimprimir comprovante', () => receipt(a.id)), button('Consultar Fiscal', abrirFiscal)); if (can('cancelar') && !['entregue', 'cancelado'].includes(a.estado)) actions(d).append(button('Cancelar venda', () => cancel(detail), { danger: true })); })); rows.append(card); }
       if (!result.itens.length) rows.append(el('p', 'Nenhum atendimento no período.', 'ex-empty'));
       if (page) paging.append(button('Anterior', () => { page--; return load(); })); if (result.itens.length > 24) paging.append(button('Próxima', () => { page++; return load(); }));
     }
-    tools.append(button('Pesquisar', () => { page = 0; return load(); }, { primary: true })); await load();
+    search.oninput=()=>{seq++;clearTimeout(timer);page=0;rows.replaceChildren();paging.replaceChildren();timer=setTimeout(()=>load().catch(notify),240)};
+    tools.append(button('Pesquisar', () => { clearTimeout(timer); page = 0; return load(); }, { primary: true })); await load();
   }
   async function picker(parent, label, initial = null, excludeId = null) {
     const box = el('div', null, 'ex-recipe-picker'), search = field(box, label, 'search'), choice = select(box, 'Produto cadastrado', initial ? [[initial.produto_id, initial.nome]] : [['', 'Selecione um produto']]); parent.append(box); let timer, request = 0;
     const hint = el('small', 'Pesquise e selecione o produto na lista abaixo.', 'ex-muted'); box.append(hint);
+    const matches=el('div',null,'ex-actions'); matches.style.gridColumn='1/-1'; box.append(matches);
+    search.placeholder='Digite parte do nome';
     async function load() {
-      const n = ++request, r = await rpc('catalogo', { busca: search.value, inativos: true });
+      const n = ++request, r = await rpc('catalogo', { modo:'rapido', busca: search.value.trim(), inativos: true });
       if (!choice.isConnected || n !== request) return;
       const old = choice.value, oldText = choice.selectedOptions[0]?.textContent;
       const items = r.itens.filter(p => p.id !== excludeId);
@@ -357,18 +426,25 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       // Filtrar a pesquisa não pode apagar silenciosamente uma seleção anterior.
       if (old && !items.some(p => p.id === old)) choice.append(new Option(oldText, old));
       choice.value = old || '';
-      hint.textContent = items.length ? 'Selecione o produto encontrado na lista.' : 'Nenhum produto encontrado. Tente outro nome ou código.';
+      matches.replaceChildren();
+      if(search.value.trim())for(const p of items.slice(0,4)){
+        matches.append(button(p.nome,()=>{
+          choice.value=p.id; choice.setCustomValidity(''); search.value='';
+          matches.replaceChildren(); hint.textContent='Selecionado: '+p.nome;
+        }));
+      }
+      hint.textContent = items.length ? 'Selecione o produto encontrado na lista.' : 'Nenhum produto encontrado. Tente outro nome.';
     }
     choice.required = true; choice.onchange = () => choice.setCustomValidity('');
-    search.oninput = () => { request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 300); };
+    search.oninput = () => { matches.replaceChildren(); request++; clearTimeout(timer); timer = setTimeout(() => load().catch(notify), 160); };
     search.onfocus = () => { if (choice.options.length < 2) load().catch(notify); };
     choice.onfocus = () => { if (choice.options.length < 2) load().catch(notify); };
-    load().catch(notify); return choice;
+    return choice;
   }
   async function renderProducts() {
-    const tools = actions(body); tools.append(button('Cadastro geral de produtos', abrirProdutos)); const search = field(tools, 'Pesquisar', 'search'), rows = el('div', null, 'ex-grid'); body.append(rows); let timer, page = 0;
-    async function load() { const r = await rpc('catalogo', { busca: search.value, offset: page * 24, inativos: true }); if (!rows.isConnected) return; rows.replaceChildren(); for (const p of r.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', p.nome), el('span', money(p.preco_venda)), el('span', `${p.tipo} · ${p.express_ativo ? 'Ativo' : 'Inativo'}`, 'ex-badge'), button('Configurar', () => editProduct(p.id))); rows.append(card); } const nav = actions(rows); if (page) nav.append(button('Anterior', () => { page--; return load(); })); if (r.itens.length > 24) nav.append(button('Mais', () => { page++; return load(); })); }
-    search.oninput = () => { clearTimeout(timer); page = 0; timer = setTimeout(() => load().catch(notify), 300); }; await load();
+    const tools = actions(body); tools.append(button('Cadastro geral de produtos', abrirProdutos)); const search = field(tools, 'Buscar por nome · F4', 'search'), rows = el('div', null, 'ex-grid'); body.append(rows); let timer, page = 0,seq=0; search.id='ex-busca-produto';search.placeholder='Digite o nome do produto';
+    async function load() { const token=++seq; const r = await rpc('catalogo', { modo:'rapido', busca: search.value.trim(), offset: page * 24, inativos: true }); if (token!==seq || !rows.isConnected) return; rows.replaceChildren(); for (const p of r.itens.slice(0, 24)) { const card = el('article', null, 'ex-ticket'); card.append(el('strong', p.nome), el('span', money(p.preco_venda)), el('span', `${p.tipo} · ${p.express_ativo ? 'Ativo' : 'Inativo'}`, 'ex-badge'), button('Configurar', () => editProduct(p.id))); rows.append(card); } if (!r.itens.length) rows.append(el('p','Nenhum produto encontrado.','ex-empty')); const nav = actions(rows); if (page) nav.append(button('Anterior', () => { page--; return load(); })); if (r.itens.length > 24) nav.append(button('Mais', () => { page++; return load(); })); }
+    search.oninput = () => { seq++; rows.replaceChildren(); clearTimeout(timer); page = 0; timer = setTimeout(() => load().catch(notify), 160); }; await load();
   }
   async function editProduct(id) {
     const product = await rpc('produto', { id }), d = dialog('Configurar · ' + product.nome); d.classList.add('ex-product-dialog'); d.append(el('p', 'Preço e tributação: cadastro de Produtos / Fiscal do ERP.', 'ex-muted'));
@@ -407,7 +483,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   function keydown(event) {
     if (!st.running || root.classList.contains('hidden') || event.altKey || event.ctrlKey || event.metaKey || st.dialog?.open) return;
     if (event.key === 'F2') { event.preventDefault(); newOrder().catch(notify); }
-    if (event.key === 'F4') { event.preventDefault(); root.querySelector('#ex-busca-produto')?.focus(); }
+    if (event.key === 'F4') { event.preventDefault(); const input=root.querySelector('input[type="search"]'); if(input){input.focus();input.select();} }
     if (event.key === 'F8' && st.detail?.estado === 'aberto' && can('caixa')) { event.preventDefault(); payment(st.detail).catch(notify); }
   }
   function stop() { st.running = false; st.epoch++; clearInterval(st.timer); st.timer = null; closeDialog(); document.removeEventListener('keydown', keydown); }
