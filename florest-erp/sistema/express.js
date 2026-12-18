@@ -319,8 +319,9 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   async function deliver(a) { await write('entregar', { id: a.id }); if (st.selected === a.id) { st.selected = null; st.detail = null; } await refresh(); }
   async function cancel(a) {
     const d = dialog(a.venda_id ? 'Cancelar venda' : 'Cancelar atendimento'), reason = field(d, 'Motivo do cancelamento', 'textarea'); reason.maxLength = 300;
-    let stock; if (a.venda_id || Number(a.saldo_express?.pago) > 0) { stock = field(d, 'Produtos retornaram ao estoque, sem consumo ou descarte', 'checkbox'); d.append(el('p', 'Confirme a devolução do valor ao cliente antes de concluir.', 'ex-muted')); }
-    actions(d).append(button('Confirmar cancelamento', async () => { await write('cancelar', { id: a.id, motivo: reason.value.trim(), devolver_estoque: !!stock?.checked }); closeDialog(); st.selected = null; st.detail = null; await refresh(); }, { danger: true }));
+    if (a.venda_id) d.append(el('p','Todos os itens baixados nesta venda voltarão ao estoque automaticamente.'));
+    if (a.venda_id || Number(a.saldo_express?.pago) > 0) d.append(el('p','Confirme a devolução do valor ao cliente antes de concluir.','ex-muted'));
+    actions(d).append(button('Confirmar cancelamento', async () => { await write('cancelar', { id: a.id, motivo: reason.value.trim(), devolver_estoque: true }); closeDialog(); st.selected = null; st.detail = null; await refresh(); }, { danger: true }));
   }
   async function payment(a) {
     if (!st.ctx.caixa) throw Error('Abra o caixa Express para receber.');
