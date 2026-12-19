@@ -4909,7 +4909,7 @@
       <div id="ne-fornecedor-novo" class="hidden">
         <p class="modal-section-hint" style="margin-top:0;">Fornecedor não cadastrado — será criado automaticamente ao confirmar, com os dados abaixo (pode ajustar).</p>
         <div class="field-row">
-          <div class="field"><label>CNPJ</label><input type="text" id="ne-forn-cnpj" readonly></div>
+          <div class="field"><label>CPF ou CNPJ</label><input type="text" id="ne-forn-cnpj" readonly></div>
           <div class="field"><label>Razão social</label><input type="text" id="ne-forn-razao"></div>
         </div>
         <div class="field-row">
@@ -20483,7 +20483,7 @@ function parseXmlNFe(xmlTexto){
     valor_total: parseFloat(texto(total, 'vNF')) || 0,
     xml_conteudo: xmlTexto,
     fornecedor: {
-      cnpj: texto(emit, 'CNPJ'),
+      cnpj: texto(emit, 'CNPJ') || texto(emit, 'CPF'),
       razao_social: texto(emit, 'xNome'),
       nome_fantasia: texto(emit, 'xFant'),
       inscricao_estadual: texto(emit, 'IE'),
@@ -20544,7 +20544,7 @@ $('ne-arquivo-xml').addEventListener('change', async (e) => {
       return;
     }
 
-    // Fornecedor: procura por CNPJ
+    // A coluna cnpj armazena CPF ou CNPJ do fornecedor.
     const { data: fornecedorEncontrado } = await supabase
       .from('fornecedores')
       .select('id, razao_social')
