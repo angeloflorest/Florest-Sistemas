@@ -40,6 +40,27 @@ namespace FlorestPrintAgent.Tests
             return Encoding.Latin1.GetString(bytes);
         }
 
+        [Fact]
+        public void ReceiptExpressMovesOnlyOptedInPasswordToTheHeader()
+        {
+            const string json = """
+                {"tipo":"recibo","setor":"EXPRESS","empresa":"ISTAMBUL","senha":42,
+                 "senha_cabecalho":true,"itens":[{"nome":"SENHA: 42"},{"quantidade":1,"nome":"Combo 3 Chopps"}]}
+                """;
+            var layout = new TicketLayout();
+            string printed = Text(TicketBuilder.BuildText(Parse(json, "recibo"), layout));
+            Assert.DoesNotContain("SENHA: 42", printed);
+            int company = printed.IndexOf("ISTAMBUL", StringComparison.Ordinal);
+            int senha = printed.IndexOf("SENHA 42", StringComparison.Ordinal);
+            int receipt = printed.IndexOf("RECIBO", StringComparison.Ordinal);
+            Assert.True(company >= 0 && senha > company && receipt > senha);
+            Assert.Contains("\u001bE\u0001SENHA 42", printed);
+
+            string legacy = Text(TicketBuilder.BuildText(Parse(json.Replace("true", "false"), "recibo"), layout));
+            Assert.Contains("SENHA: 42", legacy);
+            Assert.DoesNotContain("SENHA 42", legacy);
+        }
+
         // ------------------------------------------------------------------ parser
 
         [Fact]

@@ -1,7 +1,7 @@
 name: Florest Print Agent
 on:
   push:
-    branches: [print-agent-1.2.1]
+    branches: [print-agent-istambul-1.2.2]
     paths: ['florest-print-agent/**', '.github/workflows/florest-print-agent.yml']
 permissions:
   contents: write
@@ -34,13 +34,13 @@ jobs:
           ./scripts/build-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: Florest-Print-Agent-1.2.1
+          name: Florest-Print-Agent-1.2.2
           path: florest-print-agent/dist/installer/*.exe
           if-no-files-found: error
-      - name: Disponibilizar instalador para teste na Bematech
+      - name: Disponibilizar instalador para a Istambul
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.1.exe
+          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.2.exe
           Get-FileHash $exe.FullName -Algorithm SHA256 | Format-List | Out-String | Set-Content dist/installer/SHA256.txt
-          gh release create print-agent-1.2.1 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.1 — letras e corte por via' --notes 'Fonte 30% maior, traços reforçados e corte total por trabalho ESC/POS. Instalar por cima preserva o pareamento. Requer teste físico do modelo Bematech; a compilação não comprova corte ou densidade no equipamento.'
+          gh release create print-agent-1.2.2 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.2 — senha no comprovante da Istambul' --notes 'Instalar somente na estação de impressão da Istambul. A senha fica sob o nome do estabelecimento, em negrito e 30% maior. O pareamento e as configurações da estação são preservados pelo instalador.'

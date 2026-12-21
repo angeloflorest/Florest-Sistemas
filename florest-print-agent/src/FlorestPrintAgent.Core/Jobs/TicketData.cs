@@ -52,6 +52,7 @@ namespace FlorestPrintAgent.Core.Jobs
         public int? Mesa { get; set; }
         public int? Pedido { get; set; }
         public int? Venda { get; set; }
+        internal int? SenhaCabecalho { get; set; }
         public string DataHora { get; set; } = string.Empty;
         public List<TicketItem> Itens { get; set; } = new List<TicketItem>();
         public List<TicketPayment> Pagamentos { get; set; } = new List<TicketPayment>();
@@ -97,6 +98,10 @@ namespace FlorestPrintAgent.Core.Jobs
             d.Mesa = Int(payload, "mesa");
             d.Pedido = Int(payload, "pedido");
             d.Venda = Int(payload, "venda");
+            if (tipo == TicketKinds.Recibo && d.Setor == "EXPRESS" &&
+                payload.TryGetProperty("senha_cabecalho", out JsonElement destaque) && destaque.ValueKind == JsonValueKind.True &&
+                Int(payload, "senha") is int senha && senha >= 1 && senha <= 999)
+                d.SenhaCabecalho = senha;
             d.DataHora = Text(payload, "data_hora", 30);
             d.Subtotal = Money(payload, "subtotal");
             d.Desconto = Money(payload, "desconto");

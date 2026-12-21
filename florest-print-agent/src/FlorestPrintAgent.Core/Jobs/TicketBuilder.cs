@@ -15,7 +15,8 @@ namespace FlorestPrintAgent.Core.Jobs
         public static byte[] Build(TicketData data, TicketLayout layout)
         {
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("A impressão Montserrat requer Windows.");
-            return MontserratRaster.Render(BuildText(data, layout, true), layout.Normalized());
+            return MontserratRaster.Render(BuildText(data, layout, true), layout.Normalized(),
+                destaque: SenhaTitulo(data));
         }
 
         // Mantém a composição original separada da renderização da fonte para comparação de conteúdo.
@@ -141,6 +142,11 @@ namespace FlorestPrintAgent.Core.Jobs
         // Recibo NÃO FISCAL (Caixa / PDV)
         // ------------------------------------------------------------------------------------------------------
 
+        private static string? SenhaTitulo(TicketData d) =>
+            d.Tipo == TicketKinds.Recibo && d.SenhaCabecalho.HasValue
+                ? "SENHA " + d.SenhaCabecalho.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : null;
+
         private static void BuildReceipt(EscPosWriter w, TicketData d, TicketLayout l)
         {
             if (d.Empresa.Length > 0)
@@ -151,6 +157,13 @@ namespace FlorestPrintAgent.Core.Jobs
                 w.Bold(false);
             }
             w.Align(1);
+            string? senha = SenhaTitulo(d);
+            if (senha != null)
+            {
+                w.Bold(true);
+                w.WrappedText(senha, 1);
+                w.Bold(false);
+            }
             w.WrappedText("RECIBO - NAO E DOCUMENTO FISCAL", 1);
             w.Align(0);
             w.Rule('-');
@@ -173,6 +186,10 @@ namespace FlorestPrintAgent.Core.Jobs
 
             foreach (TicketItem item in d.Itens)
             {
+                // A versão anterior imprime a senha como item: não duplicar no agente novo.
+                if (senha != null && item.Quantidade.Length == 0 && item.Nome == "SENHA: " +
+                    d.SenhaCabecalho.GetValueOrDefault().ToString(System.Globalization.CultureInfo.InvariantCulture))
+                    continue;
                 w.WrappedText((item.Quantidade.Length > 0 ? item.Quantidade + "x " : string.Empty) + item.Nome, 1);
                 if (item.PrecoUnitario != null || item.Subtotal != null)
                 {

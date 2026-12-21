@@ -29,6 +29,7 @@ namespace FlorestPrintAgent.Core.Jobs
         private readonly Action<string>? _observeRendered;
         private bool _bold, _wide, _tall, _reverse;
         private int _align;
+        private string? _destaque;
         internal int PaperPixels => _layout.Columns * 12; // Font A: 32 colunas = 384 pontos; 48 = 576.
 
         private MontserratRaster(TicketLayout layout, Action<string>? observe, Action<string>? observeRendered)
@@ -77,12 +78,13 @@ namespace FlorestPrintAgent.Core.Jobs
             }
         }
 
-        internal static byte[] Render(byte[] original, TicketLayout layout, Action<string>? observe = null, Action<string>? observeRendered = null)
+        internal static byte[] Render(byte[] original, TicketLayout layout, Action<string>? observe = null, Action<string>? observeRendered = null, string? destaque = null)
         {
             lock (FontGate)
             {
                 _ = SharedFonts.Value;
                 using MontserratRaster r = new MontserratRaster(layout, observe, observeRendered);
+                r._destaque = destaque;
                 r.Convert(original);
                 return r._output.ToArray();
             }
@@ -143,7 +145,13 @@ namespace FlorestPrintAgent.Core.Jobs
         private void PrintLine(string text)
         {
             _observe?.Invoke(text); // Usado apenas por testes offline de equivalência de conteúdo.
-            using Font font = new Font(SharedFonts.Value.Family, FontPixels * (float)_layout.FontScale,
+            float scale = 1f;
+            if (_destaque != null && string.Equals(text, _destaque, StringComparison.Ordinal))
+            {
+                scale = 1.3f;
+                _destaque = null;
+            }
+            using Font font = new Font(SharedFonts.Value.Family, FontPixels * (float)_layout.FontScale * scale,
                 _bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
             bool rule = text.Length > 1 && (text[0] == '-' || text[0] == '=') && text.Trim(text[0]).Length == 0;
             if (rule)
