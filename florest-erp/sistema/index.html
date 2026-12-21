@@ -10086,7 +10086,7 @@ function mariaAbrir(){
 // ---------- Navegação entre módulos ----------
 let expressApp;
 async function iniciarExpress(){
- const {criarExpress}=await import('./express.js?v=20261208-bar-senha');
+ const {criarExpress}=await import('./express.js?v=20261221-istambul-mesas-amarelas');
  expressApp ||= criarExpress({supabase,acessoAtual:()=>acesso,perguntarCupom:perguntarCupomVenda,prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),abrirProdutos:()=>abrirView('produtos'),abrirFiscal:()=>abrirView('fiscal'),abrirFinanceiro:()=>abrirView('financeiro'),abrirImpressoras:()=>abrirView('configuracoes')});
  return expressApp.start();
 }

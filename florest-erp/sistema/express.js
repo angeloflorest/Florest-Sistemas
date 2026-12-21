@@ -279,10 +279,10 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   }
   async function renderTables() {
     const tables = await rpc('mesas'), grid = el('div', null, 'ex-grid'); body.append(grid);
-    const named = isIstambul();
-    if (tables.length > 6 || (named && tables.length > 0)) {
+    const istambul = isIstambul();
+    if (tables.length > 6 || (istambul && tables.length > 0)) {
       const find=field(body,'Localizar mesa · F4','search');
-      find.placeholder=named ? 'Número da mesa ou nome' : 'Número da mesa';
+      find.placeholder=istambul ? 'Número da mesa ou nome' : 'Número da mesa';
       body.insertBefore(find.parentElement,grid);
       const empty=el('p','Mesa não encontrada.','ex-empty'); empty.hidden=true; body.append(empty);
       find.oninput=()=>{
@@ -291,13 +291,21 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
         const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
         [...grid.children].forEach((card,i)=>{
           const visible=String(tables[i].numero).startsWith(term)
-            || (named && normalize(tables[i].cliente_nome || '').includes(normalize(term)));
+            || (istambul && normalize(tables[i].cliente_nome || '').includes(normalize(term)));
           card.style.display=visible?'':'none'; if(visible)matches++;
         });
         empty.hidden=matches>0;
       };
     }
-    for (const t of tables) { const b = button('', () => t.id ? open(t.id) : newOrder('mesa', t.numero)); b.classList.add('ex-product'); b.append(el('strong', `Mesa ${t.numero}`), el('span', t.id ? labels[t.estado] : 'Disponível', 'ex-badge')); if (named && t.id && t.cliente_nome) b.append(el('strong', t.cliente_nome, 'ex-note')); b.append(el('b', t.id ? money(t.total) : 'Abrir mesa')); grid.append(b); }
+    for (const t of tables) {
+      const inUse = Boolean(t.id);
+      const b = button('', () => inUse ? open(t.id) : newOrder('mesa', t.numero), { primary: istambul && inUse });
+      b.classList.add('ex-product');
+      b.append(el('strong', `Mesa ${t.numero}`), el('span', inUse ? labels[t.estado] : 'Disponível', 'ex-badge'));
+      if (istambul && inUse && t.cliente_nome) b.append(el('strong', t.cliente_nome, 'ex-note'));
+      b.append(el('b', inUse ? money(t.total) : 'Abrir mesa'));
+      grid.append(b);
+    }
     if (!tables.length) body.append(el('p', 'Configure a quantidade de mesas em Configurações.', 'ex-empty'));
   }
   async function renderOrders() { const tools = actions(body); if (can('lancar')) tools.append(button('Novo pedido', () => newOrder('pedido'), { primary: true })); await renderQueue(body, 'pedido'); }
