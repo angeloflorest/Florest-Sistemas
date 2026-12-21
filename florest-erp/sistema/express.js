@@ -1,8 +1,9 @@
-import { EXPRESS_FORMAS, dinheiroExpress as money, validarEscolhasExpress, comprovanteExpressHtml } from './express-core.js';
+import { EXPRESS_FORMAS, dinheiroExpress as money, validarEscolhasExpress, comprovanteExpressHtml } from './express-core.js?v=20261221-istambul-senha';
 
 const labels = { mesa: 'Mesa', pedido: 'Pedido', pdv: 'Balcão', aberto: 'Em aberto', aguardando: 'Em preparo', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado', pago: 'Pago', prazo: 'Nota a prazo', parcial: 'Parcialmente pago', pendente: 'A receber', estornado: 'Estornado' };
 // Estes dois ajustes são exclusivos da Istambul.
 const ISTAMBUL_EXPRESS_ID = '370aaa34-ba87-4039-9b65-1998998019a0';
+const ISTAMBUL_COMBO_CHOPP_ID = '297d6759-983c-4f80-9021-974f9d87ad28';
 const dateLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 const when = date => new Date(date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -232,13 +233,16 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const recipe = await rpc('produto', { id: p.id }), d = dialog(recipe.nome), form = el('div'); d.append(form);
     const qty = field(form, recipe.tipo === 'combo' ? 'Quantidade de combos' : 'Quantidade', 'number', existing?.quantidade || 1); qty.min = '1'; qty.max = '9999'; qty.step = '1';
     const choices = {}, extras = {}, previous = existing?.solicitacao;
-    for (const component of recipe.componentes || []) choices[component.produto_id] = previous?.escolhas?.find(c => c.produto_id === component.produto_id)?.quantidade ?? (recipe.tipo === 'prato' ? component.padrao || 0 : 0);
+    const fixedChopp = isIstambul() && recipe.id === ISTAMBUL_COMBO_CHOPP_ID &&
+      recipe.tipo === 'combo' && Number(recipe.quantidade_combo) === 3 && recipe.componentes?.length === 1 &&
+      Number(recipe.componentes[0].minimo) === 3 && Number(recipe.componentes[0].maximo) === 3;
+    for (const component of recipe.componentes || []) choices[component.produto_id] = fixedChopp ? 3 : previous?.escolhas?.find(c => c.produto_id === component.produto_id)?.quantidade ?? (recipe.tipo === 'prato' ? component.padrao || 0 : 0);
     for (const component of recipe.acrescimos || []) extras[component.produto_id] = previous?.extras?.find(c => c.produto_id === component.produto_id)?.quantidade || 0;
     const counter = el('h3'); form.append(counter); let confirmButton, receiveAfterAdd = false;
     const selectedCount = () => Object.values(choices).reduce((sum, n) => sum + Number(n), 0);
     const comboFull = () => recipe.tipo === 'combo' && selectedCount() >= Number(recipe.quantidade_combo);
     function update() {
-      const count = selectedCount(); counter.textContent = recipe.tipo === 'combo' ? `${count} / ${recipe.quantidade_combo} selecionados` : 'Composição';
+      const count = selectedCount(); counter.textContent = fixedChopp ? '3 chopps incluídos por combo' : recipe.tipo === 'combo' ? `${count} / ${recipe.quantidade_combo} selecionados` : 'Composição';
       try { const { totalUnitario } = validarEscolhasExpress(recipe, choices, extras); total.textContent = money(totalUnitario * Number(qty.value)); if (confirmButton) confirmButton.disabled = false; }
       catch (e) { total.textContent = money((Number(recipe.preco_venda) + (recipe.acrescimos || []).reduce((sum, c) => sum + Number(c.preco) * (extras[c.produto_id] || 0), 0)) * Number(qty.value)); if (confirmButton) confirmButton.disabled = true; }
       form.querySelectorAll('[data-increase]').forEach(b => { const c = recipe.componentes.find(x => x.produto_id === b.dataset.increase); b.disabled = choices[c.produto_id] >= c.maximo || comboFull(); });
@@ -259,7 +263,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       inc.setAttribute('aria-label', 'Aumentar ' + c.nome); if (!isExtra) inc.dataset.increase = c.produto_id;
       controls.append(dec, output, inc); row.append(controls); form.append(row);
     }
-    for (const c of recipe.componentes || []) stepper(c, choices, false);
+    if (!fixedChopp) for (const c of recipe.componentes || []) stepper(c, choices, false);
     if (recipe.acrescimos?.length) form.append(el('h3', 'Acréscimos'));
     for (const c of recipe.acrescimos || []) stepper(c, extras, true);
     const observation = field(form, 'Observação', 'textarea', existing?.observacao || ''); observation.maxLength = 500;
