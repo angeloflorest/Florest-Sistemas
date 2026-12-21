@@ -1,6 +1,8 @@
 import { EXPRESS_FORMAS, dinheiroExpress as money, validarEscolhasExpress, comprovanteExpressHtml } from './express-core.js';
 
 const labels = { mesa: 'Mesa', pedido: 'Pedido', pdv: 'Balcão', aberto: 'Em aberto', aguardando: 'Em preparo', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado', pago: 'Pago', prazo: 'Nota a prazo', parcial: 'Parcialmente pago', pendente: 'A receber', estornado: 'Estornado' };
+// Estes dois ajustes são exclusivos da Istambul.
+const ISTAMBUL_EXPRESS_ID = '370aaa34-ba87-4039-9b65-1998998019a0';
 const dateLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 const when = date => new Date(date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -10,6 +12,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   const st = { ctx: null, area: 'pdv', selected: null, detail: null, running: false, epoch: 0, search: '', page: 0, queuePage: 0, timer: null, refreshBusy: false, dialog: null, edits: false, user: null, company: null, pending: null };
   let body, feedback, header;
   const can = key => !!st.ctx?.permissoes?.[key];
+  const isIstambul = () => st.ctx?.empresa_id === ISTAMBUL_EXPRESS_ID;
   function notify(error, ok = false) {
     const host = st.dialog?.open ? st.dialog : root;
     let box = host.querySelector('[data-ex-feedback]');
@@ -93,6 +96,20 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     if (origin === 'pedido') {
       const d = dialog('Novo pedido'), customer = field(d, 'Nome do cliente'), mode = select(d, 'Atendimento', [['retirada', 'Retirada'], ['entrega', 'Delivery']]), address = field(d, 'Endereço para delivery', 'textarea');
       actions(d).append(button('Abrir pedido', async () => { if (mode.value === 'entrega' && address.value.trim().length < 5) throw Error('Informe o endereço de entrega.'); const r = await write('abrir', { ...data, cliente_nome: customer.value.trim(), modalidade: mode.value, endereco: address.value.trim() }); closeDialog(); await open(r.id); }, { primary: true })); return;
+    }
+    if (origin === 'mesa' && isIstambul()) {
+      const d = dialog(`Abrir mesa ${table}`), customer = field(d, 'Nome da pessoa');
+      customer.maxLength = 150;
+      const confirm = button('Abrir mesa', async () => {
+        const name = customer.value.trim();
+        if (!name) throw Error('Informe o nome da pessoa.');
+        const r = await write('abrir', { ...data, cliente_nome: name });
+        closeDialog(); await open(r.id);
+      }, { primary: true });
+      customer.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); confirm.click(); } });
+      actions(d).append(confirm);
+      customer.focus();
+      return;
     }
     const r = await write('abrir', data); await open(r.id); document.getElementById('ex-busca-produto')?.focus();
   }
@@ -196,7 +213,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     const a = st.detail;
     if (!a) { cart.append(el('p', 'Escolha um produto para começar.', 'ex-empty')); return; }
     if (a.senha != null) cart.append(el('div', 'Senha ' + a.senha, 'ex-password'));
-    cart.append(el('span', a.origem === 'mesa' ? `Mesa ${a.mesa}` : a.origem === 'pedido' ? `${a.modalidade === 'entrega' ? 'Delivery' : 'Retirada'} · ${a.cliente_nome}` : 'Venda de balcão', 'ex-badge'));
+    cart.append(el('span', a.origem === 'mesa' ? `Mesa ${a.mesa}${isIstambul() && a.cliente_nome ? ' · ' + a.cliente_nome : ''}` : a.origem === 'pedido' ? `${a.modalidade === 'entrega' ? 'Delivery' : 'Retirada'} · ${a.cliente_nome}` : 'Venda de balcão', 'ex-badge'));
     for (const item of a.itens) {
       const row = el('div', null, 'ex-cart-line'); row.append(el('strong', `${item.quantidade} × ${item.nome}`));
       for (const c of item.componentes || []) row.append(el('div', `${c.tipo === 'acrescimo' ? '+ ' : ''}${c.quantidade} × ${c.nome}`, 'ex-note'));
@@ -258,21 +275,25 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   }
   async function renderTables() {
     const tables = await rpc('mesas'), grid = el('div', null, 'ex-grid'); body.append(grid);
-    if(tables.length>6){
+    const named = isIstambul();
+    if (tables.length > 6 || (named && tables.length > 0)) {
       const find=field(body,'Localizar mesa · F4','search');
-      find.placeholder='Número da mesa';
+      find.placeholder=named ? 'Número da mesa ou nome' : 'Número da mesa';
       body.insertBefore(find.parentElement,grid);
       const empty=el('p','Mesa não encontrada.','ex-empty'); empty.hidden=true; body.append(empty);
       find.oninput=()=>{
         let matches=0;
+        const term = find.value.trim();
+        const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
         [...grid.children].forEach((card,i)=>{
-          const visible=String(tables[i].numero).startsWith(find.value.trim());
+          const visible=String(tables[i].numero).startsWith(term)
+            || (named && normalize(tables[i].cliente_nome || '').includes(normalize(term)));
           card.style.display=visible?'':'none'; if(visible)matches++;
         });
         empty.hidden=matches>0;
       };
     }
-    for (const t of tables) { const b = button('', () => t.id ? open(t.id) : newOrder('mesa', t.numero)); b.classList.add('ex-product'); b.append(el('strong', `Mesa ${t.numero}`), el('span', t.id ? labels[t.estado] : 'Disponível', 'ex-badge'), el('b', t.id ? money(t.total) : 'Abrir mesa')); grid.append(b); }
+    for (const t of tables) { const b = button('', () => t.id ? open(t.id) : newOrder('mesa', t.numero)); b.classList.add('ex-product'); b.append(el('strong', `Mesa ${t.numero}`), el('span', t.id ? labels[t.estado] : 'Disponível', 'ex-badge')); if (named && t.id && t.cliente_nome) b.append(el('strong', t.cliente_nome, 'ex-note')); b.append(el('b', t.id ? money(t.total) : 'Abrir mesa')); grid.append(b); }
     if (!tables.length) body.append(el('p', 'Configure a quantidade de mesas em Configurações.', 'ex-empty'));
   }
   async function renderOrders() { const tools = actions(body); if (can('lancar')) tools.append(button('Novo pedido', () => newOrder('pedido'), { primary: true })); await renderQueue(body, 'pedido'); }
@@ -373,7 +394,49 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
         else { await payment(st.detail); notify('Recebimento registrado. Receba o saldo restante na forma desejada.', true); }
       } finally { receiving = false; cards.querySelectorAll('button').forEach(b => b.disabled = false); }
     }
-    for (const [form, label] of [['Dinheiro','DINHEIRO'], ['Pix','PIX'], ['Cartão de Débito','DÉBITO'], ['Cartão de Crédito','CRÉDITO']]) { const b = button(label, () => receive(form)); b.className = 'bar-forma-card'; cards.append(b); }
+    function receiveCash() {
+      const due = Number(amount.value), cents = Math.round(due * 100);
+      if (!Number.isSafeInteger(cents) || cents <= 0 || due !== cents / 100 || due > balance()) {
+        throw Error('Informe um valor positivo até o saldo em aberto, com até duas casas decimais.');
+      }
+      const original = [...d.childNodes];
+      const tender = el('section');
+      tender.append(el('h2', 'Receber em dinheiro'), el('p', 'Valor a receber: ' + money(due)));
+      const given = field(tender, 'Valor entregue (R$)'); given.inputMode = 'decimal'; given.autocomplete = 'off';
+      const status = el('p', 'Troco: ' + money(0), 'ex-total'); status.setAttribute('aria-live', 'polite'); tender.append(status);
+      const tenderedCents = () => {
+        const raw = given.value.trim();
+        // Aceita ponto ou vírgula decimal, sem arredondar valores digitados.
+        if (!/^\d+(?:[.,]\d{1,2})?$/.test(raw)) return null;
+        const [whole, fraction = ''] = raw.replace(',', '.').split('.');
+        const value = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+        return Number.isSafeInteger(value) ? value : null;
+      };
+      const confirm = button('Confirmar recebimento', async () => {
+        const received = tenderedCents();
+        if (received === null || received < cents || !d.open || st.dialog !== d) return;
+        given.disabled = back.disabled = true;
+        // Só a parcela da venda entra no caixa. O excedente é devolvido ao cliente.
+        try { await receive('Dinheiro'); } finally { given.disabled = back.disabled = false; }
+      }, { primary: true });
+      const back = button('Voltar', () => {
+        d.replaceChildren(...original);
+        const cashCard = cards.querySelector('button');
+        cashCard.disabled = false;
+        cashCard.focus();
+      });
+      const updateChange = () => {
+        const received = tenderedCents();
+        confirm.disabled = received === null || received < cents;
+        status.textContent = received !== null && received < cents ? 'Faltam: ' + money((cents - received) / 100) : 'Troco: ' + money(received === null ? 0 : (received - cents) / 100);
+      };
+      actions(tender).append(confirm, back);
+      given.oninput = updateChange;
+      given.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); confirm.click(); } });
+      d.replaceChildren(tender);
+      updateChange(); given.focus();
+    }
+    for (const [form, label] of [['Dinheiro','DINHEIRO'], ['Pix','PIX'], ['Cartão de Débito','DÉBITO'], ['Cartão de Crédito','CRÉDITO']]) { const b = button(label, () => form === 'Dinheiro' && isIstambul() ? receiveCash() : receive(form)); b.className = 'bar-forma-card'; cards.append(b); }
     const creditPanel = panel(d, 'Nota a Prazo — Cliente'); creditPanel.hidden = true; creditPanel.classList.add('ex-credit-panel');
     creditPanel.append(el('p', 'O saldo restante será lançado em Contas a Receber. Os pagamentos anteriores serão preservados. Vencimento: dia 1º do mês seguinte.'));
     actions(creditPanel).append(button('Confirmar Nota a Prazo', () => receive(null, true), { primary: true }), button('Voltar', () => creditPanel.hidden = true));
