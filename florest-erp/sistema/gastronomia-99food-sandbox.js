@@ -64,11 +64,29 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    finance(card,order);if(order.revisao_motivo)card.append(el('p',order.revisao_motivo,'msg error'));for(const job of order.impressao||[])card.append(el('p','Impressão: '+job.status+(job.erro?' · '+job.erro:''),'gs-meta'));
    if(order.ultimo_erro)card.append(el('p',order.ultimo_erro,'msg error'));
    const pending=(order.comandos||[]).some(c=>['pendente','enviando','enviado','incerto'].includes(c.estado));
+   if(pending)card.append(el('p','Aguardando confirmação da 99Food. Consulte o histórico da integração.','gs-meta'));
    if(!closed&&!pending&&!order.ultimo_erro?.includes('12004')){
     if(s===100||(!s&&order.estado==='recebido'))button(actions,'Confirmar pedido',()=>send(order,'confirmar'));
-    if(s===200&&!order.pronto)button(actions,'Pedido pronto',()=>send(order,'pronto'));
+    if(s===200&&!order.pronto){
+     const step=el('div','','gs-actions');
+     button(step,'Pedido pronto',()=>send(order,'pronto'));
+     card.append(step);
+    }
     if(s===200&&pickup)button(actions,'Confirmar retirada pelo cliente',()=>send(order,'retirada'));
-    if(s===200&&self&&!pickup)actionForm(card,'Despachar entrega da loja',form=>{const name=field(form,'Nome completo do entregador'),phone=field(form,'Telefone com DDD'),minutes=field(form,'Prazo de entrega em minutos');name.required=phone.required=minutes.required=true;minutes.type='number';minutes.min=1;minutes.max=240;minutes.value=30;submit(form,'Confirmar despacho',()=>send(order,'despachar',{nome:name.value,telefone:phone.value,minutos:Number(minutes.value)}))});
+    if(s===200&&order.pronto&&self&&!pickup)actionForm(card,'Despachar entrega da loja',form=>{
+     const name=field(form,'Nome completo do entregador'),phone=field(form,'Telefone com DDD (10 ou 11 dígitos)'),minutes=field(form,'Prazo de entrega em minutos');
+     name.required=phone.required=minutes.required=true;
+     phone.type='tel';name.maxLength=120;
+     name.oninput=phone.oninput=()=>{name.setCustomValidity('');phone.setCustomValidity('')};
+     minutes.type='number';minutes.min=1;minutes.max=240;minutes.value=30;
+     submit(form,'Confirmar despacho',()=>{
+      const nome=name.value.trim(),telefone=phone.value.replace(/\D/g,'');
+      name.setCustomValidity(nome.split(/\s+/).length<2?'Informe nome e sobrenome do entregador.':'');
+      phone.setCustomValidity(/^\d{10,11}$/.test(telefone)?'':'Inclua o DDD e o telefone, com 10 ou 11 dígitos ao todo.');
+      if(!form.reportValidity())return;
+      return send(order,'despachar',{nome,telefone,minutos:Number(minutes.value)});
+     });
+    });
     if([400,500].includes(s)&&self&&!pickup){button(actions,'Informar entrega realizada',()=>send(order,'entregue'));actionForm(card,'Concluir com código do cliente',form=>{const code=field(form,'Código de quatro dígitos');code.required=true;code.pattern='[0-9]{4}';code.inputMode='numeric';code.maxLength=4;submit(form,'Validar código e concluir',()=>send(order,'concluir',{codigo:code.value}))})}
     if(canCancel)actionForm(card,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
    }
