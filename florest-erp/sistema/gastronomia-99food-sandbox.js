@@ -1,6 +1,7 @@
 import {normalizeOrder} from './99food/normalize.mjs?v=repasse99';
 const labels={100:'Novo · aguardando confirmação',200:'Confirmado',400:'Despachado · em entrega',500:'Entregador no endereço',600:'Concluído'};
-const stateLabel=order=>order.status_99food===200&&order.pronto?(order.detalhe?.delivery_type===1?'Pronto · aguardando coleta':'Pronto'):order.status_99food>=900?(order.status_99food===922?'Cancelado · prazo de confirmação expirado (922)':'Cancelado · '+order.status_99food):(labels[order.status_99food]||(order.estado==='aceito'?'Aceito na 99Food':'Recebido · aguardando consulta'));
+const closedTest=o=>o.ambiente==='teste'&&!!o.teste_encerrado_em&&o.status_99food!==600&&!(o.status_99food>=900);
+const stateLabel=order=>closedTest(order)?'Teste encerrado no ERP':order.status_99food===200&&order.pronto?(order.detalhe?.delivery_type===1?'Pronto · aguardando coleta':'Pronto'):order.status_99food>=900?(order.status_99food===922?'Cancelado · prazo de confirmação expirado (922)':'Cancelado · '+order.status_99food):(labels[order.status_99food]||(order.estado==='aceito'?'Aceito na 99Food':'Recebido · aguardando consulta'));
 const unavailable=order=>order.status_99food==null&&/12004/.test(order.ultimo_erro||'');
 const money=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(value||0)/100);
 const reasons=[[1010,'Produto esgotado'],[1020,'Loja fechada'],[1030,'Loja sem capacidade de preparo'],[1040,'Acidente ou falta de energia'],[1050,'Problema do cliente'],[1060,'Sem entregador'],[1070,'Cardápio precisa ser atualizado'],[1071,'Fora da área de entrega'],[1072,'Endereço em área insegura'],[1073,'Suspeita de fraude'],[1074,'Dúvida sobre taxas ou promoções'],[1080,'Outro motivo']];
@@ -135,7 +136,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
  async function refresh(){
   if(previewOpen)return;const received=await list();if(!active()||previewOpen)return;const opened=root.querySelector('.gs-99food-dialog[open]'),openId=opened?.dataset.pedido,scroll=opened?.querySelector('.gs-ifood-dialog-body')?.scrollTop||0;if(opened?.dataset.editing==='true')return;if(sharedGrid){for(const node of managed)node.remove();managed=[]}else orders.replaceChildren();
   const missing=received.filter(unavailable);diagnostics.hidden=!missing.length;diagnosticTitle.textContent='Registros sem consulta na 99Food ('+missing.length+')';diagnosticBody.replaceChildren(el('p','Estes registros retornaram código 12004 e ficam separados dos pedidos em aberto. O histórico foi preservado.','gs-meta'));for(const o of missing)diagnosticBody.append(el('p','Pedido #'+(o.order_index??'—')+' · ID '+o.order_id+' · '+formatter.format(new Date(o.recebido_em))+' · Não disponível para consulta na 99Food.','gs-meta'));
-  const visible=received.filter(o=>!unavailable(o)&&(!day||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Number(o.detalhe?.create_time)*1000||o.recebido_em))===day)).filter(o=>closed?(o.status_99food===600||o.status_99food>=900):!(o.status_99food===600||o.status_99food>=900));
+  const visible=received.filter(o=>!unavailable(o)&&(!day||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Number(o.detalhe?.create_time)*1000||o.recebido_em))===day)).filter(o=>closed?(closedTest(o)||o.status_99food===600||o.status_99food>=900):!(closedTest(o)||o.status_99food===600||o.status_99food>=900));
   onCount(visible.length);
   if(!sharedGrid&&!visible.length)orders.append(el('p',closed?'Nenhum pedido 99Food encerrado.':'Nenhum pedido 99Food em aberto.','gs-meta'));
   for(const order of visible){
@@ -185,6 +186,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    button(actions,'Imprimir conferência',()=>print(order)).style.fontSize='12px';card.append(actions);
    const history=el('details');history.append(el('summary','Histórico da integração'),el('p','ID 99Food: '+order.order_id,'gs-meta'));
    for(const c of order.comandos||[])history.append(el('p',`${c.acao}: ${c.estado}${c.erro?' · '+c.erro:''}${c.request_id?' · protocolo '+c.request_id:''}`));
+   if(order.ambiente==='teste'&&order.teste_encerrado_em)history.append(el('p','Encerramento manual no ERP · '+formatter.format(new Date(order.teste_encerrado_em))));
    for(const e of order.eventos||[])history.append(el('p',e.tipo+' · '+formatter.format(new Date(e.recebido_em))));const cancelBox=cancelSlot.firstElementChild;footer.prepend(history);if(cancelBox)footer.prepend(cancelBox);
    for(const box of footer.children){
     box.style.cssText='margin:0;padding:0;border:0;background:none;font-size:12px';
