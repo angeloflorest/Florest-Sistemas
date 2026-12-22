@@ -35,6 +35,15 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   const labels={itens:'Subtotal dos itens',subsidio_loja:'Promoção custeada pela loja',entrega_original:'Entrega antes dos descontos',desconto_itens:'Desconto dos itens',entrega:'Entrega',desconto_entrega:'Desconto da entrega',servico:'Taxa de serviço',pedido_minimo:'Taxa de pedido mínimo',complemento_minimo:'Complemento do pedido mínimo',gorjeta:'Gorjeta',cupom:'Cupom informado (já incluído nos descontos)',reembolso:'Reembolso',cancelamento_parcial:'Ajuste por cancelamento parcial',total_cliente:'Total do cliente',total_loja:'Valor informado para a loja'};
   for(const [key,label]of Object.entries(labels))if(n.precos[key]||['itens','total_cliente','total_loja'].includes(key))parent.append(el('p',label+': '+(n.precos[key]==null?'Não informado pela 99Food':money(n.precos[key])),'gs-meta'));
   parent.append(el('p','Pago/repasse pela plataforma: '+money(n.pago_online)),el('p','A conferir presencialmente: '+money(n.a_cobrar)));
+  const d=order.detalhe??{}, cash=(n.pay_channel??d.pay_channel)===153||((n.pay_type??d.pay_type)===2&&n.forma_presencial==='Dinheiro');
+  if(cash&&d.delivery_type!==1&&Number.isSafeInteger(n.a_cobrar)&&n.a_cobrar>0&&!n.aguardando_valor_presencial){
+   parent.append(el('p','Pagamento na entrega: Dinheiro'));
+   const tender=d.change_for;
+   if(Number.isSafeInteger(tender)&&tender>0){
+    parent.append(el('p','Troco para: '+money(tender)));
+    parent.append(el('p',tender>=n.a_cobrar?'Troco a devolver: '+money(tender-n.a_cobrar):'Confira o troco: valor informado abaixo do total a cobrar.'));
+   }
+  }
   if(n.aguardando_valor_presencial)parent.append(el('p','Aguardando o valor que será recebido do entregador.','msg error'));
   for(const warning of n.avisos||[])parent.append(el('p',warning,'msg error'));
   for(const promo of n.promocoes||[])parent.append(el('p','Promoção 99Food · tipo '+(promo.promo_type??'')+(promo.promo_discount!=null?' · desconto '+money(promo.promo_discount):''),'gs-meta'));
