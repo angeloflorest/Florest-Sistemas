@@ -161,6 +161,7 @@ function render() {
 }
 function applyState(next, initial = false) {
   state = next;
+  indexLiveProducts(next.produtos);
   renderUpdate();
   $("login").classList.toggle("hidden", !!state.context);
   $("view-pdv").classList.toggle("hidden", !state.context);
@@ -283,7 +284,6 @@ function askQuantity(p, q = 1) {
   $("weight-add").onclick = action(() => {
     add(p, parse($("weight").value));
     closeModal();
-    focusPayment();
   });
   $("weight").focus();
   $("weight").select();
@@ -301,7 +301,24 @@ function addOrWeigh(p, q = 1) {
 function search(term) {
   return Keyboard.filterProducts(state.produtos, term);
 }
-let liveProducts = [], liveIndex = -1;
+const isBarcode = value => /^\d{8,14}$/.test(value);
+const barcodeKey = value => String(value).replace(/^0+/, "");
+let liveProducts = [], liveIndex = -1, numericSearchTimer;
+let indexedProducts, barcodeIndex = new Map(), productCodeIndex = new Map();
+function indexLiveProducts(products) {
+  if (products === indexedProducts) return;
+  indexedProducts = products;
+  barcodeIndex = new Map();
+  productCodeIndex = new Map();
+  for (const p of products || []) {
+    const key = p.gtin ? barcodeKey(p.gtin) : "";
+    if (key && !barcodeIndex.has(key)) barcodeIndex.set(key, p);
+    for (const code of [p.codigo, p.referencia]) {
+      if (code != null && code !== "" && !productCodeIndex.has(String(code)))
+        productCodeIndex.set(String(code), p);
+    }
+  }
+}
 const liveInput = $("pdv-busca-produto");
 const liveBox = $("pdv-resultados");
 liveInput.setAttribute("role", "combobox");
@@ -310,6 +327,7 @@ liveInput.setAttribute("aria-controls", "pdv-resultados");
 liveInput.setAttribute("aria-expanded", "false");
 liveBox.setAttribute("role", "listbox");
 function hideLiveResults() {
+  clearTimeout(numericSearchTimer);
   liveBox.classList.add("hidden");
   liveInput.setAttribute("aria-expanded", "false");
   liveInput.removeAttribute("aria-activedescendant");
@@ -349,7 +367,17 @@ liveBox.onclick = action((event) => {
   hideLiveResults();
   askQuantity(product, parse($("pdv-qtd").value));
 });
-liveInput.oninput = showLiveResults;
+liveInput.oninput = () => {
+  clearTimeout(numericSearchTimer);
+  const text = liveInput.value.trim();
+  if (!/^\d+$/.test(text)) { showLiveResults(); return; }
+  selected = null;
+  hideLiveResults();
+  // Mantém sugestões para códigos internos curtos digitados manualmente, sem pesquisar a cada tecla do leitor.
+  if (text.length < 8) numericSearchTimer = setTimeout(() => {
+    if (document.activeElement === liveInput && liveInput.value.trim() === text) showLiveResults();
+  }, 180);
+};
 liveInput.onkeydown = action((event) => {
   if (event.key === "Escape" && !liveBox.classList.contains("hidden")) {
     event.preventDefault(); event.stopPropagation(); hideLiveResults(); return;
@@ -360,15 +388,24 @@ liveInput.onkeydown = action((event) => {
     liveIndex = Keyboard.nextIndex(liveIndex, event.key === "ArrowDown" ? 1 : -1, liveProducts.length);
     highlightLive(); return;
   }
-  if (event.key !== "Enter") return;
+  const text = liveInput.value.trim();
+  const scan = isBarcode(text);
+  if (event.key !== "Enter" && !(event.key === "Tab" && !event.shiftKey && scan)) return;
   event.preventDefault(); event.stopPropagation();
   if (event.repeat) return;
-  const text = liveInput.value.trim();
+  clearTimeout(numericSearchTimer);
   if (!text) { productPicker(); return; }
-  const digits = text.replace(/^0+/, "");
-  const barcode = /^\d{8,14}$/.test(text) ? state.produtos.find(p => p.gtin === text || (p.gtin && String(p.gtin).replace(/^0+/, "") === digits)) : null;
-  if (barcode) { hideLiveResults(); addOrWeigh(barcode, parse($("pdv-qtd").value)); return; }
-  const exactCode = state.produtos.find(p => p.codigo === text || String(p.referencia ?? "") === text);
+  const exactCode = productCodeIndex.get(text);
+  if (scan) {
+    const product = barcodeIndex.get(barcodeKey(text)) || exactCode;
+    const q = parse($("pdv-qtd").value);
+    liveInput.value = "";
+    $("pdv-qtd").value = "1";
+    hideLiveResults();
+    if (!product) throw new Error("Código de barras não encontrado: " + text);
+    addOrWeigh(product, q);
+    return;
+  }
   const product = liveProducts[liveIndex < 0 ? 0 : liveIndex] || exactCode || search(text)[0];
   if (!product) throw new Error("Nenhum produto encontrado.");
   hideLiveResults();
@@ -437,6 +474,59 @@ $("pdx-pag-lista").onclick = (e) => {
     render();
   }
 };
+function cashReceived(remaining, initial, confirm) {
+  modal("Receber em dinheiro", `<p>A receber: <b>${brl(remaining / 100)}</b></p>
+    <label for="cash-received">Valor recebido</label>
+    <input id="cash-received" inputmode="decimal" autocomplete="off">
+    <p aria-live="polite">Troco: <b id="cash-change">${brl(0)}</b></p>
+    <button type="button" id="cash-cancel">Cancelar</button>
+    <button type="button" id="cash-confirm" class="primary">Confirmar</button>`);
+  const input = $("cash-received"), button = $("cash-confirm");
+  const centavos = () => {
+    const text = input.value.trim();
+    if (!/^\d+(?:[,.]\d{1,2})?$/.test(text)) return 0;
+    const value = Math.round(Number(text.replace(",", ".")) * 100);
+    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+  };
+  function update() {
+    const paid = centavos();
+    $("cash-change").textContent = brl(Math.max(0, paid - remaining) / 100);
+    button.disabled = !paid;
+  }
+  $("cash-cancel").onclick = closeModal;
+  button.onclick = action(() => {
+    const paid = centavos();
+    if (!paid) return;
+    const now = totals();
+    if (busy || prazo || !cart.length || now.total - now.paid !== remaining)
+      throw new Error("O saldo mudou. Feche a janela e confira a venda.");
+    closeModal();
+    return confirm(paid);
+  });
+  input.value = initial;
+  input.oninput = update;
+  input.onkeydown = e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault(); e.stopPropagation();
+    if (!e.repeat) button.click();
+  };
+  update();
+  input.focus(); input.select();
+}
+function addPdvPayment(forma, valor, remaining, taxas) {
+  payments.push({
+    forma_pagamento: forma,
+    valor: Math.min(valor, remaining) / 100,
+    ...(forma === "Dinheiro" ? {recebido:valor/100} : {}),
+    taxas,
+  });
+  if (valor > remaining)
+    $("pdv-msg").textContent = "Troco: " + brl((valor - remaining) / 100);
+  render();
+  $("pdv-valor-forma").value = ((totals().total-totals().paid)/100).toFixed(2).replace(".",",");
+  if(totals().total>totals().paid)focusPayment();
+  else if(!$("btn-finalizar-venda").disabled)$("btn-finalizar-venda").focus();
+}
 $("pdx-pagto").onclick = action(async (e) => {
   if(escolhendoPagamento)return;
   const b = e.target.closest("button");
@@ -453,27 +543,20 @@ $("pdx-pagto").onclick = action(async (e) => {
   }
   prazo = false;
   if (payments.length >= 10) throw new Error("Limite de 10 pagamentos.");
-  const valor = Math.round(parse($("pdv-valor-forma").value) * 100),
-    remaining = t.total - t.paid;
-  if (!Number.isFinite(valor) || valor <= 0 || !remaining)
+  const amount = $("pdv-valor-forma").value, remaining = t.total - t.paid;
+  if (b.dataset.forma === "Dinheiro" && remaining > 0) {
+    if (!modalOpen) cashReceived(remaining, amount, async valor => addPdvPayment("Dinheiro", valor, remaining, await Taxas.preparar(state.context.taxas_pagamento, "Dinheiro", perguntarBandeira)));
+    return;
+  }
+  const valor = Math.round(parse(amount) * 100);
+  if (!Number.isFinite(valor) || valor <= 0 || remaining <= 0)
     throw new Error("Informe um valor válido.");
-  if (valor > remaining && b.dataset.forma !== "Dinheiro")
+  if (valor > remaining)
     throw new Error("O valor excede o restante da venda.");
   let taxas;
   escolhendoPagamento=true;
   try{taxas=await Taxas.preparar(state.context.taxas_pagamento,b.dataset.forma,perguntarBandeira);}finally{escolhendoPagamento=false;}
-  payments.push({
-    forma_pagamento: b.dataset.forma,
-    valor: Math.min(valor, remaining) / 100,
-    ...(b.dataset.forma === "Dinheiro" ? {recebido:valor/100} : {}),
-    taxas,
-  });
-  if (valor > remaining)
-    $("pdv-msg").textContent = "Troco: " + brl((valor - remaining) / 100);
-  render();
-  $("pdv-valor-forma").value = ((totals().total-totals().paid)/100).toFixed(2).replace(".",",");
-  if(totals().total>totals().paid)focusPayment();
-  else if(!$("btn-finalizar-venda").disabled)$("btn-finalizar-venda").focus();
+  addPdvPayment(b.dataset.forma, valor, remaining, taxas);
 });
 function clientPicker() {
   modal(

@@ -3458,6 +3458,20 @@
       </div>
 
       <!-- Modal: Pesquisa de produtos (F9) — busca paginada; ao escolher, adiciona ao cupom e fecha -->
+      <div id="pdx-modal-dinheiro" class="pdx-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pdx-dinheiro-titulo">
+        <div class="pdx-card">
+          <div class="pdx-card-head"><h3 id="pdx-dinheiro-titulo">Receber em dinheiro</h3></div>
+          <p>A receber: <b id="pdx-dinheiro-saldo"></b></p>
+          <label class="pdx-rotulo" for="pdx-dinheiro-recebido">Valor recebido</label>
+          <input type="text" inputmode="decimal" class="pdx-input" id="pdx-dinheiro-recebido" autocomplete="off">
+          <p aria-live="polite">Troco: <b id="pdx-dinheiro-troco"></b></p>
+          <div class="pdx-add-botoes">
+            <button type="button" class="pdx-btn pdx-btn-cinza" id="pdx-dinheiro-cancelar">CANCELAR</button>
+            <button type="button" class="pdx-btn pdx-btn-amarelo" id="pdx-dinheiro-confirmar">CONFIRMAR</button>
+          </div>
+        </div>
+      </div>
+
       <div id="pdx-modal-pesq" class="pdx-modal pdx-modal-alto hidden">
         <div class="pdx-card pdx-card-pesq" role="dialog" aria-modal="true" aria-labelledby="pdx-pesq-titulo">
           <div class="pdx-card-head">
@@ -12060,6 +12074,11 @@ const PDV_FORMA_ROTULO = { 'Pix': 'PIX' }; // texto exibido na lista; o valor en
 
 const pdvEhCodigoDeBarras = (t) => /^\d{8,14}$/.test(t);
 
+function focarCampoPdvSeLivre(){
+  const input = $('pdv-busca-produto');
+  if(document.activeElement === document.body || document.activeElement === input) focarCampoPdv();
+}
+
 function focarCampoPdv(){
   setTimeout(() => {
     if($('view-pdv').classList.contains('hidden')) return;
@@ -12547,7 +12566,10 @@ async function processarFilaPdv(){
 async function resolverEAdicionarPdv(texto, qtd){
   const produto = await buscarProdutoPorCodigo(texto);
   if(produto){
-    if(pdvAdicionarOuPedirGranel(produto, qtd)) mostrarUltimoLidoPdv(produto);
+    if(pdvAdicionarOuPedirGranel(produto, qtd)){
+      mostrarUltimoLidoPdv(produto);
+      focarCampoPdvSeLivre();
+    }
     return;
   }
 
@@ -12576,6 +12598,7 @@ async function resolverEAdicionarPdv(texto, qtd){
 
 // ----- eventos do campo de leitura / busca -----
 async function executarBuscaPdv(termo, seq){
+  if(seq !== pdvBuscaSeq) return; // não faz consulta de prefixo já substituído pelo código completo
   try {
     const res = await pdvBuscarPagina(termo, 0);
     if(seq !== pdvBuscaSeq) return; // o operador já digitou/bipou outra coisa
@@ -12587,6 +12610,7 @@ async function executarBuscaPdv(termo, seq){
   }
 }
 const executarBuscaPdvComAtraso = debounce(executarBuscaPdv, 180);
+const executarBuscaNumericaPdvComAtraso = debounce(executarBuscaPdv, 280);
 
 $('pdv-busca-produto').addEventListener('input', (e) => {
   const termo = e.target.value.trim();
@@ -12600,7 +12624,11 @@ $('pdv-busca-produto').addEventListener('input', (e) => {
     renderResultadosPdv();
     return;
   }
-  executarBuscaPdvComAtraso(termo, seq);
+  if(/^\d+$/.test(termo)){
+    pdvResultadosAtuais = [];
+    renderResultadosPdv();
+    executarBuscaNumericaPdvComAtraso(termo, seq);
+  } else executarBuscaPdvComAtraso(termo, seq);
 });
 
 $('pdv-busca-produto').addEventListener('keydown', (e) => {
@@ -12883,8 +12911,50 @@ function atualizarPainelPagamentoPdv(){
     : restante === 0 && pdvPagamentos.length > 0));
 }
 
-// Clique numa forma = adiciona um pagamento com o valor do campo.
-function pdvAdicionarPagamento(forma){
+let pdvDinheiroSaldo = 0;
+function pdvAtualizarTroco(){
+  const pago = pdvParseValorCentavos($('pdx-dinheiro-recebido').value);
+  $('pdx-dinheiro-troco').textContent = pdvCentavosParaReais(Math.max(0, (pago || 0) - pdvDinheiroSaldo));
+  $('pdx-dinheiro-confirmar').disabled = !(pago > 0);
+}
+function pdvAbrirDinheiro(saldo){
+  pdvDinheiroSaldo = saldo;
+  $('pdx-dinheiro-saldo').textContent = pdvCentavosParaReais(saldo);
+  const input = $('pdx-dinheiro-recebido');
+  input.value = $('pdv-valor-forma').value;
+  pdvAtualizarTroco();
+  $('pdx-modal-dinheiro').classList.remove('hidden');
+  input.focus(); input.select();
+}
+function pdvFecharDinheiro(){
+  $('pdx-modal-dinheiro').classList.add('hidden');
+  pdvDinheiroSaldo = 0;
+}
+function pdvCancelarDinheiro(){
+  pdvFecharDinheiro();
+  const botao = document.querySelector('#pdx-pagto [data-forma="Dinheiro"]');
+  if(botao && !botao.disabled) botao.focus();
+  else focarCampoPdv();
+}
+function pdvConfirmarDinheiro(){
+  if($('pdx-modal-dinheiro').classList.contains('hidden')) return;
+  const pago = pdvParseValorCentavos($('pdx-dinheiro-recebido').value);
+  if(!(pago > 0)) return;
+  const saldo = pdvDinheiroSaldo;
+  pdvFecharDinheiro();
+  pdvAdicionarPagamento('Dinheiro', pago, saldo);
+}
+$('pdx-dinheiro-recebido').addEventListener('input', pdvAtualizarTroco);
+$('pdx-dinheiro-recebido').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  e.preventDefault(); e.stopPropagation();
+  if(!e.repeat) pdvConfirmarDinheiro();
+});
+$('pdx-dinheiro-cancelar').addEventListener('click', pdvCancelarDinheiro);
+$('pdx-dinheiro-confirmar').addEventListener('click', pdvConfirmarDinheiro);
+
+// Clique em Dinheiro confirma o valor recebido antes de lançar; outras formas continuam iguais.
+function pdvAdicionarPagamento(forma, recebido, saldoEsperado){
   if(pdvNotaPrazo || pdvFinalizando) return;
   pdvErroPagamento('');
   if(pdvCarrinho.length === 0) return;
@@ -12901,7 +12971,12 @@ function pdvAdicionarPagamento(forma){
   }
 
   const campo = $('pdv-valor-forma');
-  const centavos = pdvParseValorCentavos(campo.value);
+  if(forma === 'Dinheiro' && recebido === undefined){ pdvAbrirDinheiro(restante); return; }
+  if(forma === 'Dinheiro' && restante !== saldoEsperado){
+    pdvErroPagamento('O saldo mudou. Confira a venda e informe o valor novamente.');
+    return;
+  }
+  const centavos = forma === 'Dinheiro' ? Math.min(recebido, restante) : pdvParseValorCentavos(campo.value);
   if(centavos === null){
     pdvErroPagamento('Informe um valor válido, com no máximo duas casas decimais (ex.: 15,00).');
     campo.focus(); campo.select();
@@ -12919,7 +12994,8 @@ function pdvAdicionarPagamento(forma){
   }
 
   pdvPagamentos.push({ forma, centavos });
-  atualizarPainelPagamentoPdv();   // lista, Restante e campo preenchido de novo com o restante
+  atualizarPainelPagamentoPdv();
+  if(forma === 'Dinheiro' && recebido > restante) pdvErroPagamento('Troco: ' + pdvCentavosParaReais(recebido - restante));   // lista, Restante e campo preenchido de novo com o restante
   if(totalAgora - pdvSomaPagamentos() > 0){
     campo.focus(); campo.select();
   } else {
@@ -13387,7 +13463,10 @@ function pdxConfirmarAdicionar(){
     $('pdx-add-qtd').focus(); $('pdx-add-qtd').select();
     return;
   }
-  if(adicionarProdutoAoCarrinho(p, q)) mostrarUltimoLidoPdv(p);
+  if(adicionarProdutoAoCarrinho(p, q)){
+    mostrarUltimoLidoPdv(p);
+    limparCampoPdv();
+  }
   pdxFecharTudo();          // fecha o modal e a tela do atalho → volta à tela principal
   focarCampoPdv();          // foco imediato no CÓDIGO DE BARRAS
 }
@@ -13505,6 +13584,7 @@ document.addEventListener('keydown', (e) => {
   if(document.querySelector('#dialog-cupom-pos-venda[open], .modal-overlay:not(.hidden), .imp-overlay')) return;
 
   if(e.key === 'Escape'){
+    if(pdxAberto('pdx-modal-dinheiro')){ e.preventDefault(); pdvCancelarDinheiro(); return; }
     if(pdxAberto('pdx-modal-config')){ pdxCfgFechar(); }
     else if(pdxAberto('pdx-modal-cliente')){ $('pdx-modal-cliente').classList.add('hidden'); }
     else if(pdxAberto('pdx-modal-add')){ $('pdx-modal-add').classList.add('hidden'); pdxProdAtual = null; }
@@ -13710,7 +13790,10 @@ function pdxPesqSelecionar(produto){
   const qtd = lerQtdPdv();
   const ok = pdvAdicionarOuPedirGranel(produto, qtd);
   $('pdv-qtd').value = 1;
-  if(ok) mostrarUltimoLidoPdv(produto);
+  if(ok){
+    mostrarUltimoLidoPdv(produto);
+    limparCampoPdv();
+  }
   focarCampoPdv();
 }
 
