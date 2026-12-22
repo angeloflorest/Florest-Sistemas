@@ -161,6 +161,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    if(order.revisao_motivo)card.append(el('p',order.revisao_motivo,'msg error'));for(const job of order.impressao||[])card.append(el('p','Impressão: '+job.status+(job.erro?' · '+job.erro:''),'gs-meta'));
    if(order.ultimo_erro)card.append(el('p',order.ultimo_erro,'msg error'));
    const pending=(order.comandos||[]).some(c=>['pendente','enviando','enviado','incerto'].includes(c.estado));
+   if(platformDelivery(order)&&!finished(order)&&order.ultimo_erro)card.append(el('p','Falha na atualização. Confira o pedido na 99Food antes de agir.','gs-meta'));
    if(pending)card.append(el('p','Aguardando confirmação da 99Food. Consulte o histórico da integração.','gs-meta'));
    if(!closed&&!pending&&!order.ultimo_erro?.includes('12004')){
     if(s===100||(!s&&order.estado==='recebido'))button(actions,'Confirmar pedido',()=>send(order,'confirmar')).style.cssText='font-size:16px;min-height:44px';
@@ -214,6 +215,6 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
  try{await refresh()}catch(e){if(active())notify(e.message||'Não foi possível carregar os pedidos da 99Food.')}finally{initialRender=false}
  // Atualiza somente a lista local; não consulta a API da 99Food a cada tela.
  let syncAlert;
- async function poll(){if(!active())return;if(!busy&&!document.hidden&&!(sharedGrid?root:section).querySelector('details[open]'))try{await refresh();syncAlert?.remove()}catch{if(active()){syncAlert??=el('p','Falha ao atualizar a 99Food. Confira o status na plataforma.','gs-meta');syncAlert.setAttribute('role','alert');root.prepend(syncAlert)}}if(active())setTimeout(poll,15000)}
+ async function poll(){if(!active())return;if(!previewOpen&&!busy&&!document.hidden&&!(sharedGrid?root:section).querySelector('details[open]'))try{await refresh();syncAlert?.remove()}catch{if(active()){syncAlert??=el('p','Falha ao atualizar a 99Food. Confira o status na plataforma.','gs-meta');syncAlert.setAttribute('role','alert');root.prepend(syncAlert)}}if(active())setTimeout(poll,15000)}
  setTimeout(poll,15000);
 }
