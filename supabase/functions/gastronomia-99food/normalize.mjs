@@ -23,11 +23,13 @@ export function normalizeOrder(d){
  if(!Array.isArray(d.order_items)||!d.order_items.length||d.order_items.length>200)throw Error('Lista de produtos inválida.');
  for(const raw of d.order_items)lines.push(item(raw));
  if(lines.reduce((sum,i)=>sum+i.total,0)!==subtotal)warnings.push('A soma dos itens difere do subtotal informado pela 99Food.');
- const pos=[154,262,263,264].includes(d.pay_channel)||d.pay_type===3,offline=d.pay_channel===153||pos||d.pay_type===2,platform=d.delivery_type===1;
+ const pos=[154,262,263,264].includes(d.pay_channel)||d.pay_type===3,platform=d.delivery_type===1;
+ // A 99Food recebe do cliente e repassa à loja mesmo no pagamento em dinheiro.
+ const offline=!platform&&(d.pay_channel===153||pos||d.pay_type===2);
  if(![1,2,3,4,5,6].includes(d.pay_type))warnings.push('Forma de pagamento desconhecida: confira o recebimento.');
- const rawDue=platform?prices.shop_paid_money:prices.customer_need_paying_money;
+ const rawDue=prices.customer_need_paying_money;
  const pendingCash=offline&&rawDue==null;
- const due=offline?cent(rawDue,platform?'shop_paid_money':'customer_need_paying_money',true):0;
+ const due=offline?cent(rawDue,'customer_need_paying_money',true):0;
  const companyOffline=Math.min(due,total),offlineFee=Math.max(0,due-companyOffline),online=pendingCash?0:Math.max(0,total-companyOffline);
  if(p.reembolso||p.cancelamento_parcial)warnings.push('Pedido com reembolso/cancelamento parcial: conciliação necessária.');
  const address=d.receive_address??{},name=address.name||[address.first_name,address.last_name].filter(Boolean).join(' ')||'Cliente 99Food';
