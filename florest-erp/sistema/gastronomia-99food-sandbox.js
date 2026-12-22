@@ -54,7 +54,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   if(ul.childElementCount)parent.append(ul);
  }
  function print(order){const d=order.detalhe??{},dialog=el('dialog'),article=el('article'),printKey=crypto.randomUUID();article.style.cssText='max-width:32rem;line-height:1.35';article.append(el('h2','99Food #'+(order.order_index??'—')+(order.ambiente==='producao'?'':' · TESTE')));overview(article,order);finance(article,order);dialog.append(article);button(dialog,'Imprimir',async()=>{const r=await call('imprimir',{order_id:order.order_id,chave:printKey,ambiente:order.ambiente??'teste'});if(r.erro)throw Error(r.erro);notify('Vias enviadas ao Print Agent. Confira a confirmação da impressora.');dialog.close();dialog.remove()});button(dialog,'Fechar',()=>{dialog.close();dialog.remove()});document.body.append(dialog);dialog.showModal()}
- function finance(parent,order){
+ function finance(parent,order,extra=parent){
   let n=order.normalizado;try{if(!n||order.detalhe?.delivery_type===1)n=normalizeOrder(order.detalhe??{})}catch{}
   if(!n){if(order.detalhe?.price)parent.append(el('p','Total informado pela 99Food: '+money(order.detalhe.price.real_pay_price)));return}
   const labels={itens:'Subtotal dos itens',subsidio_loja:'Promoção custeada pela loja',entrega_original:'Entrega antes dos descontos',desconto_itens:'Desconto dos itens',entrega:'Entrega',desconto_entrega:'Desconto da entrega',servico:'Taxa de serviço',pedido_minimo:'Taxa de pedido mínimo',complemento_minimo:'Complemento do pedido mínimo',gorjeta:'Gorjeta',cupom:'Cupom informado (já incluído nos descontos)',reembolso:'Reembolso',cancelamento_parcial:'Ajuste por cancelamento parcial',total_cliente:'Total do cliente',total_loja:'Valor informado para a loja'};
@@ -93,7 +93,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   if(!platformDelivery&&n.aguardando_valor_presencial)parent.append(el('p','Aguardando o valor da cobrança presencial da loja.','msg error'));
   for(const warning of n.avisos||[])parent.append(el('p',warning,'msg error'));
   for(const promo of n.promocoes||[])details.append(el('p','Promoção 99Food · tipo '+(promo.promo_type??'')+(promo.promo_discount!=null?' · desconto '+money(promo.promo_discount):''),'gs-meta'));
-  parent.append(details);
+  extra.append(details);
  }
  async function refresh(){
   const received=await list();if(!active())return;const opened=root.querySelector('.gs-99food-dialog[open]'),openId=opened?.dataset.pedido,scroll=opened?.querySelector('.gs-ifood-dialog-body')?.scrollTop||0;if(opened?.dataset.editing==='true')return;if(sharedGrid){for(const node of managed)node.remove();managed=[]}else orders.replaceChildren();
@@ -106,8 +106,15 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    if(!sharedGrid)card.append(el('h4','99Food #'+(order.order_index??'—')));
    card.append(el('div',formatter.format(new Date(order.recebido_em)),'gs-meta'));
    if(s===100){const seconds=Math.max(0,300-Math.floor((Date.now()-(Number(d.create_time)*1000||Date.parse(order.recebido_em)))/1000));card.append(el('p',seconds?'Confirme em até '+Math.ceil(seconds/60)+' minuto(s).':'Prazo de confirmação pode ter encerrado; consulte a 99Food.','gs-meta'))}
-   overview(card,order);
-   finance(card,order);if(order.revisao_motivo)card.append(el('p',order.revisao_motivo,'msg error'));for(const job of order.impressao||[])card.append(el('p','Impressão: '+job.status+(job.erro?' · '+job.erro:''),'gs-meta'));
+   const sale=el('section'),footer=el('footer');
+   sale.style.cssText='font-size:13px;line-height:1.35;overflow-wrap:anywhere';
+   footer.style.cssText='display:grid;gap:0;border-top:1px solid #dedede;margin-top:4px;font-size:12px';
+   card.style.cssText='gap:6px;padding:12px;font-size:13px;line-height:1.35';
+   card.append(sale);
+   overview(sale,order);
+   finance(sale,order,footer);
+   for(const line of sale.querySelectorAll('li ul,li strong:not(:first-child)'))line.style.fontSize='12px';
+   if(order.revisao_motivo)card.append(el('p',order.revisao_motivo,'msg error'));for(const job of order.impressao||[])card.append(el('p','Impressão: '+job.status+(job.erro?' · '+job.erro:''),'gs-meta'));
    if(order.ultimo_erro)card.append(el('p',order.ultimo_erro,'msg error'));
    const pending=(order.comandos||[]).some(c=>['pendente','enviando','enviado','incerto'].includes(c.estado));
    if(pending)card.append(el('p','Aguardando confirmação da 99Food. Consulte o histórico da integração.','gs-meta'));
@@ -134,14 +141,20 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
      });
     });
     if([400,500].includes(s)&&self&&!pickup){button(actions,'Informar entrega realizada',()=>send(order,'entregue'));actionForm(card,'Concluir com código do cliente',form=>{const code=field(form,'Código de quatro dígitos');code.required=true;code.pattern='[0-9]{4}';code.inputMode='numeric';code.maxLength=4;submit(form,'Validar código e concluir',()=>send(order,'concluir',{codigo:code.value}))})}
-    if(canCancel)actionForm(card,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
+    if(canCancel)actionForm(footer,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
    }
     if(canCancel&&!pending)for(const event of (order.eventos||[]).filter(e=>e.dados&&['orderCancelApply','orderRefundApply'].includes(e.tipo))){const req=event.dados,refund=event.tipo==='orderRefundApply';actionForm(card,(refund?'Pedido de reembolso':'Solicitação de cancelamento')+' · '+(req.apply_reason||''),form=>{const decision=field(form,'Resposta',[['true','Aceitar solicitação'],['false','Recusar solicitação']]),options=refund?(req.base_reason_list||[]).map(r=>[r.base_reason_id,r.base_reason]):(req.reason_list||[]).map(r=>[r.reason,r.reason]),reason=field(form,'Motivo para recusar',options);submit(form,'Enviar resposta',()=>send(order,refund?'responder_reembolso':'responder_cancelamento',{apply_id:String(req.apply_id),concordar:decision.value==='true',motivo:refund?'':reason.value,motivo_id:refund?reason.value:undefined}))})}
    if(d.delivery_type!==1&&canReceive&&order.ambiente==='producao'&&order.atendimento_id&&!order.recebimento_confirmado&&order.normalizado?.a_cobrar>0)actionForm(card,'Confirmar recebimento presencial',form=>{const method=field(form,'Forma recebida',[['Dinheiro','Dinheiro'],['Pix','Pix'],['Cartão de Débito','Cartão de Débito'],['Cartão de Crédito','Cartão de Crédito']]),proof=field(form,'Confirmo que o valor foi efetivamente recebido');proof.type='checkbox';proof.required=true;form.append(el('p','Valor: '+money(order.normalizado.a_cobrar)));submit(form,'Registrar recebimento',()=>send(order,'receber',{forma:method.value,valor:order.normalizado.a_cobrar/100,confirmado:proof.checked}))});
-   button(actions,'Imprimir conferência',()=>print(order));card.append(actions);
+   button(actions,'Imprimir conferência',()=>print(order)).style.fontSize='12px';card.append(actions);
    const history=el('details');history.append(el('summary','Histórico da integração'),el('p','ID 99Food: '+order.order_id,'gs-meta'));
    for(const c of order.comandos||[])history.append(el('p',`${c.acao}: ${c.estado}${c.erro?' · '+c.erro:''}${c.request_id?' · protocolo '+c.request_id:''}`));
-   for(const e of order.eventos||[])history.append(el('p',e.tipo+' · '+formatter.format(new Date(e.recebido_em))));card.append(history);
+   for(const e of order.eventos||[])history.append(el('p',e.tipo+' · '+formatter.format(new Date(e.recebido_em))));footer.prepend(history);
+   for(const box of footer.children){
+    box.style.cssText='margin:0;padding:0;border:0;background:none;font-size:12px';
+    box.querySelector('summary').style.cssText='font-size:12px;font-weight:500;cursor:pointer;line-height:1.4;padding:6px 0';
+    for(const p of box.querySelectorAll('p'))p.style.cssText='margin:3px 0;font-size:12px;overflow-wrap:anywhere';
+   }
+   card.append(footer);
    if(sharedGrid){
     const compact=el('article','','gs-card gs-order gs-order--99food'),preview=el('div','','gs-order-preview'),customer=customerName(d.receive_address)||'Cliente 99Food';
     compact.append(el('div','99Food','gs-order-channel gs-order-channel--99food'),preview);
