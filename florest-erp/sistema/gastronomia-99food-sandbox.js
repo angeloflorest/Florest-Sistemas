@@ -53,7 +53,44 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   }
   if(ul.childElementCount)parent.append(ul);
  }
- function print(order){const d=order.detalhe??{},dialog=el('dialog'),article=el('article'),printKey=crypto.randomUUID();article.style.cssText='max-width:32rem;line-height:1.35';article.append(el('h2','99Food #'+(order.order_index??'—')+(order.ambiente==='producao'?'':' · TESTE')));overview(article,order);finance(article,order);dialog.append(article);button(dialog,'Imprimir',async()=>{const r=await call('imprimir',{order_id:order.order_id,chave:printKey,ambiente:order.ambiente??'teste'});if(r.erro)throw Error(r.erro);notify('Vias enviadas ao Print Agent. Confira a confirmação da impressora.');dialog.close();dialog.remove()});button(dialog,'Fechar',()=>{dialog.close();dialog.remove()});document.body.append(dialog);dialog.showModal()}
+ let previewOpen=false;
+ function print(order){
+  if(previewOpen)return;
+  const dialog=el('dialog',undefined,'gs99-proof'),article=el('article'),printKey=crypto.randomUUID();
+  const style=el('style',`
+   dialog.gs99-proof[open]{display:flex;flex-direction:column;width:min(34rem,92vw);max-height:90dvh;padding:0;border:0;border-radius:16px;background:white;color:#102b46;box-shadow:0 16px 64px #041e3966;font:16px/1.45 system-ui;overflow:hidden}
+   .gs99-proof::backdrop{background:#061e3866}
+   .gs99-proof h2{margin:0;padding:14px 20px;background:#102e50;color:white;font-size:19px}
+   .gs99-proof article{overflow:auto;padding:16px 20px;overflow-wrap:anywhere}
+   .gs99-proof .proof-actions{padding:12px 18px;display:grid;gap:8px;justify-items:center;border-top:1px solid #d6e0eb;background:#f5f8fc}
+   .gs99-proof button{width:min(100%,260px);min-height:40px;border-radius:9px;border:1px solid #91aac3;color:#102e50;background:white;font:600 15px system-ui;cursor:pointer}
+   .gs99-proof button:first-of-type{background:#0759ac;color:white;border-color:#0759ac}
+   .gs99-proof button:hover{filter:brightness(.93)}
+   .gs99-proof button:focus-visible{outline:3px solid #efad09;outline-offset:2px}
+   .gs99-proof button:disabled{opacity:.65;cursor:default}
+   .gs99-proof [role=status]{font-size:14px;text-align:center}
+   .gs99-proof [role=status]:empty{display:none}
+  `);
+  const title=el('h2','99Food #'+(order.order_index??'—')+(order.ambiente==='producao'?'':' · TESTE'));
+  dialog.setAttribute('aria-label','Conferência '+title.textContent);
+  overview(article,order);finance(article,order);
+  const controls=el('div','','proof-actions'),status=el('div'),sendPrint=el('button','Imprimir'),close=el('button','Fechar');
+  status.setAttribute('role','status');sendPrint.type=close.type='button';
+  sendPrint.onclick=async()=>{
+   if(sendPrint.disabled)return;
+   sendPrint.disabled=true;status.textContent='Enviando para impressão…';
+   try{
+    if(!active()||!invoke)throw Error('Impressão indisponível. Reabra o pedido.');
+    const r=await call('imprimir',{order_id:order.order_id,chave:printKey,ambiente:order.ambiente??'teste'});
+    if(r.erro)throw Error(r.erro);
+    status.textContent='Enviado ao Print Agent. Confira a impressora.';
+   }catch(e){status.textContent=e.message||'Falha ao enviar para impressão.';sendPrint.disabled=false}
+  };
+  dialog.oncancel=e=>e.preventDefault();
+  close.onclick=()=>{dialog.close();dialog.remove();previewOpen=false};
+  controls.append(status,sendPrint,close);dialog.append(style,title,article,controls);
+  document.body.append(dialog);dialog.showModal();previewOpen=true;
+ }
  function finance(parent,order,extra=parent){
   let n=order.normalizado;try{if(!n||order.detalhe?.delivery_type===1)n=normalizeOrder(order.detalhe??{})}catch{}
   if(!n){if(order.detalhe?.price)parent.append(el('p','Total informado pela 99Food: '+money(order.detalhe.price.real_pay_price)));return}
@@ -96,7 +133,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   extra.append(details);
  }
  async function refresh(){
-  const received=await list();if(!active())return;const opened=root.querySelector('.gs-99food-dialog[open]'),openId=opened?.dataset.pedido,scroll=opened?.querySelector('.gs-ifood-dialog-body')?.scrollTop||0;if(opened?.dataset.editing==='true')return;if(sharedGrid){for(const node of managed)node.remove();managed=[]}else orders.replaceChildren();
+  if(previewOpen)return;const received=await list();if(!active()||previewOpen)return;const opened=root.querySelector('.gs-99food-dialog[open]'),openId=opened?.dataset.pedido,scroll=opened?.querySelector('.gs-ifood-dialog-body')?.scrollTop||0;if(opened?.dataset.editing==='true')return;if(sharedGrid){for(const node of managed)node.remove();managed=[]}else orders.replaceChildren();
   const missing=received.filter(unavailable);diagnostics.hidden=!missing.length;diagnosticTitle.textContent='Registros sem consulta na 99Food ('+missing.length+')';diagnosticBody.replaceChildren(el('p','Estes registros retornaram código 12004 e ficam separados dos pedidos em aberto. O histórico foi preservado.','gs-meta'));for(const o of missing)diagnosticBody.append(el('p','Pedido #'+(o.order_index??'—')+' · ID '+o.order_id+' · '+formatter.format(new Date(o.recebido_em))+' · Não disponível para consulta na 99Food.','gs-meta'));
   const visible=received.filter(o=>!unavailable(o)&&(!day||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Number(o.detalhe?.create_time)*1000||o.recebido_em))===day)).filter(o=>closed?(o.status_99food===600||o.status_99food>=900):!(o.status_99food===600||o.status_99food>=900));
   onCount(visible.length);
@@ -106,7 +143,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    if(!sharedGrid)card.append(el('h4','99Food #'+(order.order_index??'—')));
    card.append(el('div',formatter.format(new Date(order.recebido_em)),'gs-meta'));
    if(s===100){const seconds=Math.max(0,300-Math.floor((Date.now()-(Number(d.create_time)*1000||Date.parse(order.recebido_em)))/1000));card.append(el('p',seconds?'Confirme em até '+Math.ceil(seconds/60)+' minuto(s).':'Prazo de confirmação pode ter encerrado; consulte a 99Food.','gs-meta'))}
-   const sale=el('section'),footer=el('footer');
+   const sale=el('section'),footer=el('footer'),cancelSlot=el('div');
    sale.style.cssText='font-size:13px;line-height:1.35;overflow-wrap:anywhere';
    footer.style.cssText='display:grid;gap:0;border-top:1px solid #dedede;margin-top:4px;font-size:12px';
    card.style.cssText='gap:6px;padding:12px;font-size:13px;line-height:1.35';
@@ -119,7 +156,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
    const pending=(order.comandos||[]).some(c=>['pendente','enviando','enviado','incerto'].includes(c.estado));
    if(pending)card.append(el('p','Aguardando confirmação da 99Food. Consulte o histórico da integração.','gs-meta'));
    if(!closed&&!pending&&!order.ultimo_erro?.includes('12004')){
-    if(s===100||(!s&&order.estado==='recebido'))button(actions,'Confirmar pedido',()=>send(order,'confirmar'));
+    if(s===100||(!s&&order.estado==='recebido'))button(actions,'Confirmar pedido',()=>send(order,'confirmar')).style.cssText='font-size:16px;min-height:44px';
     if(s===200&&!order.pronto){
      const step=el('div','','gs-actions');
      button(step,'Pedido pronto',()=>send(order,'pronto'));
@@ -141,17 +178,18 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
      });
     });
     if([400,500].includes(s)&&self&&!pickup){button(actions,'Informar entrega realizada',()=>send(order,'entregue'));actionForm(card,'Concluir com código do cliente',form=>{const code=field(form,'Código de quatro dígitos');code.required=true;code.pattern='[0-9]{4}';code.inputMode='numeric';code.maxLength=4;submit(form,'Validar código e concluir',()=>send(order,'concluir',{codigo:code.value}))})}
-    if(canCancel)actionForm(footer,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
+    if(canCancel)actionForm(cancelSlot,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
    }
     if(canCancel&&!pending)for(const event of (order.eventos||[]).filter(e=>e.dados&&['orderCancelApply','orderRefundApply'].includes(e.tipo))){const req=event.dados,refund=event.tipo==='orderRefundApply';actionForm(card,(refund?'Pedido de reembolso':'Solicitação de cancelamento')+' · '+(req.apply_reason||''),form=>{const decision=field(form,'Resposta',[['true','Aceitar solicitação'],['false','Recusar solicitação']]),options=refund?(req.base_reason_list||[]).map(r=>[r.base_reason_id,r.base_reason]):(req.reason_list||[]).map(r=>[r.reason,r.reason]),reason=field(form,'Motivo para recusar',options);submit(form,'Enviar resposta',()=>send(order,refund?'responder_reembolso':'responder_cancelamento',{apply_id:String(req.apply_id),concordar:decision.value==='true',motivo:refund?'':reason.value,motivo_id:refund?reason.value:undefined}))})}
    if(d.delivery_type!==1&&canReceive&&order.ambiente==='producao'&&order.atendimento_id&&!order.recebimento_confirmado&&order.normalizado?.a_cobrar>0)actionForm(card,'Confirmar recebimento presencial',form=>{const method=field(form,'Forma recebida',[['Dinheiro','Dinheiro'],['Pix','Pix'],['Cartão de Débito','Cartão de Débito'],['Cartão de Crédito','Cartão de Crédito']]),proof=field(form,'Confirmo que o valor foi efetivamente recebido');proof.type='checkbox';proof.required=true;form.append(el('p','Valor: '+money(order.normalizado.a_cobrar)));submit(form,'Registrar recebimento',()=>send(order,'receber',{forma:method.value,valor:order.normalizado.a_cobrar/100,confirmado:proof.checked}))});
    button(actions,'Imprimir conferência',()=>print(order)).style.fontSize='12px';card.append(actions);
    const history=el('details');history.append(el('summary','Histórico da integração'),el('p','ID 99Food: '+order.order_id,'gs-meta'));
    for(const c of order.comandos||[])history.append(el('p',`${c.acao}: ${c.estado}${c.erro?' · '+c.erro:''}${c.request_id?' · protocolo '+c.request_id:''}`));
-   for(const e of order.eventos||[])history.append(el('p',e.tipo+' · '+formatter.format(new Date(e.recebido_em))));footer.prepend(history);
+   for(const e of order.eventos||[])history.append(el('p',e.tipo+' · '+formatter.format(new Date(e.recebido_em))));const cancelBox=cancelSlot.firstElementChild;footer.prepend(history);if(cancelBox)footer.prepend(cancelBox);
    for(const box of footer.children){
     box.style.cssText='margin:0;padding:0;border:0;background:none;font-size:12px';
     box.querySelector('summary').style.cssText='font-size:12px;font-weight:500;cursor:pointer;line-height:1.4;padding:6px 0';
+    if(box===cancelBox)box.querySelector('summary').style.cssText='cursor:pointer;font-size:14px;font-weight:600;line-height:18px;padding:8px 10px;margin:4px 0;border:1px solid #efbaba;border-radius:8px;color:#992626;background:#fff5f5';
     for(const p of box.querySelectorAll('p'))p.style.cssText='margin:3px 0;font-size:12px;overflow-wrap:anywhere';
    }
    card.append(footer);
