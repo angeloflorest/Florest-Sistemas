@@ -1,4 +1,4 @@
-import {normalizeOrder} from './99food/normalize.mjs';
+import {normalizeOrder} from './99food/normalize.mjs?v=repasse99';
 const labels={100:'Novo · aguardando confirmação',200:'Confirmado',400:'Despachado · em entrega',500:'Entregador no endereço',600:'Concluído'};
 const stateLabel=order=>order.status_99food>=900?(order.status_99food===922?'Cancelado · prazo de confirmação expirado (922)':'Cancelado · '+order.status_99food):(labels[order.status_99food]||(order.estado==='aceito'?'Aceito na 99Food':'Recebido · aguardando consulta'));
 const unavailable=order=>order.status_99food==null&&/12004/.test(order.ultimo_erro||'');
@@ -30,14 +30,14 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
  function items(parent,lines,depth=0){if(depth>8)return;const ul=el('ul');for(const line of (Array.isArray(lines)?lines:[]).slice(0,200)){const li=el('li',`${line.amount??1} × ${line.name||'Item'} · ${money(line.total_price)}`);if(line.remark)li.append(el('p',line.remark));if(line.sub_item_list?.length)items(li,line.sub_item_list,depth+1);ul.append(li)}parent.append(ul)}
  function print(order){const d=order.detalhe??{},dialog=el('dialog'),article=el('article'),printKey=crypto.randomUUID();article.append(el('h2',order.ambiente==='producao'?'99Food · PEDIDO':'99Food · PEDIDO DE TESTE'),el('p','#'+(order.order_index??'')+' · '+order.order_id),el('p',stateLabel(order)),el('p',d.receive_address?.name||'Cliente'),el('p',d.receive_address?.poi_address||''));items(article,d.order_items);finance(article,order);dialog.append(article);button(dialog,'Imprimir',async()=>{const r=await call('imprimir',{order_id:order.order_id,chave:printKey,ambiente:order.ambiente??'teste'});if(r.erro)throw Error(r.erro);notify('Vias enviadas ao Print Agent. Confira a confirmação da impressora.');dialog.close();dialog.remove()});button(dialog,'Fechar',()=>{dialog.close();dialog.remove()});document.body.append(dialog);dialog.showModal()}
  function finance(parent,order){
-  let n=order.normalizado;try{n??=normalizeOrder(order.detalhe??{})}catch{}
+  let n=order.normalizado;try{if(!n||order.detalhe?.delivery_type===1)n=normalizeOrder(order.detalhe??{})}catch{}
   if(!n){if(order.detalhe?.price)parent.append(el('p','Total informado pela 99Food: '+money(order.detalhe.price.real_pay_price)));return}
   const labels={itens:'Subtotal dos itens',subsidio_loja:'Promoção custeada pela loja',entrega_original:'Entrega antes dos descontos',desconto_itens:'Desconto dos itens',entrega:'Entrega',desconto_entrega:'Desconto da entrega',servico:'Taxa de serviço',pedido_minimo:'Taxa de pedido mínimo',complemento_minimo:'Complemento do pedido mínimo',gorjeta:'Gorjeta',cupom:'Cupom informado (já incluído nos descontos)',reembolso:'Reembolso',cancelamento_parcial:'Ajuste por cancelamento parcial',total_cliente:'Total do cliente',total_loja:'Valor informado para a loja'};
   for(const [key,label]of Object.entries(labels))if(n.precos[key]||['itens','total_cliente','total_loja'].includes(key))parent.append(el('p',label+': '+(n.precos[key]==null?'Não informado pela 99Food':money(n.precos[key])),'gs-meta'));
   const platformDelivery=order.detalhe?.delivery_type===1;
-  if(platformDelivery&&n.aguardando_valor_presencial){
-   parent.append(el('p','Repasse previsto da 99Food: '+money(n.total)),
-    el('p','A cobrar do cliente pela loja: '+money(0)),
+  if(platformDelivery){
+   parent.append(el('p','Repasse previsto da 99Food: '+money(n.pago_online)),
+    el('p','A cobrar do cliente pela loja: '+money(n.a_cobrar)),
     el('p','Entrega e cobrança ao cliente pela 99Food.','gs-meta'));
   }else parent.append(el('p','Pago/repasse pela plataforma: '+money(n.pago_online)),el('p','A conferir presencialmente: '+money(n.a_cobrar)));
   const d=order.detalhe??{}, cash=(n.pay_channel??d.pay_channel)===153||((n.pay_type??d.pay_type)===2&&n.forma_presencial==='Dinheiro');
@@ -62,6 +62,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
   for(const order of visible){
    const d=order.detalhe??{},card=el('article','','gs-card gs-order gs-order--99food'),actions=el('div','','gs-actions'),s=order.status_99food,pickup=d.fulfillment_mode===1||d.delivery_type===0,self=d.delivery_type===2;
    card.append(el('div','99Food','gs-order-channel gs-order-channel--99food'),el('h4','Pedido #'+(order.order_index??'—')),el('p','ID 99Food: '+order.order_id,'gs-meta'),el('p',formatter.format(new Date(order.recebido_em)),'gs-meta'),el('strong',stateLabel(order)),el('p',pickup?'Retirada pelo cliente':self?'Entrega da loja':d.delivery_type===1?'Entrega da 99Food':'Modalidade aguardando consulta','gs-meta'));
+   if(d.delivery_type===1&&s===200&&order.pronto)card.append(el('p','Aguardando coleta pela 99Food. A plataforma confirma a entrega.','gs-meta'));
    if(order.pronto)card.append(el('p','Pronto · confirmado pelo evento da 99Food'));
    if(s===100){const seconds=Math.max(0,300-Math.floor((Date.now()-(Number(d.create_time)*1000||Date.parse(order.recebido_em)))/1000));card.append(el('p',seconds?'Confirme em até '+Math.ceil(seconds/60)+' minuto(s).':'Prazo de confirmação pode ter encerrado; consulte a 99Food.','gs-meta'))}
    if(d.receive_address){const a=d.receive_address;card.append(el('p',a.name||[a.first_name,a.last_name].filter(Boolean).join(' ')||'Cliente'),el('p',a.virtual_phone_number||a.phone||''),el('p',[a.poi_address||a['formatted Address'],a.house_number,a.complement,a.reference].filter(Boolean).join(' · ')))}
@@ -77,7 +78,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
      button(step,'Pedido pronto',()=>send(order,'pronto'));
      card.append(step);
     }
-    if(s===200&&pickup)button(actions,'Confirmar retirada pelo cliente',()=>send(order,'retirada'));
+    if(s===200&&pickup&&d.delivery_type!==1)button(actions,'Confirmar retirada pelo cliente',()=>send(order,'retirada'));
     if(s===200&&order.pronto&&self&&!pickup)actionForm(card,'Despachar entrega da loja',form=>{
      const name=field(form,'Nome completo do entregador'),phone=field(form,'Telefone com DDD (10 ou 11 dígitos)'),minutes=field(form,'Prazo de entrega em minutos');
      name.required=phone.required=minutes.required=true;
@@ -96,7 +97,7 @@ export async function mountSandbox99Food(root,{list,accept,invoke,current,closed
     if(canCancel)actionForm(card,'Cancelar pedido na 99Food',form=>{const reason=field(form,'Motivo',reasons.filter(([id])=>self||![1060,1071,1072].includes(id))),text=field(form,'Descrição do motivo');text.maxLength=500;text.required=true;submit(form,'Confirmar cancelamento',()=>send(order,'cancelar',{motivo_id:Number(reason.value),motivo:text.value}))});
    }
     if(canCancel&&!pending)for(const event of (order.eventos||[]).filter(e=>e.dados&&['orderCancelApply','orderRefundApply'].includes(e.tipo))){const req=event.dados,refund=event.tipo==='orderRefundApply';actionForm(card,(refund?'Pedido de reembolso':'Solicitação de cancelamento')+' · '+(req.apply_reason||''),form=>{const decision=field(form,'Resposta',[['true','Aceitar solicitação'],['false','Recusar solicitação']]),options=refund?(req.base_reason_list||[]).map(r=>[r.base_reason_id,r.base_reason]):(req.reason_list||[]).map(r=>[r.reason,r.reason]),reason=field(form,'Motivo para recusar',options);submit(form,'Enviar resposta',()=>send(order,refund?'responder_reembolso':'responder_cancelamento',{apply_id:String(req.apply_id),concordar:decision.value==='true',motivo:refund?'':reason.value,motivo_id:refund?reason.value:undefined}))})}
-   if(canReceive&&order.ambiente==='producao'&&order.atendimento_id&&!order.recebimento_confirmado&&order.normalizado?.a_cobrar>0)actionForm(card,'Confirmar recebimento presencial',form=>{const method=field(form,'Forma recebida',[['Dinheiro','Dinheiro'],['Pix','Pix'],['Cartão de Débito','Cartão de Débito'],['Cartão de Crédito','Cartão de Crédito']]),proof=field(form,'Confirmo que o valor foi efetivamente recebido');proof.type='checkbox';proof.required=true;form.append(el('p','Valor: '+money(order.normalizado.a_cobrar)));submit(form,'Registrar recebimento',()=>send(order,'receber',{forma:method.value,valor:order.normalizado.a_cobrar/100,confirmado:proof.checked}))});
+   if(d.delivery_type!==1&&canReceive&&order.ambiente==='producao'&&order.atendimento_id&&!order.recebimento_confirmado&&order.normalizado?.a_cobrar>0)actionForm(card,'Confirmar recebimento presencial',form=>{const method=field(form,'Forma recebida',[['Dinheiro','Dinheiro'],['Pix','Pix'],['Cartão de Débito','Cartão de Débito'],['Cartão de Crédito','Cartão de Crédito']]),proof=field(form,'Confirmo que o valor foi efetivamente recebido');proof.type='checkbox';proof.required=true;form.append(el('p','Valor: '+money(order.normalizado.a_cobrar)));submit(form,'Registrar recebimento',()=>send(order,'receber',{forma:method.value,valor:order.normalizado.a_cobrar/100,confirmado:proof.checked}))});
    button(actions,'Imprimir conferência',()=>print(order));card.append(actions);
    const history=el('details');history.append(el('summary','Histórico da integração'));
    for(const c of order.comandos||[])history.append(el('p',`${c.acao}: ${c.estado}${c.erro?' · '+c.erro:''}${c.request_id?' · protocolo '+c.request_id:''}`));
