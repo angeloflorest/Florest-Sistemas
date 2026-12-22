@@ -10623,10 +10623,10 @@ async function gsOrders(body,valid=()=>body.isConnected){
   }}));
  }
  if(gsHas('pedidos')&&valid()){
-  const {mountSandbox99Food}=await import('./gastronomia-99food-sandbox.js?v=20261126-financeiro');
+  const {mountSandbox99Food}=await import('./gastronomia-99food-sandbox.js?v=encerrar-teste99');
   const current=()=>valid()&&GS.ctx?.empresa_id===company;
   if(!current())return;
-  await mountSandbox99Food(grid,{current,closed,day,sharedGrid:true,onCount:n=>updateCount('food99',n),canCancel:gsHas('cancelar'),canReceive:gsHas('caixa'),list:async()=>{
+  await mountSandbox99Food(grid,{current,closed,day,setTestClosed:async(id,flag)=>{const {error}=await supabase.rpc("food99_encerrar_teste",{p_empresa:company,p_order_id:id,p_encerrar:flag});if(error)throw error},sharedGrid:true,onCount:n=>updateCount('food99',n),canCancel:gsHas('cancelar'),canReceive:gsHas('caixa'),list:async()=>{
    const production=await supabase.rpc('gastronomia_99food_operacao_admin',{p_empresa:company,p_acao:'pedidos',p_dados:{data:day}});if(production.error)throw production.error;
    const result=production.data||[];
    if(company==='773dfacb-c0e7-4bd9-8eb4-5208818b1848'){const test=await supabase.rpc('gastronomia_99food_sandbox_pedidos',{p_empresa:company});if(test.error)throw test.error;result.push(...(test.data||[]).map(o=>({...o,ambiente:'teste'})))}
