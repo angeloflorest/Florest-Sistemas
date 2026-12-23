@@ -205,6 +205,31 @@ namespace FlorestPrintAgent.Tests
             Assert.Contains("12,00", t, StringComparison.Ordinal);
         }
 
+        [Theory]
+        [InlineData("Avenida Amazonas, 479", "Bairro Brasil - Uberlandia-MG", "(34) 99903-9741")]
+        [InlineData("Rua Pratinha, 17", "Laranjeiras - Uberlandia-MG", "(34) 99979-0864")]
+        public void TrianguloReceiptUsesConfiguredStoreHeader(string endereco, string bairro, string telefone)
+        {
+            string json = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                tipo = "recibo", setor = "CAIXA", empresa = "Triangulo Camping e Pesca", venda = 77,
+                cabecalho_tri = new { endereco, bairro_cidade = bairro, telefone },
+                itens = new[] { new { quantidade = 2, nome = "Isca", preco_unitario = 6, subtotal = 12 } },
+                total = 12, pagamentos = new[] { new { forma = "Dinheiro", valor = 12 } }
+            });
+            string t = Text(TicketBuilder.BuildText(Parse(json, "recibo"), TicketLayout.Default()));
+            Assert.Contains("Triangulo Camping e Pesca", t, StringComparison.Ordinal);
+            Assert.Contains(endereco, t, StringComparison.Ordinal);
+            Assert.Contains(bairro, t, StringComparison.Ordinal);
+            Assert.Contains(telefone, t, StringComparison.Ordinal);
+            Assert.True(t.IndexOf(telefone, StringComparison.Ordinal) < t.IndexOf("Isca", StringComparison.Ordinal));
+            Assert.DoesNotContain("NAO E DOCUMENTO FISCAL", t, StringComparison.Ordinal);
+            Assert.Contains("12,00", t, StringComparison.Ordinal);
+            Assert.Contains("Dinheiro", t, StringComparison.Ordinal);
+            string legacy = Text(TicketBuilder.BuildText(Parse(json.Replace(telefone, ""), "recibo"), TicketLayout.Default()));
+            Assert.Contains("NAO E DOCUMENTO FISCAL", legacy, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void TestTicketSaysItIsATest()
         {

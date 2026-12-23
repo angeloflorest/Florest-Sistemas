@@ -1,7 +1,7 @@
 name: Florest Print Agent
 on:
   push:
-    branches: [print-agent-istambul-1.2.2]
+    branches: [print-agent-triangulo-1.2.3]
     paths: ['florest-print-agent/**', '.github/workflows/florest-print-agent.yml']
 permissions:
   contents: write
@@ -34,13 +34,13 @@ jobs:
           ./scripts/build-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: Florest-Print-Agent-1.2.2
+          name: Florest-Print-Agent-1.2.3
           path: florest-print-agent/dist/installer/*.exe
           if-no-files-found: error
-      - name: Disponibilizar instalador para a Istambul
+      - name: Disponibilizar instalador para a Triângulo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.2.exe
+          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.3.exe
           Get-FileHash $exe.FullName -Algorithm SHA256 | Format-List | Out-String | Set-Content dist/installer/SHA256.txt
-          gh release create print-agent-1.2.2 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.2 — senha no comprovante da Istambul' --notes 'Instalar somente na estação de impressão da Istambul. A senha fica sob o nome do estabelecimento, em negrito e 30% maior. O pareamento e as configurações da estação são preservados pelo instalador.'
+          gh release create print-agent-1.2.3 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.3 — cabeçalho da Triângulo' --notes 'Instalar nas duas estações de caixa da Triângulo Camping e Pesca. Altera somente a apresentação do cabeçalho dos recibos quando a loja envia seus dados. Mantém o pareamento e as configurações da estação.'

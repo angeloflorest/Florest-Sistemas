@@ -8,7 +8,7 @@ namespace FlorestPrintAgent.Core
     public static class AgentConstants
     {
         public const string ProductName = "Florest Print Agent";
-        public const string AgentVersion = "1.2.2";
+        public const string AgentVersion = "1.2.3";
         public const string UserAgent = "FlorestPrintAgent/" + AgentVersion;
 
         // Endpoint fixo desta versão (Edge Function publicada, Verify JWT = OFF). A barra final é necessária

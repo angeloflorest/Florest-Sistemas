@@ -164,7 +164,11 @@ namespace FlorestPrintAgent.Core.Jobs
                 w.WrappedText(senha, 1);
                 w.Bold(false);
             }
-            w.WrappedText("RECIBO - NAO E DOCUMENTO FISCAL", 1);
+            if (d.CabecalhoLoja != null)
+            {
+                foreach (string linha in d.CabecalhoLoja) w.WrappedText(linha, 1);
+            }
+            else w.WrappedText("RECIBO - NAO E DOCUMENTO FISCAL", 1);
             w.Align(0);
             w.Rule('-');
 
