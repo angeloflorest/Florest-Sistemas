@@ -4116,10 +4116,14 @@
       <div class="view-header">
         <div>
           <h2>Notas de Entrada</h2>
-          <p>Importe o XML da NF-e de compra para dar entrada no estoque e no financeiro.</p>
+          <p>Importe o XML de uma compra ou lance uma entrada manual no estoque.</p>
         </div>
-        <button class="btn-accent" id="btn-importar-xml">+ Importar XML</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-secondary" type="button" id="btn-entrada-manual">+ Entrada manual</button>
+          <button class="btn-accent" id="btn-importar-xml">+ Importar XML</button>
+        </div>
       </div>
+      <div id="nem-status" role="status"></div>
 
       <div class="table-card">
         <table>
@@ -4972,6 +4976,40 @@
       <button type="button" class="btn-secondary" id="btn-cancelar-importar-nota">Cancelar</button>
       <button type="button" class="btn-accent hidden" id="btn-confirmar-entrada">Confirmar entrada</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ENTRADA MANUAL DE ESTOQUE ===== -->
+<div id="modal-entrada-manual" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="nem-titulo">
+  <div class="modal-card modal-card-wide">
+    <h3 id="nem-titulo">Entrada manual de estoque</h3>
+    <p class="modal-section-hint">Informe os produtos nas unidades do cadastro. Esta entrada não emite nota nem lança contas a pagar.</p>
+    <form id="nem-form">
+      <fieldset id="nem-campos" style="border:0;margin:0;padding:0;min-width:0">
+        <div class="field">
+          <label for="nem-fornecedor">Fornecedor (opcional)</label>
+          <input id="nem-fornecedor" class="inp" maxlength="160" autocomplete="off" placeholder="Busque ou digite o nome">
+          <div id="nem-fornecedores" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div class="field">
+          <label for="nem-numero">Número da nota, venda ou recibo (opcional)</label>
+          <input id="nem-numero" class="inp" maxlength="60" placeholder="Pode deixar em branco">
+        </div>
+        <div class="field">
+          <label for="nem-busca">Adicionar produto</label>
+          <input id="nem-busca" class="inp" maxlength="120" autocomplete="off" placeholder="Nome, código ou código de barras">
+          <div id="nem-produtos" style="display:flex;gap:6px;flex-wrap:wrap;max-height:180px;overflow:auto"></div>
+        </div>
+        <div class="modal-section-label">Produtos e quantidades</div>
+        <p id="nem-vazio" class="modal-section-hint">Nenhum produto adicionado.</p>
+        <div id="nem-itens"></div>
+      </fieldset>
+      <div id="nem-msg" role="status" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="nem-fechar">Cancelar</button>
+        <button type="submit" class="btn-accent" id="nem-salvar" disabled>Confirmar entrada</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -20394,6 +20432,31 @@ $('btn-registrar-emitente').addEventListener('click', async () => {
 // ---------- Notas de Entrada ----------
 let neCalcularConversao,neDadosConversao,neConflitoVinculo,neValidarVinculo,neBuscarProdutos,neCarregarGtins,nePrepararVinculos,neMontarPesquisa,neAbrirCadastro,neMontarConversao;
 let notaEmConferencia = null;
+let abrirEntradaManual;
+$('btn-entrada-manual').addEventListener('click', async () => {
+  const btn = $('btn-entrada-manual'), status = $('nem-status');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  status.textContent = ''; status.className = '';
+  try {
+    if(!abrirEntradaManual){
+      const { montarEntradaManual } = await import('./notas-entrada-manual.js?v=20261223');
+      abrirEntradaManual = montarEntradaManual({
+        client: supabase, obterEmpresaId, erroBanco: (e) => e.message,
+        atualizar: (texto) => {
+          status.textContent = texto; status.className = 'msg success';
+          carregarNotasEntrada();
+        },
+      });
+    }
+    await abrirEntradaManual();
+  } catch {
+    status.textContent = 'Não foi possível abrir a entrada manual. Tente novamente.';
+    status.className = 'msg error';
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 // Formata quantidade decimal sem arredondar (mantém até 4 casas, removendo zeros à direita desnecessários)
 function formatarQuantidade(qtd){
@@ -20411,9 +20474,12 @@ function neStatusInfo(status){
 }
 
 async function carregarNotasEntrada(){
+  const empresaId = await obterEmpresaId();
+  if(!empresaId) return;
   const { data, error } = await supabase
     .from('notas_entrada')
-    .select('*, fornecedores(razao_social, cnpj)')
+    .select('id, data_entrada, numero, origem, fornecedor_manual_nome, valor_total, status, fornecedores(razao_social, cnpj)')
+    .eq('empresa_id', empresaId)
     .order('criado_em', { ascending: false });
 
   const body = $('tabela-notas-entrada-body');
@@ -20429,13 +20495,14 @@ async function carregarNotasEntrada(){
   for(const nota of data){
     const { count } = await supabase.from('notas_entrada_itens').select('id', { count: 'exact', head: true }).eq('nota_entrada_id', nota.id);
     const status = neStatusInfo(nota.status);
+    const manual = nota.origem === 'manual';
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${new Date(nota.data_entrada + 'T12:00:00').toLocaleDateString('pt-BR')}</td>
-      <td>${escapeHtml(nota.numero || '—')}</td>
-      <td>${escapeHtml(nota.fornecedores ? nota.fornecedores.razao_social : '—')}</td>
-      <td>${escapeHtml(nota.fornecedores ? nota.fornecedores.cnpj : '—')}</td>
-      <td>${formatarReais(nota.valor_total)}</td>
+      <td>${escapeHtml(nota.numero || '—')}${manual ? '<br><small>Entrada manual</small>' : ''}</td>
+      <td>${escapeHtml(nota.fornecedores?.razao_social || nota.fornecedor_manual_nome || '—')}</td>
+      <td>${escapeHtml(nota.fornecedores?.cnpj || '—')}</td>
+      <td>${manual ? '—' : formatarReais(nota.valor_total)}</td>
       <td>${count ?? '—'}</td>
       <td><span class="status-badge ${status.classe}">${status.texto}</span></td>
       <td style="text-align:right;"><button class="link-btn btn-ver-nota-entrada" data-id="${nota.id}">Ver</button></td>
@@ -20450,10 +20517,22 @@ async function abrirDetalheNotaEntrada(notaId){
   // reforçando a RLS já existente, pelo mesmo padrão já aplicado na tela Fiscal.
   const empresaId = await obterEmpresaId();
   const { data: nota } = await supabase.from('notas_entrada').select('*, fornecedores(razao_social, cnpj)').eq('empresa_id', empresaId).eq('id', notaId).single();
-  const { data: itens } = await supabase.from('notas_entrada_itens').select('*').eq('empresa_id', empresaId).eq('nota_entrada_id', notaId);
-  const { data: parcelas } = await supabase.from('despesas').select('*').eq('empresa_id', empresaId).eq('nota_entrada_id', notaId).order('vencimento');
-
   if(!nota) return;
+  const { data: itens } = await supabase.from('notas_entrada_itens').select('*').eq('empresa_id', empresaId).eq('nota_entrada_id', notaId);
+  if(nota.origem === 'manual'){
+    $('ne-detalhe-titulo').textContent = 'Entrada manual' + (nota.numero ? ' · ' + nota.numero : '');
+    let html = '<div class="modal-section-hint">Fornecedor: ' + escapeHtml(nota.fornecedores?.razao_social || nota.fornecedor_manual_nome || '—') + ' · Movimentação de estoque</div>';
+    html += '<div class="modal-section-label">Produtos</div>';
+    for(const it of itens || []){
+      html += '<div class="lista-item"><div class="lista-info"><div class="lista-titulo">' + escapeHtml(it.descricao) +
+        '</div><div class="lista-sub">Entrada: ' + formatarQuantidade(it.quantidade) + ' ' + escapeHtml(it.unidade_comercial || '') +
+        ' · Estoque: ' + formatarQuantidade(it.quantidade_estoque_anterior) + ' → ' + formatarQuantidade(it.quantidade_estoque_nova) + '</div></div></div>';
+    }
+    $('ne-detalhe-conteudo').innerHTML = html;
+    $('modal-detalhe-nota').classList.remove('hidden');
+    return;
+  }
+  const { data: parcelas } = await supabase.from('despesas').select('*').eq('empresa_id', empresaId).eq('nota_entrada_id', notaId).order('vencimento');
 
   $('ne-detalhe-titulo').textContent = 'Nota de entrada #' + (nota.numero || '—');
 
