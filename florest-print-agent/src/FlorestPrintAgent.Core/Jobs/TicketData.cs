@@ -48,6 +48,7 @@ namespace FlorestPrintAgent.Core.Jobs
         public string Tipo { get; set; } = TicketKinds.PedidoBar;
         public string Empresa { get; set; } = string.Empty;
         internal string[]? CabecalhoLoja { get; set; }
+        internal string? CpfComprovante { get; set; }
         /// <summary>COZINHA, BAR ou CAIXA.</summary>
         public string Setor { get; set; } = string.Empty;
         public int? Mesa { get; set; }
@@ -111,6 +112,13 @@ namespace FlorestPrintAgent.Core.Jobs
                 string telefone = Text(loja, "telefone", 45);
                 if (d.Empresa.Length > 0 && endereco.Length > 0 && bairroCidade.Length > 0 && telefone.Length > 0)
                     d.CabecalhoLoja = new[] { endereco, bairroCidade, telefone };
+            }
+            if (tipo == TicketKinds.Recibo && d.Setor == "CAIXA")
+            {
+                string cpf = Text(payload, "cpf_comprovante", 20);
+                if (cpf.Length == 11 && System.Linq.Enumerable.All(cpf, c => c >= '0' && c <= '9'))
+                    d.CpfComprovante = cpf.Substring(0, 3) + "." + cpf.Substring(3, 3) + "." +
+                        cpf.Substring(6, 3) + "-" + cpf.Substring(9, 2);
             }
             d.DataHora = Text(payload, "data_hora", 30);
             d.Subtotal = Money(payload, "subtotal");

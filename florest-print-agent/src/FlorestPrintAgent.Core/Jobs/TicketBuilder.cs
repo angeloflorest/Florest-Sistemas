@@ -186,6 +186,7 @@ namespace FlorestPrintAgent.Core.Jobs
                 w.Bold(false);
             }
             if (d.DataHora.Length > 0) w.WrappedText("Data: " + d.DataHora, 1);
+            if (d.CpfComprovante != null) w.WrappedText("CPF: " + d.CpfComprovante, 1);
             w.Rule('-');
 
             foreach (TicketItem item in d.Itens)
