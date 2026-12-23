@@ -4983,7 +4983,7 @@
 <div id="modal-entrada-manual" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="nem-titulo">
   <div class="modal-card modal-card-wide">
     <h3 id="nem-titulo">Entrada manual de estoque</h3>
-    <p class="modal-section-hint">Informe os produtos nas unidades do cadastro. Esta entrada não emite nota nem lança contas a pagar.</p>
+    <p class="modal-section-hint">Informe os produtos nas unidades do cadastro. Esta entrada não emite nota fiscal. Deixe o valor em branco para movimentar apenas o estoque.</p>
     <form id="nem-form">
       <fieldset id="nem-campos" style="border:0;margin:0;padding:0;min-width:0">
         <div class="field">
@@ -5003,6 +5003,7 @@
         <div class="modal-section-label">Produtos e quantidades</div>
         <p id="nem-vazio" class="modal-section-hint">Nenhum produto adicionado.</p>
         <div id="nem-itens"></div>
+        <div id="nem-financeiro"></div>
       </fieldset>
       <div id="nem-msg" role="status" aria-live="polite"></div>
       <div class="modal-actions">
@@ -20440,9 +20441,9 @@ $('btn-entrada-manual').addEventListener('click', async () => {
   status.textContent = ''; status.className = '';
   try {
     if(!abrirEntradaManual){
-      const { montarEntradaManual } = await import('./notas-entrada-manual.js?v=20261223');
+      const { montarEntradaManual } = await import('./notas-entrada-manual.js?v=20261223cp');
       abrirEntradaManual = montarEntradaManual({
-        client: supabase, obterEmpresaId, erroBanco: (e) => e.message,
+        client: supabase, obterEmpresaId, camposTituloEntrada, erroBanco: (e) => e.message,
         atualizar: (texto) => {
           status.textContent = texto; status.className = 'msg success';
           carregarNotasEntrada();
@@ -20471,6 +20472,35 @@ function neStatusInfo(status){
     cancelada: { texto: 'Cancelada', classe: 'status-baixo' },
   };
   return mapa[status] || { texto: status, classe: 'status-neutro' };
+}
+
+function camposTituloEntrada(container,obrigatorio){
+  const m=modulosComerciais;
+  const opcoes=['PDV',...(m.bar?['BAR']:[]),...(m.gastronomia?['GASTRONOMIA']:[])];
+  container.innerHTML=`
+    <div class="modal-section-label">Contas a Pagar</div>
+    <label class="field">Valor total da compra (R$)${obrigatorio?'':' · opcional'}
+      <input class="inp" inputmode="decimal" data-valor placeholder="0,00" ${obrigatorio?'required':''}>
+    </label>
+    <div data-dados>
+      <label class="field">Vencimento<input class="inp" type="date" data-vence value="${dataLocalISO(new Date())}"></label>
+      ${m.express ? '<p>Origem automática · Express</p>' :
+        '<label class="field">Origem financeira<select class="inp" data-origem>'+opcoes.map(o=>'<option>'+o+'</option>').join('')+'</select></label>'}
+      <p class="modal-section-hint">Será gerado um título em aberto. A saída ocorre apenas na liquidação.</p>
+    </div>`;
+  const valor=container.querySelector('[data-valor]'), vence=container.querySelector('[data-vence]');
+  const alternar=()=>{container.querySelector('[data-dados]').hidden=!obrigatorio&&!valor.value.trim();};
+  valor.oninput=alternar;
+  alternar();
+  return ()=>{
+    const texto=valor.value.trim();
+    if(!obrigatorio&&!texto) return null;
+    if(!/^(?:[0-9]{1,12}|[0-9]{1,3}(?:[.][0-9]{3}){1,3})(?:,[0-9]{1,2})?$/.test(texto) &&
+       !/^[0-9]{1,12}[.][0-9]{1,2}$/.test(texto)) throw Error('Informe o total em reais, por exemplo 1.250,50.');
+    const total=/[.][0-9]{1,2}$/.test(texto)?texto:texto.replaceAll('.','').replace(',','.');
+    if(Number(total)<=0 || !vence.value) throw Error('Informe valor positivo e vencimento.');
+    return {valor:total,vencimento:vence.value,origem:m.express?'EXPRESS':container.querySelector('[data-origem]').value};
+  };
 }
 
 async function carregarNotasEntrada(){
@@ -20502,7 +20532,7 @@ async function carregarNotasEntrada(){
       <td>${escapeHtml(nota.numero || '—')}${manual ? '<br><small>Entrada manual</small>' : ''}</td>
       <td>${escapeHtml(nota.fornecedores?.razao_social || nota.fornecedor_manual_nome || '—')}</td>
       <td>${escapeHtml(nota.fornecedores?.cnpj || '—')}</td>
-      <td>${manual ? '—' : formatarReais(nota.valor_total)}</td>
+      <td>${manual && !Number(nota.valor_total) ? '—' : formatarReais(nota.valor_total)}</td>
       <td>${count ?? '—'}</td>
       <td><span class="status-badge ${status.classe}">${status.texto}</span></td>
       <td style="text-align:right;"><button class="link-btn btn-ver-nota-entrada" data-id="${nota.id}">Ver</button></td>
@@ -20528,7 +20558,29 @@ async function abrirDetalheNotaEntrada(notaId){
         '</div><div class="lista-sub">Entrada: ' + formatarQuantidade(it.quantidade) + ' ' + escapeHtml(it.unidade_comercial || '') +
         ' · Estoque: ' + formatarQuantidade(it.quantidade_estoque_anterior) + ' → ' + formatarQuantidade(it.quantidade_estoque_nova) + '</div></div></div>';
     }
-    $('ne-detalhe-conteudo').innerHTML = html;
+    const detalhe=$('ne-detalhe-conteudo');
+    detalhe.innerHTML=html;
+    if(Number(nota.valor_total)>0){
+      detalhe.insertAdjacentHTML('beforeend','<p>Compra de '+formatarReais(nota.valor_total)+' · Consulte Contas a Pagar.</p>');
+    }else if(nota.status==='confirmada'){
+      const form=document.createElement('form');
+      form.innerHTML='<div></div><button class="btn-accent" type="submit">Gerar título a pagar</button><p role="status"></p>';
+      detalhe.append(form);
+      const ler=camposTituloEntrada(form.firstElementChild,true);
+      const btn=form.querySelector('button'), msg=form.querySelector('[role=status]');
+      form.onsubmit=async ev=>{
+        ev.preventDefault();
+        if(btn.disabled)return;
+        btn.disabled=true;
+        try{
+          const fin=ler();
+          const {error}=await supabase.rpc('entrada_manual_titulo',{p_empresa:empresaId,p_id:notaId,p_entrada:null,p_financeiro:fin});
+          if(error)throw error;
+          form.textContent='Título vinculado em Contas a Pagar · '+formatarReais(Number(fin.valor))+'. Estoque mantido.';
+          carregarNotasEntrada();
+        }catch(err){msg.textContent=err.message;btn.disabled=false;}
+      };
+    }
     $('modal-detalhe-nota').classList.remove('hidden');
     return;
   }

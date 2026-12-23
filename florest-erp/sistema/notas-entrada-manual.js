@@ -3,8 +3,9 @@ export function quantidadeEntradaManual(valor) {
   return /^[0-9]{1,10}(?:\.[0-9]{1,4})?$/.test(texto) && Number(texto) > 0 ? texto : null;
 }
 
-export function montarEntradaManual({ client, obterEmpresaId, atualizar, erroBanco }) {
+export function montarEntradaManual({ client, obterEmpresaId, atualizar, camposTituloEntrada, erroBanco }) {
   const $ = id => document.getElementById(id);
+  let lerFinanceiro;
   const modal = $('modal-entrada-manual'), form = $('nem-form'), campos = $('nem-campos');
   const produto = $('nem-busca'), fornecedor = $('nem-fornecedor'), lista = $('nem-itens');
   const salvar = $('nem-salvar'), fechar = $('nem-fechar'), msg = $('nem-msg');
@@ -127,9 +128,11 @@ export function montarEntradaManual({ client, obterEmpresaId, atualizar, erroBan
     }
     ocupado = true; campos.disabled = true; fechar.disabled = true; estadoLista();
     informar('Salvando entrada...');
-    let confirmado = false;
+    let confirmado = false, financeiro;
     try {
-      const {data,error} = await client.rpc('notas_entrada_manual_confirmar',{
+      financeiro=lerFinanceiro();
+      const {data,error} = await client.rpc(financeiro?'entrada_manual_titulo':'notas_entrada_manual_confirmar',{
+        ...(financeiro?{p_financeiro:financeiro}:{}),
         p_empresa:empresa, p_id:id,
         p_entrada:{ numero:$('nem-numero').value.trim(), fornecedor_id:fornecedorId,
           fornecedor_nome:fornecedor.value.trim(), itens }
@@ -144,7 +147,7 @@ export function montarEntradaManual({ client, obterEmpresaId, atualizar, erroBan
       ocupado = false; campos.disabled = false; fechar.disabled = false; estadoLista();
     }
     if (confirmado) {
-      encerrar(); atualizar('Entrada manual salva. Estoque atualizado.');
+      encerrar(); atualizar(financeiro?'Entrada salva e título gerado em Contas a Pagar.':'Entrada manual salva. Estoque atualizado.');
     }
   });
   return async function abrir() {
@@ -152,7 +155,7 @@ export function montarEntradaManual({ client, obterEmpresaId, atualizar, erroBan
     const sessao = ++versao, ativa = await obterEmpresaId();
     if (sessao !== versao || !ativa) return;
     empresa = ativa; id = globalThis.crypto.randomUUID(); fornecedorId = null;
-    form.reset(); selecionados.clear();
+    form.reset(); lerFinanceiro=camposTituloEntrada($('nem-financeiro'),false); selecionados.clear();
     lista.replaceChildren(); $('nem-produtos').replaceChildren(); $('nem-fornecedores').replaceChildren();
     estadoLista(); informar(''); aberto = true; modal.classList.remove('hidden'); produto.focus();
   };
