@@ -230,6 +230,24 @@ namespace FlorestPrintAgent.Tests
             Assert.Contains("NAO E DOCUMENTO FISCAL", legacy, StringComparison.Ordinal);
         }
 
+        [Theory]
+        [InlineData("CAIXA", "52998224725", true)]
+        [InlineData("CAIXA", "", false)]
+        [InlineData("CAIXA", "5299822472x", false)]
+        [InlineData("EXPRESS", "52998224725", false)]
+        public void PrintedReceiptShowsOptionalCpfOnlyForCashier(string setor, string cpf, bool mostra)
+        {
+            string json = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                tipo = "recibo", setor, empresa = "Triangulo Camping e Pesca", venda = 77,
+                cpf_comprovante = cpf, data_hora = "23/12/2026 13:00",
+                itens = new[] { new { quantidade = 1, nome = "Isca" } }
+            });
+            string t = Text(TicketBuilder.BuildText(Parse(json, "recibo"), TicketLayout.Default()));
+            Assert.Equal(mostra, t.Contains("CPF: 529.982.247-25", StringComparison.Ordinal));
+            if (mostra) Assert.True(t.IndexOf("CPF:", StringComparison.Ordinal) < t.IndexOf("Isca", StringComparison.Ordinal));
+        }
+
         [Fact]
         public void TestTicketSaysItIsATest()
         {
