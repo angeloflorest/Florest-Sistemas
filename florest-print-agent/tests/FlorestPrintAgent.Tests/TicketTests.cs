@@ -40,6 +40,27 @@ namespace FlorestPrintAgent.Tests
             return Encoding.Latin1.GetString(bytes);
         }
 
+        [Fact]
+        public void ReceiptExpressMovesOnlyOptedInPasswordToTheHeader()
+        {
+            const string json = """
+                {"tipo":"recibo","setor":"EXPRESS","empresa":"ISTAMBUL","senha":42,
+                 "senha_cabecalho":true,"itens":[{"nome":"SENHA: 42"},{"quantidade":1,"nome":"Combo 3 Chopps"}]}
+                """;
+            var layout = new TicketLayout();
+            string printed = Text(TicketBuilder.BuildText(Parse(json, "recibo"), layout));
+            Assert.DoesNotContain("SENHA: 42", printed);
+            int company = printed.IndexOf("ISTAMBUL", StringComparison.Ordinal);
+            int senha = printed.IndexOf("SENHA 42", StringComparison.Ordinal);
+            int receipt = printed.IndexOf("RECIBO", StringComparison.Ordinal);
+            Assert.True(company >= 0 && senha > company && receipt > senha);
+            Assert.Contains("\u001bE\u0001SENHA 42", printed);
+
+            string legacy = Text(TicketBuilder.BuildText(Parse(json.Replace("true", "false"), "recibo"), layout));
+            Assert.Contains("SENHA: 42", legacy);
+            Assert.DoesNotContain("SENHA 42", legacy);
+        }
+
         // ------------------------------------------------------------------ parser
 
         [Fact]
@@ -182,6 +203,31 @@ namespace FlorestPrintAgent.Tests
             Assert.Contains("1.234,50", t, StringComparison.Ordinal);
             Assert.Contains("Dinheiro", t, StringComparison.Ordinal);
             Assert.Contains("12,00", t, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("Avenida Amazonas, 479", "Bairro Brasil - Uberlandia-MG", "(34) 99903-9741")]
+        [InlineData("Rua Pratinha, 17", "Laranjeiras - Uberlandia-MG", "(34) 99979-0864")]
+        public void TrianguloReceiptUsesConfiguredStoreHeader(string endereco, string bairro, string telefone)
+        {
+            string json = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                tipo = "recibo", setor = "CAIXA", empresa = "Triangulo Camping e Pesca", venda = 77,
+                cabecalho_tri = new { endereco, bairro_cidade = bairro, telefone },
+                itens = new[] { new { quantidade = 2, nome = "Isca", preco_unitario = 6, subtotal = 12 } },
+                total = 12, pagamentos = new[] { new { forma = "Dinheiro", valor = 12 } }
+            });
+            string t = Text(TicketBuilder.BuildText(Parse(json, "recibo"), TicketLayout.Default()));
+            Assert.Contains("Triangulo Camping e Pesca", t, StringComparison.Ordinal);
+            Assert.Contains(endereco, t, StringComparison.Ordinal);
+            Assert.Contains(bairro, t, StringComparison.Ordinal);
+            Assert.Contains(telefone, t, StringComparison.Ordinal);
+            Assert.True(t.IndexOf(telefone, StringComparison.Ordinal) < t.IndexOf("Isca", StringComparison.Ordinal));
+            Assert.DoesNotContain("NAO E DOCUMENTO FISCAL", t, StringComparison.Ordinal);
+            Assert.Contains("12,00", t, StringComparison.Ordinal);
+            Assert.Contains("Dinheiro", t, StringComparison.Ordinal);
+            string legacy = Text(TicketBuilder.BuildText(Parse(json.Replace(telefone, ""), "recibo"), TicketLayout.Default()));
+            Assert.Contains("NAO E DOCUMENTO FISCAL", legacy, StringComparison.Ordinal);
         }
 
         [Fact]

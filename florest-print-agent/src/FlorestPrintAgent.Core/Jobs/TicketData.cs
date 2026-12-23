@@ -47,11 +47,13 @@ namespace FlorestPrintAgent.Core.Jobs
     {
         public string Tipo { get; set; } = TicketKinds.PedidoBar;
         public string Empresa { get; set; } = string.Empty;
+        internal string[]? CabecalhoLoja { get; set; }
         /// <summary>COZINHA, BAR ou CAIXA.</summary>
         public string Setor { get; set; } = string.Empty;
         public int? Mesa { get; set; }
         public int? Pedido { get; set; }
         public int? Venda { get; set; }
+        internal int? SenhaCabecalho { get; set; }
         public string DataHora { get; set; } = string.Empty;
         public List<TicketItem> Itens { get; set; } = new List<TicketItem>();
         public List<TicketPayment> Pagamentos { get; set; } = new List<TicketPayment>();
@@ -97,6 +99,19 @@ namespace FlorestPrintAgent.Core.Jobs
             d.Mesa = Int(payload, "mesa");
             d.Pedido = Int(payload, "pedido");
             d.Venda = Int(payload, "venda");
+            if (tipo == TicketKinds.Recibo && d.Setor == "EXPRESS" &&
+                payload.TryGetProperty("senha_cabecalho", out JsonElement destaque) && destaque.ValueKind == JsonValueKind.True &&
+                Int(payload, "senha") is int senha && senha >= 1 && senha <= 999)
+                d.SenhaCabecalho = senha;
+            if (tipo == TicketKinds.Recibo && d.Setor == "CAIXA" &&
+                payload.TryGetProperty("cabecalho_tri", out JsonElement loja) && loja.ValueKind == JsonValueKind.Object)
+            {
+                string endereco = Text(loja, "endereco", 100);
+                string bairroCidade = Text(loja, "bairro_cidade", 100);
+                string telefone = Text(loja, "telefone", 45);
+                if (d.Empresa.Length > 0 && endereco.Length > 0 && bairroCidade.Length > 0 && telefone.Length > 0)
+                    d.CabecalhoLoja = new[] { endereco, bairroCidade, telefone };
+            }
             d.DataHora = Text(payload, "data_hora", 30);
             d.Subtotal = Money(payload, "subtotal");
             d.Desconto = Money(payload, "desconto");
