@@ -16725,7 +16725,7 @@ const SECOES_RELATORIOS = [
       { id: 'vendas_periodo', titulo: 'Vendas por período', descricao: 'Lista das vendas do período, com cliente, forma de pagamento e valor.', filtros: ['periodo'], gerar: relatorioVendasPeriodo },
       { id: 'vendas_forma_pagamento', titulo: 'Vendas por forma de pagamento', descricao: 'Distribuição do valor vendido por forma de pagamento.', filtros: ['periodo'], gerar: relatorioVendasFormaPagamento },
       { id: 'vendas_origem', titulo: 'Vendas por origem', descricao: 'De onde veio cada venda (PDV, Módulo Bar, Pacotes do Módulo Pet).', filtros: ['periodo'], gerar: relatorioVendasOrigem },
-      { id: 'vendas_por_produto', titulo: 'Vendas por produto', descricao: 'Quantidade, preço médio e valor vendido de cada produto no período. Pesquise por nome ou código.', filtros: ['periodo','busca'], gerar: relatorioVendasProduto },
+      { id: 'vendas_por_produto', titulo: 'Vendas por produto', descricao: 'Selecione o produto e o período para ver a quantidade vendida e o valor total.', filtros: ['periodo','produto'], gerar: relatorioVendasProduto },
       { id: 'vendas_produtos_mais_vendidos', titulo: 'Produtos mais vendidos', descricao: 'Top 10 produtos por quantidade vendida no período.', filtros: ['periodo'], gerar: relatorioProdutosMaisVendidos },
       { id: 'vendas_clientes_mais_compram', titulo: 'Clientes que mais compram', descricao: 'Top 10 clientes por valor total gasto no período.', filtros: ['periodo'], gerar: relatorioClientesMaisCompraram },
     ],
@@ -16844,7 +16844,7 @@ function abrirFiltrosRelatorio(rel){
   if(rel.filtros.includes('busca')){
     campos.innerHTML += `
       <div class="field" style="margin-bottom:0; flex:1; min-width:220px;">
-        <label for="rel-filtro-busca">${rel.id === 'vendas_por_produto' ? 'Buscar por nome ou código' : 'Buscar por nome'}</label>
+        <label for="rel-filtro-busca">Buscar por nome</label>
         <input type="text" id="rel-filtro-busca" placeholder="Opcional">
       </div>
     `;
@@ -16874,6 +16874,14 @@ function abrirFiltrosRelatorio(rel){
         <select id="rel-filtro-tipo-caixa"><option value="">Todos</option><option value="PDV">PDV</option>${modulosComerciais.bar ? '<option value="BAR">BAR</option>' : ''}${modulosComerciais.gastronomia ? '<option value="GASTRONOMIA">Gastronomia</option>' : ''}${modulosComerciais.express ? '<option value="EXPRESS">Express</option>' : ''}</select>
       </div>
     `;
+  }
+  if(rel.filtros.includes('produto')){
+    campos.insertAdjacentHTML('beforeend',`
+      <div class="field" style="margin-bottom:0;flex:1;min-width:220px">
+        <label for="rel-produto">Produto</label>
+        <select id="rel-produto" disabled><option value="">Carregando produtos…</option></select>
+      </div>`);
+    popularProdutosRelatorio($('rel-produto'));
   }
   if(rel.filtros.length === 0){
     campos.innerHTML = '<p class="rel-passo-descricao" style="margin:0;">Este relatório não tem filtros — é sempre gerado com os dados atuais.</p>';
@@ -16922,6 +16930,31 @@ async function popularSelectClientesRelatorio(){
 
 $('btn-rel-gerar').addEventListener('click', gerarRelatorioAtual);
 
+async function popularProdutosRelatorio(select){
+  try{
+    const empresa=await obterEmpresaId();
+    if(!empresa) throw Error();
+    const opcoes=[new Option('Selecione um produto',''),new Option('Todos os produtos','todos')];
+    for(let inicio=0;select.isConnected;){
+      const {data,error}=await supabase.from('produtos').select('id,nome,codigo,ativo')
+        .eq('empresa_id',empresa).order('nome').order('id').range(inicio,inicio+499);
+      if(error) throw error;
+      if(!data.length) break;
+      for(const p of data){
+        const codigo=p.codigo || p.id.slice(0,8);
+        opcoes.push(new Option(p.nome+' · '+codigo+(p.ativo?'':' (inativo)'),p.id));
+      }
+      inicio+=data.length;
+    }
+    if(!select.isConnected || empresa!==await obterEmpresaId()) return;
+    select.replaceChildren(...opcoes);
+    select.dataset.empresa=empresa;
+    select.disabled=false;
+  }catch{
+    select.replaceChildren(new Option('Erro ao carregar. Reabra o relatório.',''));
+  }
+}
+
 async function gerarRelatorioAtual(){
   const rel = relRelatorioAtual;
   if(!rel) return;
@@ -16940,6 +16973,17 @@ async function gerarRelatorioAtual(){
     }
     filtros.dataInicio = dataInicio;
     filtros.dataFim = dataFim;
+  }
+  if(rel.filtros.includes('produto')){
+    const select=$('rel-produto');
+    if(!select.value){
+      $('rel-filtro-msg').textContent=select.disabled?select.options[0].textContent:'Selecione um produto.';
+      select.focus();
+      return;
+    }
+    filtros.empresa=select.dataset.empresa;
+    filtros.produtoId=select.value==='todos'?null:select.value;
+    filtros.produtoNome=select.selectedOptions[0].textContent;
   }
   if(rel.filtros.includes('busca')){
     filtros.busca = ($('rel-filtro-busca').value || '').trim();
@@ -16982,6 +17026,7 @@ function descreverFiltrosRelatorio(rel, filtros){
   if(rel.filtros.includes('periodo')){
     partes.push(`Período: ${formatarDataBR(filtros.dataInicio)} a ${formatarDataBR(filtros.dataFim)}`);
   }
+  if(filtros.produtoNome) partes.push(filtros.produtoNome);
   if(rel.filtros.includes('busca') && filtros.busca){
     partes.push(`Busca: "${filtros.busca}"`);
   }
@@ -17200,7 +17245,7 @@ async function relatorioVendasOrigem(filtros){
 
 async function relatorioVendasProduto(filtros){
   const empresa = await obterEmpresaId();
-  if(!empresa) throw Error('Selecione uma empresa.');
+  if(!empresa || empresa!==filtros.empresa) throw Error('Selecione uma empresa.');
   const inicio = new Date(filtros.dataInicio+'T00:00:00');
   const fim = new Date(filtros.dataFim+'T00:00:00');
   fim.setDate(fim.getDate()+1);
@@ -17219,20 +17264,19 @@ async function relatorioVendasProduto(filtros){
     offset+=data.length;
   }
   if(empresa!==await obterEmpresaId()) throw Error('A empresa mudou. Gere o relatório novamente.');
-  return resumirVendasProduto(itens,filtros.busca);
+  return resumirVendasProduto(itens,filtros.produtoId);
 }
 
-function resumirVendasProduto(itens,busca){
-  const normalizar = s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const termo=normalizar(busca), produtos=new Map(), vendas=new Set();
+function resumirVendasProduto(itens,produtoId){
+  const produtos=new Map();
   const cents=v=>Math.round(Number(v)*100);
   const moeda=v=>formatarReais(v/100);
-  let bruto=0, ajustado=0;
+  let ajustado=0;
   for(let i=0;i<itens.length;){
     const venda=itens[i].venda_id, total=cents(itens[i].vendas.total);
     let fim=i, soma=0;
     while(fim<itens.length && itens[fim].venda_id===venda) soma+=cents(itens[fim++].subtotal);
-    // Rateio cumulativo em centavos antes da busca para não alterar o valor ao filtrar.
+    // Rateio cumulativo em centavos antes do filtro para não alterar o valor ao filtrar.
     let parcial=0, anterior=0;
     for(;i<fim;i++){
       const item=itens[i], valor=cents(item.subtotal);
@@ -17240,28 +17284,26 @@ function resumirVendasProduto(itens,busca){
       const acumulado=soma ? Math.round(total*parcial/soma) : (i===fim-1?total:0);
       const liquido=acumulado-anterior;
       anterior=acumulado;
-      const {nome='Produto removido',codigo='',unidade_comercial:un} = item.produtos||{};
-      if(termo && !normalizar(nome).includes(termo) && !normalizar(codigo).includes(termo)) continue;
-      const p=produtos.get(item.produto_id)||{nome,codigo,un,qtd:0,bruto:0,total:0,vendas:0};
-      if(p.ultima!==venda){p.vendas++;p.ultima=venda;}
+      if(produtoId && item.produto_id!==produtoId) continue;
+      const {nome,codigo,unidade_comercial:un}=item.produtos||{};
+      const p=produtos.get(item.produto_id)||{nome,codigo,un,qtd:0,total:0};
       p.qtd+=Math.round(Number(item.quantidade)*10000);
-      p.bruto+=valor; p.total+=liquido;
+      p.total+=liquido;
       produtos.set(item.produto_id,p);
-      vendas.add(venda);
-      bruto+=valor; ajustado+=liquido;
+      ajustado+=liquido;
     }
   }
   const lista=[...produtos.values()].sort((a,b)=>b.qtd-a.qtd || b.total-a.total);
+  const valores=p=>[formatarQuantidade(p.qtd/10000)+' '+escapeHtml(p.un||''),moeda(p.total)];
+  const colunas=['Quantidade vendida','Valor total'];
+  if(produtoId) return {
+    titulo:'Vendas por produto',colunas,
+    linhas:[valores(lista[0]||{qtd:0,total:0})]
+  };
   return {
-    titulo:'Vendas por produto',
-    metricas:[{label:'Produtos vendidos',valor:String(lista.length)},{label:'Vendas distintas',valor:String(vendas.size)}],
-    colunas:['Código','Produto','Quantidade','Vendas','Preço médio¹','Valor dos itens','Total ajustado'],
-    linhas:lista.map(p=>[escapeHtml(p.codigo),escapeHtml(p.nome),
-      formatarQuantidade(p.qtd/10000)+' '+escapeHtml(p.un),String(p.vendas),
-      p.qtd ? moeda(Math.round(p.total*10000/p.qtd)) : '—',moeda(p.bruto),moeda(p.total)]),
-    totalizadores:['','Total','',String(vendas.size),'',moeda(bruto),moeda(ajustado)],
-    rodape:['¹ Preço médio calculado sobre o total ajustado. Descontos e acréscimos da venda são distribuídos proporcionalmente ao valor dos itens.',
-      'Cada venda conta uma vez no total, mesmo com vários produtos. Vendas canceladas e vendas sem itens registrados ficam de fora.']
+    titulo:'Vendas por produto',colunas:['Produto',...colunas],
+    linhas:lista.map(p=>[escapeHtml(p.nome||'Produto removido')+(p.codigo?' · '+escapeHtml(p.codigo):''),...valores(p)]),
+    totalizadores:['Total','',moeda(ajustado)]
   };
 }
 
