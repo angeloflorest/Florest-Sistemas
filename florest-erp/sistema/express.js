@@ -1,9 +1,10 @@
 import { EXPRESS_FORMAS, dinheiroExpress as money, validarEscolhasExpress, comprovanteExpressHtml } from './express-core.js?v=20261221-istambul-senha';
 
 const labels = { mesa: 'Mesa', pedido: 'Pedido', pdv: 'Balcão', aberto: 'Em aberto', aguardando: 'Em preparo', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado', pago: 'Pago', prazo: 'Nota a prazo', parcial: 'Parcialmente pago', pendente: 'A receber', estornado: 'Estornado' };
-// Estes dois ajustes são exclusivos da Istambul.
+// Ajustes específicos do Express da Istambul.
 const ISTAMBUL_EXPRESS_ID = '370aaa34-ba87-4039-9b65-1998998019a0';
 const ISTAMBUL_COMBO_CHOPP_ID = '297d6759-983c-4f80-9021-974f9d87ad28';
+const ISTAMBUL_MASSA_ESFIRRA_ID = '6e3ef7c1-4b49-4ad1-9d90-5c261fd349be';
 const dateLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 const when = date => new Date(date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -263,7 +264,9 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
       inc.setAttribute('aria-label', 'Aumentar ' + c.nome); if (!isExtra) inc.dataset.increase = c.produto_id;
       controls.append(dec, output, inc); row.append(controls); form.append(row);
     }
-    if (!fixedChopp) for (const c of recipe.componentes || []) stepper(c, choices, false);
+    if (!fixedChopp) for (const c of recipe.componentes || []) {
+      if (!(isIstambul() && c.produto_id === ISTAMBUL_MASSA_ESFIRRA_ID && Number(c.minimo) === 1 && Number(c.maximo) === 1)) stepper(c, choices, false);
+    }
     if (recipe.acrescimos?.length) form.append(el('h3', 'Acréscimos'));
     for (const c of recipe.acrescimos || []) stepper(c, extras, true);
     const observation = field(form, 'Observação', 'textarea', existing?.observacao || ''); observation.maxLength = 500;
@@ -456,23 +459,48 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     await loadClients();
   }
   async function completed(result) {
+    const manual = isIstambul();
+    let comprovantes = null, naoFiscal = false;
     const fiscalOptions = { chave: 'express:' + result.venda_id, vendaId: result.venda_id, numeroVenda: result.numero_venda, detalhe: result.senha != null ? 'Express · SENHA ' + result.senha : 'Express · venda registrada', imprimirComprovante: () => receipt(result.id) };
     const show = () => {
       const d = dialog('Pagamento registrado');
       if (result.senha != null) d.append(el('div', 'SENHA ' + result.senha, 'ex-password ex-completed-password'));
       d.append(el('p', 'O pedido está na fila de preparo. Ao entregar ao cliente, clique em Entregue.'));
       const fiscalQuestion = panel(d, 'Deseja emitir cupom fiscal?');
-      actions(fiscalQuestion).append(button('Sim, emitir cupom fiscal', () => { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }, { primary: true }), button('Não, continuar sem emitir', closeDialog));
-      actions(d).append(button('Reimprimir duas vias', () => receipt(result.id), { primary: true }), button('Voltar aos atendimentos', closeDialog));
+      if (naoFiscal) fiscalQuestion.append(el('p', 'Venda sem emissão de cupom fiscal.'));
+      else actions(fiscalQuestion).append(button('Sim, emitir cupom fiscal', () => { closeDialog(); perguntarCupom({ ...fiscalOptions, aoFechar: show }); }, { primary: true }), button('Não, continuar sem emitir', manual ? () => { naoFiscal = true; show(); } : closeDialog));
+      if (manual) {
+        const choice = panel(d, 'Comprovantes não fiscais');
+        const status = el('p', '');
+        status.setAttribute('role', 'status');
+        choice.append(status);
+        const controls = actions(choice);
+        const decided = () => {
+          status.textContent = comprovantes === 'impressos' ? 'Duas vias enviadas à impressora Caixa.' :
+            comprovantes === 'sem_impressao' ? 'Venda sem impressão dos comprovantes.' :
+            'Imprimir as vias do cliente e do estabelecimento?';
+          controls.classList.toggle('hidden', comprovantes !== null);
+        };
+        const print = button('Imprimir as duas vias', async () => {
+          skip.disabled = true;
+          try { await printCopies(result.id, false, true); comprovantes = 'impressos'; decided(); }
+          finally { skip.disabled = false; }
+        }, { primary: true });
+        const skip = button('Não imprimir', () => { comprovantes = 'sem_impressao'; decided(); });
+        controls.append(print, skip);
+        decided();
+        actions(d).append(button('Voltar aos atendimentos', closeDialog));
+      } else actions(d).append(button('Reimprimir duas vias', () => receipt(result.id), { primary: true }), button('Voltar aos atendimentos', closeDialog));
     };
     show();
+    if (manual) return;
     try { await printCopies(result.id); } catch (error) { notify('Pagamento registrado. Impressão pendente: ' + (error.message || error)); }
   }
-  async function printCopies(id, reprint = false) {
+  async function printCopies(id, reprint = false, manual = false) {
     const storage = `florest-express-impressao:${st.user}:${st.company}:${id}`;
     let key = !reprint && localStorage.getItem(storage);
     if (!key) { key = crypto.randomUUID(); if (!reprint) localStorage.setItem(storage, key); }
-    const r = await write('imprimir', { id, chave_impressao: key, vias: 2 });
+    const r = await write('imprimir', { id, chave_impressao: key, vias: 2, ...(isIstambul() && (manual || reprint) ? { impressao_manual: true } : {}) });
     if (!r.impressora_configurada) throw Error('Falta configurar a impressora Caixa nas Configurações do ERP.');
     notify('Duas vias com a senha enviadas ao Print Agent.', true);
   }
