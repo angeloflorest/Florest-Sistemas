@@ -1,0 +1,58 @@
+@media screen{
+html.florest{
+ --florest-navy:var(--fl-ink);--florest-blue:var(--fl-primary);--florest-blue-light:var(--fl-soft);
+ --florest-yellow:#97f3ac;--florest-yellow-hover:var(--fl-primary);--florest-bg:var(--fl-bg);
+ --florest-surface:var(--fl-panel);--florest-border:var(--fl-border);--florest-text:var(--fl-ink);--florest-muted:var(--fl-muted);
+ --florest-success:var(--fl-primary);--florest-success-soft:var(--fl-soft);--florest-danger:var(--fl-danger);--florest-danger-soft:var(--fl-danger-bg);
+ --florest-warning:var(--fl-alert);--florest-warning-soft:var(--fl-alert-bg);--sidebar:#02210e;--sidebar-text:#ecfff3;--sidebar-text-dim:#adcebb;
+ --font-body:FlorestManrope,Arial,sans-serif;--font-display:var(--font-body);--accent-soft:var(--fl-soft)
+}
+.florest :is(button,input,select,textarea,h1,h2,h3,h4,.topbar-product-nome,.num){font-family:var(--font-body)}
+.florest .auth-brand{background:var(--fl-hero);justify-content:center;padding:clamp(32px,5vw,90px);gap:26px}
+.florest .auth-brand:before{background:repeating-radial-gradient(ellipse at 110% -20%,transparent 0 28px,#b9ffcd0a 29px 30px)}
+.florest .auth-hero-photo{background-image:url("marca/pdv.webp");border-radius:24px;box-shadow:0 18px 50px #01210e55}
+.florest :is(.auth-hero-photo:after,.auth-hero-title,.auth-hero-sub,.auth-left-benefits,.auth-segments,.topbar-tagline,.sidebar-script-tagline,.sidebar-brand-text,.sidebar-brand-footer-mark){display:none}
+.florest .auth-headline{font-size:clamp(32px,3.6vw,62px);letter-spacing:-.045em;text-transform:none;line-height:1.12;max-width:16em}
+.florest .auth-eyebrow{color:#a2ffbd;letter-spacing:3px}
+.florest .auth-brand-footer{color:#d6fcdc}
+.florest .auth-form-logo img{height:61px!important}
+.florest .auth-form-wrap{min-width:0;padding:38px 22px}
+.florest .auth-card{max-width:414px;border:1px solid var(--border);box-shadow:0 14px 45px #0049270a}
+.florest :is(.auth-card,.auth-card-body,.auth-divider span,.modal,.table-card,.metric-card,.pdx-card,.ex-card,.card,select,input,textarea,table,td,.btn-secondary,.period-tab-btn,.fin-aba){background-color:var(--card);color:var(--ink);border-color:var(--border)}
+.florest :is(.auth-input-icon,.auth-toggle-senha,.link-btn,.auth-switch-link){color:var(--fl-primary)}
+.florest .sidebar{background:var(--fl-rail);color:white}
+.florest .sidebar-brand-top{padding:21px 24px;justify-content:flex-start;border-color:#ffffff21}
+.florest .sidebar-logo-img{width:146px;height:44px;background:none;object-fit:contain;border-radius:0;padding:0}
+.florest .nav-item.enabled{color:#e2f5e9;font-weight:400;border-radius:11px}
+.florest .nav-item.enabled:hover:not(.active){background:#ffffff17;color:white}
+.florest .nav-item.active{background:#d6fcdc;color:#003d22;font-weight:700}
+.florest .nav-item .nav-icon-badge svg{stroke:currentColor}
+.florest .nav-group-label{color:#9dcdb1;letter-spacing:2px;font-size:10px}
+.florest .sidebar-user-avatar{background:#d6fcdc;color:#004927}
+.florest .main{min-width:0}
+.florest .topbar{border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:26px}
+.florest .topbar-product-mark img{object-fit:contain!important}
+.florest :is(.topbar-product-sub,.view-header p,.field label){color:var(--ink-soft)}
+.florest :is(.view-header h2,.num){letter-spacing:-.035em;color:var(--ink)}
+.florest :is(.btn-accent,.btn-auth,.period-tab-btn.active,.pdx-btn-amarelo,.fl-btn.primary){background:var(--fl-action);color:var(--fl-on-action);border:0;border-radius:11px;font-weight:700}
+.florest :is(.btn-accent,.btn-auth,.fl-btn.primary):hover{filter:brightness(1.12)}
+.florest :is(.btn-secondary,.inp,input,select,textarea){border-radius:10px}
+.florest :is(.table-card,.metric-card,.modal,.card){border:1px solid var(--border);border-radius:17px;box-shadow:var(--fl-shadow)}
+.florest .table-card{overflow:auto}
+.florest th{background:var(--fl-soft);color:var(--fl-primary);letter-spacing:.02em}
+.florest :is(th,td){border-color:var(--border);padding-block:14px}
+.florest tr:hover td{background:var(--fl-bg)}
+.florest :focus-visible{outline:2px solid var(--fl-focus);outline-offset:2px}
+.florest #view-express{--ex-navy:var(--ink);--ex-gold:#97f3ac;--ex-line:var(--border);--ex-muted:var(--ink-soft)}
+.florest .pdx-header{background:var(--fl-rail)}
+.florest .fin-aba.active{color:var(--fl-primary);border-color:var(--fl-primary);background:var(--fl-soft)}
+.tema-switch{width:38px;height:38px;display:inline-grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:50%;cursor:pointer}
+.tema-switch svg{width:19px}
+#auth-screen>.tema-switch{position:absolute;top:16px;left:16px;z-index:3}
+.florest[data-theme=dark] .auth-form-logo img{content:url("marca/florest-erp-branco.svg")}
+.florest[data-theme=dark] :is(.auth-card label,.auth-card p,.metric-card span,.period-tab-btn,.topbar-mini-user-text,.topbar-mini-user-text div){color:var(--ink)}
+.florest[data-theme=dark] :is(.auth-card-intro,.period-tabs,.fin-abas,.modal-body,.modal-footer){background:var(--card)}
+@media(max-width:900px){.florest .auth-brand{display:none}.florest #auth-screen{grid-template-rows:1fr}.florest .auth-form-wrap{padding-top:64px}}
+@media(max-width:760px){.florest .main{padding:16px}.florest .topbar-product-sub,.florest .topbar-mini-user-text,.florest .topbar-bell{display:none}.florest .sidebar{z-index:1001}}
+}
+@media print{.tema-switch{display:none!important}}
