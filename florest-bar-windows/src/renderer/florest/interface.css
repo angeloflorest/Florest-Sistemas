@@ -56,3 +56,8 @@ html.florest{
 @media(max-width:760px){.florest .main{padding:16px}.florest .topbar-product-sub,.florest .topbar-mini-user-text,.florest .topbar-bell{display:none}.florest .sidebar{z-index:1001}}
 }
 @media print{.tema-switch{display:none!important}}
+@media screen{
+.florest .bar-subnav-item.active{background:var(--fl-action);color:var(--fl-on-action)}
+.florest .bar-cozinha-card{color:var(--ink);background:var(--card)}
+.florest .bar-subnav-item{border-radius:12px}
+}

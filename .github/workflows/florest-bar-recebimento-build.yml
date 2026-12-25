@@ -1,7 +1,7 @@
 name: Compilar correcao de recebimentos do Florest Bar
 on:
   push:
-    branches: [visual/bar-1.0.2]
+    branches: [visual/bar-1.0.3]
 permissions:
   contents: read
 jobs:
@@ -55,17 +55,33 @@ jobs:
           if ($app.ExitCode -ne 0 -or -not (Select-String -Path smoke.stdout.log -Pattern 'FLOREST_BAR_SMOKE_OK' -Quiet)) { throw 'Falha ao abrir aplicativo Windows' }
       - name: Calcular checksums
         run: |
-          $lines = Get-ChildItem dist/Florest-Bar-Setup-1.0.2-bar.1.exe,dist/Florest-Bar-Setup-1.0.2-bar.1.exe.blockmap,dist/bar.yml | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
+          $lines = Get-ChildItem dist/Florest-Bar-Setup-1.0.3-bar.1.exe,dist/Florest-Bar-Setup-1.0.3-bar.1.exe.blockmap,dist/bar.yml | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
           [IO.File]::WriteAllText((Join-Path (Get-Location) 'dist/SHA256SUMS.txt'), ($lines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: florest-bar-1.0.2-bar.1
+          name: florest-bar-1.0.3-bar.1
           compression-level: 0
           if-no-files-found: error
           path: |
-            florest-bar-windows/dist/Florest-Bar-Setup-1.0.2-bar.1.exe
-            florest-bar-windows/dist/Florest-Bar-Setup-1.0.2-bar.1.exe.blockmap
+            florest-bar-windows/dist/Florest-Bar-Setup-1.0.3-bar.1.exe
+            florest-bar-windows/dist/Florest-Bar-Setup-1.0.3-bar.1.exe.blockmap
             florest-bar-windows/dist/bar.yml
             florest-bar-windows/dist/SHA256SUMS.txt
             florest-bar-windows/smoke.stdout.log
             florest-bar-windows/smoke.stderr.log
+
+  release:
+    needs: windows
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh run download ${{ github.run_id }} --name florest-bar-1.0.3-bar.1 --dir pacote
+          cd pacote/dist
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.3-bar.1 Florest-Bar-Setup-1.0.3-bar.1.exe Florest-Bar-Setup-1.0.3-bar.1.exe.blockmap bar.yml SHA256SUMS.txt --target ${{ github.sha }} --prerelease --title "Florest Bar 1.0.3-bar.1" --notes "Identidade visual Florest na abertura e no atendimento. Inclui o Print Agent do Bar 1.3.0."
