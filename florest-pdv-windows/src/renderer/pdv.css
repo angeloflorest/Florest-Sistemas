@@ -1,3 +1,4 @@
+@import url("tema.css");
 :root {
   /* ===== REBRANDING FLOREST ERP — design tokens da marca =====
        Extraídos/aproximados diretamente da logo oficial fornecida (ave em azul-marinho
@@ -6407,3 +6408,12 @@ tr.produto-inativo td:last-child {
 #product-list { max-height:55vh; overflow-y:auto; margin-top:10px; }
 .pdx-pg { position:relative; }
 #view-pdv .pdx-pg .payment-key { position:absolute; top:4px; right:5px; font-size:10px; padding:1px 4px; }
+
+@media screen{
+ :root{--florest-navy:#00351e;--florest-blue:#006438;--florest-blue-light:#e0f8e6;--florest-yellow:#97f3ac;--florest-yellow-hover:#71e994;--florest-bg:#f4f8f5;--florest-text:#062315;--florest-border:#d8e5dc}
+ body,button,input,select,textarea,h1,h2,h3{font-family:FlorestManrope,"Segoe UI",sans-serif}
+ .login{background:linear-gradient(140deg,#001b10,#006438)}
+ .login form{border-radius:22px;background:#fff;color:#00351e}
+ .login h1{display:flex;align-items:center;gap:14px;color:#006438}
+ button,input,select{border-radius:10px}
+}
