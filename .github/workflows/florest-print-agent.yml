@@ -1,7 +1,7 @@
 name: Florest Print Agent
 on:
   push:
-    branches: [print-agent-triangulo-1.2.4]
+    branches: [visual/agent-1.2.5]
     paths: ['florest-print-agent/**', '.github/workflows/florest-print-agent.yml']
 permissions:
   contents: write
@@ -34,13 +34,13 @@ jobs:
           ./scripts/build-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: Florest-Print-Agent-1.2.4
+          name: Florest-Print-Agent-1.2.5
           path: florest-print-agent/dist/installer/*.exe
           if-no-files-found: error
       - name: Disponibilizar instalador para a Triângulo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.4.exe
+          $exe = Get-ChildItem dist/installer/FlorestPrintAgent-Setup-1.2.5.exe
           Get-FileHash $exe.FullName -Algorithm SHA256 | Format-List | Out-String | Set-Content dist/installer/SHA256.txt
-          gh release create print-agent-1.2.4 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.4 — cabeçalho e CPF no comprovante' --notes 'Instalar nas duas estações de caixa da Triângulo Camping e Pesca. Mantém o cabeçalho das duas lojas e permite imprimir CPF opcional no comprovante do PDV principal da loja do Toninho. Mantém o pareamento e as configurações da estação.'
+          gh release create print-agent-1.2.5 $exe.FullName dist/installer/SHA256.txt --repo '${{ github.repository }}' --target '${{ github.sha }}' --prerelease --title 'Florest Print Agent 1.2.5' --notes 'Identidade visual verde. Sem alteração no processamento das impressões.'
