@@ -1,0 +1,12 @@
+/* Adaptador opcional para os IDs da página pública. Carregue após tema.css.
+   Adicione class="florest" a um elemento ancestral do formulário de acesso. */
+.florest #auth-card-titulo{color:var(--fl-ink);font-family:FlorestManrope,Arial,sans-serif;font-weight:700;letter-spacing:-.02em}
+.florest #form-login-erp{font-family:FlorestManrope,Arial,sans-serif;color:var(--fl-ink)}
+.florest #form-login-erp input:is([type="email"],[type="text"],[type="password"]){background-color:var(--fl-panel);border-color:var(--fl-field);color:var(--fl-ink);min-height:44px;border-radius:10px}
+.florest #btn-login-erp,.florest #tab-cadastro{min-height:46px;border-radius:11px;font:700 15px FlorestManrope,Arial,sans-serif;letter-spacing:normal;text-transform:none}
+.florest #btn-login-erp{background:var(--fl-action);color:var(--fl-on-action);border:0}
+.florest #tab-cadastro{border:1px solid var(--fl-primary);color:var(--fl-primary);background:var(--fl-panel)}
+.florest #btn-acesso-antigo{color:var(--fl-primary);text-decoration:underline;text-underline-offset:3px}
+.florest #btn-login-erp:disabled{cursor:not-allowed;opacity:.55}
+.florest .fl-painel-acesso{background:var(--fl-hero);color:white;--fl-focus:var(--fl-menta)}
+.florest .fl-foto-acesso{display:block;max-width:100%;height:auto;border-radius:18px}

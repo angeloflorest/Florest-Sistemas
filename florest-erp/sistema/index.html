@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="florest">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Florest ERP | Florest Sistemas</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
-<link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="florest/marca/favicon.svg">
+<link rel="apple-touch-icon" href="florest/marca/app-180.png">
+<meta name="theme-color" content="#004927">
 <style>
   :root{
     /* ===== REBRANDING FLOREST ERP — design tokens da marca =====
@@ -2867,6 +2865,10 @@
 <link rel="stylesheet" href="./rotisseria.css?v=20261205-impressao-legivel">
 <link rel="stylesheet" href="./express.css?v=20261208-bar-senha">
 <link rel="stylesheet" href="./bar-pedidos.css">
+<link rel="stylesheet" href="florest/tema.css">
+<link rel="stylesheet" href="florest/acesso.css">
+<link rel="stylesheet" href="florest/interface.css">
+<script defer src="florest/interface.js"></script>
 </head>
 <body>
 
@@ -2876,16 +2878,16 @@
 
 <!-- ===================== TELA DE LOGIN / CADASTRO ===================== -->
 <div id="auth-screen" class="hidden">
-  <div class="auth-form-wrap">
+  <button class="tema-switch" type="button" aria-label="Alternar tema"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path/></svg></button><div class="auth-form-wrap">
     <div class="auth-form-logo">
-      <img src="assets/logo-florest.png" alt="Florest ERP PDV" style="height:52px;">
+      <img src="florest/marca/florest-erp-principal.svg" alt="Florest ERP PDV" style="height:52px;">
     </div>
     <h1 class="auth-hero-title">Soluções completas<br>para <span class="destaque">o seu negócio</span></h1>
     <p class="auth-hero-sub">Um ERP moderno, completo e flexível para simplificar a gestão da sua empresa.</p>
     <div class="auth-card">
       <div class="auth-card-body">
         <div class="auth-card-intro">
-          <h2 id="auth-card-titulo">Bem-vindo ao Florest ERP</h2>
+          <h2 id="auth-card-titulo">Boas-vindas ao Florest ERP</h2>
           <p id="auth-card-subtitulo">Acesse sua conta para continuar</p>
         </div>
 
@@ -2913,7 +2915,7 @@
                 <svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
-            <button class="btn-auth" type="submit" id="btn-login-erp">ENTRAR NO SISTEMA</button>
+            <button class="btn-auth" type="submit" id="btn-login-erp">Entrar no sistema</button>
 
             <button type="button" class="auth-switch-link" id="btn-acesso-antigo">Entrar com acesso antigo</button>
 
@@ -3018,8 +3020,8 @@
     <span class="auth-eyebrow">Florest ERP</span>
 
     <div>
-      <h2 class="auth-headline">Gestão simples, completa <em>e do seu jeito.</em></h2>
-      <p class="auth-desc">A Florest Sistemas oferece um ERP moderno e fácil de usar, pensado para diferentes segmentos e para o crescimento do seu negócio.</p>
+      <h2 class="auth-headline">Clientes, vendas e caixa <em>em um só lugar.</em></h2>
+      
     </div>
 
     <!-- Foto do PDV (monitor + leitor de código de barras + impressora, com a marca Florest
@@ -3055,7 +3057,7 @@
 <div id="app-screen" class="hidden">
   <div class="sidebar">
     <div class="sidebar-brand-top">
-      <img src="assets/logo-florest-icone.png" alt="Florest Sistemas" class="sidebar-logo-img">
+      <img src="florest/marca/florest-sistemas-branco.svg" alt="Florest Sistemas" class="sidebar-logo-img">
       <div class="sidebar-brand-text">
         <span class="brand-florest">Florest</span>
         <span class="brand-sistemas-label">Sistemas</span>
@@ -3114,7 +3116,7 @@
       <div style="display:flex; align-items:center;">
         <button class="btn-hamburger" id="btn-menu-mobile" aria-label="Abrir menu">☰</button>
         <div class="topbar-product-mark">
-          <img src="assets/logo-florest-icone.png" alt="" style="width:28px; height:28px; border-radius:7px; object-fit:cover; flex-shrink:0;">
+          <img src="florest/marca/favicon.svg" alt="" style="width:28px; height:28px; border-radius:7px; object-fit:cover; flex-shrink:0;">
           <div>
             <div class="topbar-product-nome">Florest ERP</div>
             <div class="topbar-product-sub">Gestão simples para o seu negócio.</div>
@@ -3123,7 +3125,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:18px;">
         <span class="topbar-tagline">Soluções em tecnologia<br>para o seu negócio.</span>
-        <button class="topbar-bell" type="button" aria-label="Notificações">
+        <button class="tema-switch" type="button" aria-label="Alternar tema"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path/></svg></button><button class="topbar-bell" type="button" aria-label="Notificações">
           <svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         </button>
         <div class="topbar-mini-user">
@@ -3180,7 +3182,7 @@
       <div class="view-header">
         <div>
           <h2>Produtos</h2>
-          <p>Catálogo de produtos da sua distribuidora.</p>
+          <p>Gerencie os produtos, preços e saldos da sua empresa.</p>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-secondary" id="btn-importar-produtos">Importar produtos</button>
