@@ -111,7 +111,7 @@ namespace FlorestPrintAgent.Tray
             _lblStatus.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             _lblStatus.AutoSize = true;
             _lblStatus.Margin = new Padding(3, 4, 3, 8);
-            header.Controls.Add(new PictureBox { Image = icon.ToBitmap(), Size = new Size(32,32) });
+            header.Controls.Add(new PictureBox { Image = this.Icon?.ToBitmap(), Size = new Size(32,32) });
             header.Controls.Add(title);
             header.Controls.Add(_lblStatus);
             root.Controls.Add(header, 0, 0);
