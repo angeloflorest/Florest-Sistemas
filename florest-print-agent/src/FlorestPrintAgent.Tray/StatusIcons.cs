@@ -48,17 +48,12 @@ namespace FlorestPrintAgent.Tray
                 {
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     g.Clear(Color.Transparent);
-                    using (Brush fill = new SolidBrush(color))
-                    {
-                        g.FillEllipse(fill, 1, 1, 30, 30);
-                    }
-                    using (Font font = new Font("Segoe UI", 19f, FontStyle.Bold, GraphicsUnit.Pixel))
-                    using (StringFormat format = new StringFormat())
-                    {
-                        format.Alignment = StringAlignment.Center;
-                        format.LineAlignment = StringAlignment.Center;
-                        g.DrawString("F", font, Brushes.White, new RectangleF(0, 1, 32, 32), format);
-                    }
+                    using var stream = typeof(StatusIcons).Assembly.GetManifestResourceStream("marca.png")!;
+                    using var logo = Image.FromStream(stream);
+                    g.DrawImage(logo, 0, 0, 32, 32);
+                    using var fill = new SolidBrush(color);
+                    g.FillEllipse(Brushes.White, 18, 18, 14, 14);
+                    g.FillEllipse(fill, 20, 20, 10, 10);
                 }
 
                 IntPtr handle = bitmap.GetHicon();

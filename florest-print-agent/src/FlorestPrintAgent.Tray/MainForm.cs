@@ -67,6 +67,8 @@ namespace FlorestPrintAgent.Tray
 
             Text = "Florest Print Agent";
             Icon = icon;
+            BackColor = Color.FromArgb(244,249,245);
+            ForeColor = Color.FromArgb(0,62,35);
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             Font = new Font("Segoe UI", 9F);
@@ -109,6 +111,7 @@ namespace FlorestPrintAgent.Tray
             _lblStatus.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             _lblStatus.AutoSize = true;
             _lblStatus.Margin = new Padding(3, 4, 3, 8);
+            header.Controls.Add(new PictureBox { Image = this.Icon?.ToBitmap(), Size = new Size(32,32) });
             header.Controls.Add(title);
             header.Controls.Add(_lblStatus);
             root.Controls.Add(header, 0, 0);
@@ -144,6 +147,11 @@ namespace FlorestPrintAgent.Tray
             ConfigureButton(_btnBuscar, "Buscar impressoras", OnBuscarClick);
             ConfigureButton(_btnConectar, "Conectar ao Florest ERP", OnConectarClick);
             ConfigureButton(_btnDesvincular, "Desvincular", OnDesvincularClick);
+            foreach (var button in new[] { _btnBuscar, _btnConectar, _btnDesvincular }) {
+                button.FlatStyle = FlatStyle.Flat;
+                button.BackColor = button == _btnDesvincular ? Color.White : Color.FromArgb(0,73,39);
+                button.ForeColor = button == _btnDesvincular ? Color.DarkRed : Color.White;
+            }
             buttons.Controls.Add(_btnBuscar);
             buttons.Controls.Add(_btnConectar);
             buttons.Controls.Add(_btnDesvincular);

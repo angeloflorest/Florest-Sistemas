@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Florest Sistema | Aplicativo">
+<rect width="1024" height="1024" rx="244" fill="#004927"/>
+<g transform="translate(512 512) scale(1.92) translate(-403 -290)"><path fill="#FFFFFF" fill-rule="evenodd" d="M340 198 L328.5 230 C325 241 330 248 341 248 H373.5 C366 257 362 264 358 275 L342 320 Q337 334 335.5 347 L328.5 416 C327 432 316 443 301 443 H242 C233 443 228 438 229 428 L243 262 C246 226 275 198 312 198 Z"/>
+<path fill="#FFFFFF" fill-rule="evenodd" d="M345 224 L368 158 C373 144 385 136.5 400 136.5 H569 C576 136.5 579 142 576 149 L548 212 C542 225 530 231.5 515 231.5 H349 Q342.5 231.5 345 224 Z"/>
+<path fill="#FFFFFF" fill-rule="evenodd" d="M353 335 L375 270 C379 257 391 249.5 405 249.5 H517 C526 249.5 529 256 526 264 L500 322 C495 334 484 341 470 341 H356 Q351 341 353 335 Z"/></g>
+</svg>

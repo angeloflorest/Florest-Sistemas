@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="florest" lang="pt-BR">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://etulhyboogqhyyevpnlo.supabase.co; connect-src https://etulhyboogqhyyevpnlo.supabase.co wss://etulhyboogqhyyevpnlo.supabase.co; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Florest Bar</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
-<link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="florest/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="florest/marca/app-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="florest/marca/app-192.png">
 
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -218,7 +218,7 @@
     margin: 10px 0 0;
   }
   /* Foto do PDV (monitor + leitor de código de barras + impressora, com a marca Florest
-     Sistemas na tela): assets/login/pdv-florest.webp — arquivo real fornecido, já colocado
+     Sistemas na tela): florest/marca/pdv.webp — arquivo real fornecido, já colocado
      no projeto. background-color é só o retângulo de segurança caso o arquivo não seja
      encontrado no servidor (nunca fica um quadrado totalmente vazio). Cantos arredondados +
      sombra leve para um enquadramento elegante, sem sobrepor texto nenhum. */
@@ -227,7 +227,7 @@
     width:100%;
     border-radius:14px;
     background-color: var(--florest-navy);
-    background-image: url('assets/login/pdv-florest.webp');
+    background-image: url('florest/marca/pdv.webp');
     background-size: cover;
     background-position: center;
     box-shadow: 0 14px 34px rgba(8,20,38,0.35);
@@ -2852,7 +2852,7 @@
 .xmlc-resumo ul{max-height:240px;overflow:auto;margin:8px 0 0;padding-left:20px}
 </style>
 <style>.nav-item:not([data-view="bar"]),#tab-cadastro,#maria-flutuante,.sidebar-section-title:not(:has(+ #nav-bar)){display:none!important}</style>
-</head>
+<link rel="stylesheet" href="florest/tema.css"><link rel="stylesheet" href="florest/interface.css"><script defer src="florest/interface.js"></script></head>
 <body>
 
 <div id="loading">
@@ -2863,7 +2863,7 @@
 <div id="auth-screen" class="hidden">
   <div class="auth-form-wrap">
     <div class="auth-form-logo">
-      <img src="assets/logo-florest.png" alt="Florest ERP PDV" style="height:52px;">
+      <img src="florest/marca/florest-erp-principal.svg" alt="Florest ERP PDV" style="height:52px;">
     </div>
     <h1 class="auth-hero-title">Soluções completas<br>para <span class="destaque">o seu negócio</span></h1>
     <p class="auth-hero-sub">Um ERP moderno, completo e flexível para simplificar a gestão da sua empresa.</p>
@@ -3003,14 +3003,14 @@
     <span class="auth-eyebrow">Florest ERP</span>
 
     <div>
-      <h2 class="auth-headline">Gestão simples, completa <em>e do seu jeito.</em></h2>
+      <h2 class="auth-headline">Mesas, pedidos e caixa <em>em um só lugar.</em></h2>
       <p class="auth-desc">A Florest Sistemas oferece um ERP moderno e fácil de usar, pensado para diferentes segmentos e para o crescimento do seu negócio.</p>
     </div>
 
     <!-- Foto do PDV (monitor + leitor de código de barras + impressora, com a marca Florest
          Sistemas na tela) — arquivo real fornecido pelo usuário, já salvo em
-         assets/login/pdv-florest.webp. -->
-    <div class="auth-hero-photo" role="img" aria-label="Computador de PDV com a marca Florest Sistemas na tela, leitor de código de barras e impressora térmica em ambiente comercial" style="background-image:url('assets/login/pdv-florest.webp');"></div>
+         florest/marca/pdv.webp. -->
+    <div class="auth-hero-photo" role="img" aria-label="Computador de PDV com a marca Florest Sistemas na tela, leitor de código de barras e impressora térmica em ambiente comercial" style="background-image:url('florest/marca/pdv.webp');"></div>
 
     <div class="auth-segments">
       <p class="auth-segments-label">Segmentos atendidos</p>
@@ -3040,7 +3040,7 @@
 <div id="app-screen" class="hidden">
   <div class="sidebar">
     <div class="sidebar-brand-top">
-      <img src="assets/logo-florest-icone.png" alt="Florest Sistemas" class="sidebar-logo-img">
+      <img src="florest/marca/florest-sistemas-branco.svg" alt="Florest Sistemas" class="sidebar-logo-img">
       <div class="sidebar-brand-text">
         <span class="brand-florest">Florest</span>
         <span class="brand-sistemas-label">Sistemas</span>
@@ -3092,11 +3092,11 @@
   <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
 
   <div class="main">
-    <div class="topbar">
+    <div class="topbar"><button type="button" class="tema-switch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path/></svg></button>
       <div style="display:flex; align-items:center;">
         <button class="btn-hamburger" id="btn-menu-mobile" aria-label="Abrir menu">☰</button>
         <div class="topbar-product-mark">
-          <img src="assets/logo-florest-icone.png" alt="" style="width:28px; height:28px; border-radius:7px; object-fit:cover; flex-shrink:0;">
+          <img src="florest/marca/favicon.svg" alt="" style="width:28px; height:28px; border-radius:7px; object-fit:cover; flex-shrink:0;">
           <div>
             <div class="topbar-product-nome">Florest ERP</div>
             <div class="topbar-product-sub">Gestão simples para o seu negócio.</div>
@@ -4242,9 +4242,9 @@
          futura tela de Portaria ou para o módulo geral de Relatórios do ERP — só a interface
          dedicada a elas foi removida daqui. -->
     <style>
-#view-gastronomia .gs-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}#view-gastronomia .gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}#view-gastronomia .gs-card{background:var(--card,#fff);border:1px solid var(--border,#dde4eb);border-radius:14px;padding:18px}#view-gastronomia .gs-card h3{margin:0 0 10px}#view-gastronomia .gs-meta{color:var(--muted,#758397);font-size:12px;line-height:1.6}#view-gastronomia .gs-card button{margin:8px 5px 0 0}.gs-modal{width:min(930px,96vw);max-height:90vh;overflow:auto;border:1px solid #dbe2ea;border-radius:16px;color:#0b2a4d;padding:22px;background:#fff}.gs-modal::backdrop{background:#0b2a4da6}.gs-modal .gs-close{float:right;border:0;background:#f0f3f6;border-radius:8px;padding:8px 14px}.gs-modal label{display:block;font-size:13px;margin:12px 0 5px}.gs-modal input,.gs-modal select,.gs-modal textarea{width:100%;padding:10px;border:1px solid #d6dfe8;border-radius:8px;font:inherit}.gs-modal select[multiple]{min-height:130px}.gs-modal .gs-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.gs-modal .gs-row>*{flex:1;min-width:140px}.gs-modal .gs-item{padding:12px 0;border-bottom:1px solid #e0e7ed}.gs-modal small{color:#718096}.gs-modal .gs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.gs-modal button{cursor:pointer}.gs-modal button:disabled,#view-gastronomia button:disabled{opacity:.5;cursor:wait}#gs-feedback{white-space:pre-wrap}#gs-body .gs-stats{display:flex;gap:12px;flex-wrap:wrap}#gs-body .gs-stats .gs-card{flex:1;min-width:160px}#gs-body .gs-stats strong{display:block;font-size:23px;margin-top:8px}
+#view-gastronomia .gs-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}#view-gastronomia .gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}#view-gastronomia .gs-card{background:var(--card,#fff);border:1px solid var(--border,#dde4eb);border-radius:14px;padding:18px}#view-gastronomia .gs-card h3{margin:0 0 10px}#view-gastronomia .gs-meta{color:var(--muted,#758397);font-size:12px;line-height:1.6}#view-gastronomia .gs-card button{margin:8px 5px 0 0}.gs-modal{width:min(930px,96vw);max-height:90vh;overflow:auto;border:1px solid #dbe2ea;border-radius:16px;color:#004927;padding:22px;background:#fff}.gs-modal::backdrop{background:#004927a6}.gs-modal .gs-close{float:right;border:0;background:#f0f3f6;border-radius:8px;padding:8px 14px}.gs-modal label{display:block;font-size:13px;margin:12px 0 5px}.gs-modal input,.gs-modal select,.gs-modal textarea{width:100%;padding:10px;border:1px solid #d6dfe8;border-radius:8px;font:inherit}.gs-modal select[multiple]{min-height:130px}.gs-modal .gs-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.gs-modal .gs-row>*{flex:1;min-width:140px}.gs-modal .gs-item{padding:12px 0;border-bottom:1px solid #e0e7ed}.gs-modal small{color:#718096}.gs-modal .gs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.gs-modal button{cursor:pointer}.gs-modal button:disabled,#view-gastronomia button:disabled{opacity:.5;cursor:wait}#gs-feedback{white-space:pre-wrap}#gs-body .gs-stats{display:flex;gap:12px;flex-wrap:wrap}#gs-body .gs-stats .gs-card{flex:1;min-width:160px}#gs-body .gs-stats strong{display:block;font-size:23px;margin-top:8px}
 </style>
-<style>#view-gastronomia .gs-tables{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#view-gastronomia .gs-table{cursor:pointer;text-align:left;color:#0b2a4d;width:100%;border-top:5px solid #f8cf20}#view-gastronomia .gs-table:focus-visible{outline:3px solid #f8cf20}#view-gastronomia .gs-tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#view-gastronomia .gs-tag{padding:5px 8px;border-radius:7px;font-size:12px;background:#eef2f6}#view-gastronomia .gs-pay{background:#fff1bd}#view-gastronomia .gs-print{background:#e8eefb}#view-gastronomia .gs-progress{background:#e4f1e8}#view-gastronomia details{margin:12px 0;padding:16px;border:1px solid #dde4eb;border-radius:12px}#view-gastronomia summary{cursor:pointer;font-weight:700}#view-gastronomia .gs-photo{width:72px;height:72px;object-fit:cover;border-radius:8px}</style>
+<style>#view-gastronomia .gs-tables{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#view-gastronomia .gs-table{cursor:pointer;text-align:left;color:#004927;width:100%;border-top:5px solid #f8cf20}#view-gastronomia .gs-table:focus-visible{outline:3px solid #f8cf20}#view-gastronomia .gs-tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#view-gastronomia .gs-tag{padding:5px 8px;border-radius:7px;font-size:12px;background:#eef2f6}#view-gastronomia .gs-pay{background:#fff1bd}#view-gastronomia .gs-print{background:#e8eefb}#view-gastronomia .gs-progress{background:#e4f1e8}#view-gastronomia details{margin:12px 0;padding:16px;border:1px solid #dde4eb;border-radius:12px}#view-gastronomia summary{cursor:pointer;font-weight:700}#view-gastronomia .gs-photo{width:72px;height:72px;object-fit:cover;border-radius:8px}</style>
 <style id="gs-acabamento">
 #view-gastronomia,#gs-dialog{--gs-navy:var(--florest-navy,#0d2b4d);--gs-yellow:var(--florest-yellow,#f8cf20);font-family:var(--font-body,Arial,sans-serif);color:var(--gs-navy)}
 #view-gastronomia .gs-toolbar{margin:14px 0;gap:10px}#view-gastronomia .gs-toolbar[hidden]{display:none!important}
@@ -4258,7 +4258,7 @@
 #view-gastronomia .gs-primary,#gs-dialog .gs-primary{background:var(--gs-yellow);border-color:var(--gs-yellow);color:#112f4b}#view-gastronomia .gs-danger,#gs-dialog .gs-danger{color:#b4232f;background:#fff3f2;border-color:#f3ccca}
 #view-gastronomia #gs-nav{display:flex;gap:6px;padding:5px;background:#eaf0f7;border-radius:12px;width:max-content;margin:16px 0;max-width:100%}#view-gastronomia #gs-nav button{background:transparent;border:0;min-width:84px}#view-gastronomia #gs-nav button.active{background:var(--gs-navy);color:#fff}
 #view-gastronomia .gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;align-items:start}#view-gastronomia .gs-tables{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}
-#view-gastronomia .gs-card{padding:15px;border:1px solid #dce5ef;border-radius:13px;background:#fff;box-shadow:0 2px 5px #0b2a4d04}#view-gastronomia .gs-table{display:block;text-align:left;min-height:132px;border-top:4px solid var(--gs-yellow);width:100%;font-weight:400}#view-gastronomia .gs-card h3{font-size:16px;margin:0 0 7px;font-family:var(--font-body,Arial,sans-serif)}#view-gastronomia .gs-table p{margin:5px 0}
+#view-gastronomia .gs-card{padding:15px;border:1px solid #dce5ef;border-radius:13px;background:#fff;box-shadow:0 2px 5px #00492704}#view-gastronomia .gs-table{display:block;text-align:left;min-height:132px;border-top:4px solid var(--gs-yellow);width:100%;font-weight:400}#view-gastronomia .gs-card h3{font-size:16px;margin:0 0 7px;font-family:var(--font-body,Arial,sans-serif)}#view-gastronomia .gs-table p{margin:5px 0}
 #view-gastronomia .gs-order{display:flex;flex-direction:column;gap:9px;min-height:0}#view-gastronomia .gs-order p{margin:0;line-height:1.4}#view-gastronomia .gs-order .gs-client{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view-gastronomia .gs-order .gs-order-amount{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eef2f7;padding-top:9px}
 #view-gastronomia .gs-meta,#gs-dialog .gs-meta{font-size:12px;color:#657b91;line-height:1.5}.gs-tags{display:flex;gap:5px;flex-wrap:wrap}.gs-tag{font-size:11px;padding:4px 7px;border-radius:6px;line-height:1.4;background:#edf1f6;max-width:100%}.gs-pay{background:#fff2c5;color:#745307}.gs-print{background:#eaf0ff;color:#385587}.gs-progress{background:#e7f3ed;color:#286649}
 #view-gastronomia .gs-actions,#gs-dialog .gs-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}#view-gastronomia .gs-order .gs-actions{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#view-gastronomia .gs-order .gs-actions button{padding:8px 7px;min-height:37px;font-size:12px}
@@ -5862,7 +5862,7 @@
           <button type="button" class="bar-forma-card" data-forma="Pix">PIX</button>
           <button type="button" class="bar-forma-card" data-forma="Cartão de Débito">DÉBITO</button>
           <button type="button" class="bar-forma-card" data-forma="Cartão de Crédito">CRÉDITO</button>
-          <button type="button" class="bar-forma-card" id="btn-bar-nota-prazo" style="grid-column:1/-1;background:#f8c820;color:#0b2a4d;">NOTA A PRAZO — CLIENTE</button>
+          <button type="button" class="bar-forma-card" id="btn-bar-nota-prazo" style="grid-column:1/-1;background:#97f3ac;color:#004927;">NOTA A PRAZO — CLIENTE</button>
         </div>
         <div id="bar-nota-prazo-painel" class="hidden" style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;background:#fffbea;">
           <strong>Nota a Prazo — não é pagamento recebido</strong>
