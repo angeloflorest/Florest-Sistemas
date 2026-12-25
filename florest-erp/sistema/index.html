@@ -3027,7 +3027,7 @@
     <!-- Foto do PDV (monitor + leitor de código de barras + impressora, com a marca Florest
          Sistemas na tela) — arquivo real fornecido pelo usuário, já salvo em
          assets/login/pdv-florest.webp. -->
-    <div class="auth-hero-photo" role="img" aria-label="Computador de PDV com a marca Florest Sistemas na tela, leitor de código de barras e impressora térmica em ambiente comercial" style="background-image:url('assets/login/pdv-florest.webp');"></div>
+    <div class="auth-hero-photo" role="img" aria-label="Computador de PDV com a marca Florest Sistemas na tela, leitor de código de barras e impressora térmica em ambiente comercial"></div>
 
     <div class="auth-segments">
       <p class="auth-segments-label">Segmentos atendidos</p>
@@ -3065,6 +3065,7 @@
     </div>
     <div class="sidebar-nav">
       <div class="nav-group-label">ERP</div>
+    <div class="nav-item enabled hidden" data-view="inicio" id="nav-inicio"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span class="nav-label">Visão geral</span></div>
     <div class="nav-item enabled" data-view="clientes" id="nav-clientes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15 20c.3-2.2 2-3.8 4.2-4"/></svg></span><span class="nav-label">Clientes</span></div>
     <div class="nav-item enabled" data-view="produtos" id="nav-produtos"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M3.5 7.2 12 3l8.5 4.2L12 11.4 3.5 7.2Z"/><path d="M3.5 7.2v9.5L12 21l8.5-4.3V7.2"/><path d="M12 11.4V21"/></svg></span><span class="nav-label">Produtos</span></div>
     <div class="nav-item enabled" data-view="estoque" id="nav-estoque"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8l9.5 5 9.5-5L12 3Z"/><path d="M2.5 12.3 12 17.3l9.5-5"/><path d="M2.5 16.3 12 21.3l9.5-5"/></svg></span><span class="nav-label">Estoque</span></div>
@@ -3146,6 +3147,7 @@
     </div>
 
     <!-- ===== VIEW: CLIENTES ===== -->
+    <div id="view-inicio" class="hidden"></div>
     <div id="view-clientes" class="hidden">
       <div class="view-header">
         <div>
@@ -7702,6 +7704,7 @@ $('btn-logout').addEventListener('click', async () => {
   expressApp?.stop();
   barPedidosApp?.stop();
   await supabase.auth.signOut();
+  $('view-inicio').replaceChildren();
   acesso = { userId: null, papel: 'proprietario', permissoes: [], ativo: true };
   pdvCarrinho = [];           // o cupom em andamento não pode passar para o próximo usuário
   pdvPermitirSemEstoque = false;
@@ -7877,6 +7880,7 @@ async function carregarPerfilEMostrarApp(userId, email){
 // ---------- Aplicar o acesso na tela ----------
 function aplicarAcessoNaTela(){
   $('nav-meu-site').classList.toggle('hidden', acesso.papel!=='proprietario');
+  $('nav-inicio').classList.toggle('hidden',!podeAcessar('relatorios'));
   MODULOS_ACESSO.forEach(m => $('nav-' + m.view).classList.toggle('hidden', !podeAcessar(m.k)));
   // Seção inteira de cada módulo comercial (rótulo "MÓDULO PET" + itens): some junto quando a
   // empresa não tem o módulo contratado, nunca deixando um título "órfão" sem nenhum item visível
@@ -7895,7 +7899,7 @@ function primeiroModuloPermitido(exceto){
 
 // Depois do login: abre o primeiro módulo permitido (quem só tem PDV cai direto na tela do caixa).
 function irParaTelaInicial(){
-  const view = primeiroModuloPermitido();
+  const view = podeAcessar('relatorios') ? 'inicio' : primeiroModuloPermitido();
   const aviso = $('aviso-sem-acesso');
   if(!view){
     Object.keys(CARREGADORES_VIEW).forEach(v => $('view-' + v).classList.add('hidden'));
@@ -10152,7 +10156,62 @@ function iniciarRotisseria(){
  imprimirFiscal:async id=>{const {data,error}=await supabase.from('documentos_fiscais').select(NFCE_COLUNAS_IMPRESSAO).eq('id',id).maybeSingle();if(error)throw error;if(!data||data.status!=='autorizada')throw Error('NFC-e ainda não autorizada. Consulte a tela Fiscal.');if(!nfceImprimirDocumento(data).ok)throw Error('Não foi possível abrir a impressão. Consulte a tela Fiscal.');}});
  return rotisseriaApp.start();
 }
+async function abrirPainelFlorest(){
+  const root=$('view-inicio');
+  const hoje=new Date();
+  const dias=Array.from({length:7},(_,i)=>new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-6+i));
+  const dia=dataLocalISO(hoje);
+  const periodo={dataInicio:dia,dataFim:dia};
+  root.innerHTML=`<div class="pv-title"><div><h2>Visão geral</h2><p>${hoje.toLocaleDateString('pt-BR',{dateStyle:'full'})}</p></div>
+    <div><button class="fl-btn" data-ir="inicio">Atualizar</button> ${podeAcessar('pdv')?'<button class="fl-btn primary" data-ir="pdv">+ Nova venda</button>':''}</div></div>
+    <div class="pv-stats"></div><div class="pv-grid"><section class="fl-card"><h3>Vendas da semana</h3><p>Últimos 7 dias</p><div data-graf>Carregando…</div></section>
+    <section class="fl-card"><h3>Mais vendidos hoje</h3><div data-top>Carregando…</div><button class="fl-btn" data-ir="relatorios">Ver relatórios →</button></section></div>
+    ${podeAcessar('estoque')?'<section class="fl-card pv-title"><strong data-baixo>Consultando estoque…</strong><button class="fl-btn" data-ir="estoque">Conferir estoque →</button></section>':''}`;
+  root.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>abrirView(b.dataset.ir));
+  const graf=root.querySelector('[data-graf]'),top=root.querySelector('[data-top]'),baixo=root.querySelector('[data-baixo]');
+  const card=t=>{
+    const el=document.createElement('section');
+    el.className='fl-card';
+    el.innerHTML='<b>'+t+'</b><strong>…</strong><small></small>';
+    root.querySelector('.pv-stats').append(el);
+    return (valor,nota='')=>{el.children[1].textContent=valor;el.children[2].textContent=nota};
+  };
+  const vendas=card('Vendas de hoje'),ticket=card('Ticket médio'),saldo= podeAcessar('financeiro')?card('Saldo do dia'):null;
+  if(baixo) buscarProdutosParaRelatorioEstoque().then(lista=>{
+    const n=lista.filter(p=>p.ativo!==false && situacaoEstoque(p)!=='ok').length;
+    baixo.textContent=n===1?'1 produto com estoque baixo':n+' produtos com estoque baixo';
+  }).catch(()=>baixo.textContent='Estoque indisponível');
+  relatorioProdutosMaisVendidos(periodo).then(({linhas})=>{
+    top.innerHTML=linhas.slice(0,5).map(([nome,qtd])=>`<div class="pv-rank"><span>${nome}</span><b>${qtd}</b></div>`).join('')||'<p>Sem itens vendidos hoje.</p>';
+  }).catch(()=>top.textContent='Produtos indisponíveis');
+  try{
+    const lista=await buscarVendasPeriodoRelatorio({...periodo,dataInicio:dataLocalISO(dias[0])});
+    const totals=dias.map(()=>0);
+    let n=0;
+    const datas=dias.map(dataLocalISO);
+    for(const v of lista){
+      const i=datas.indexOf(dataLocalISO(new Date(v.criado_em)));
+      if(i>=0) totals[i]+=Number(v.total);
+      if(i===6)n++;
+    }
+    vendas(formatarReais(totals[6]),n===1?'1 venda':n+' vendas');
+    ticket(n?formatarReais(totals[6]/n):'—','Valor médio por venda');
+    const max=Math.max(1,...totals);
+    graf.innerHTML='<div class="pv-bars">'+totals.map((t,i)=>`<div tabindex="0" aria-label="${datas[i]} · ${formatarReais(t)}" style="height:${Math.max(1,t/max*92)}%"><span>${dias[i].toLocaleDateString('pt-BR',{weekday:'short'})}</span></div>`).join('')+'</div>Total da semana · '+formatarReais(totals.reduce((a,b)=>a+b,0));
+    if(saldo && root.contains(graf) && viewAtual==='inicio' && podeAcessar('financeiro')){
+      try{
+        const {data,error}=await buscarTodos(()=>supabase.from('despesas').select('id,valor').eq('data',dia).order('id'));
+        if(error)throw error;
+        const gastos=data.reduce((s,d)=>s+Number(d.valor),0);
+        saldo(formatarReais(totals[6]-gastos),'Despesas de '+formatarReais(gastos));
+      }catch{saldo('Indisponível')}
+    }
+  }catch{vendas('—');ticket('—');saldo?.('—');graf.textContent='Vendas indisponíveis. Tente atualizar.'}
+}
+
+
 const CARREGADORES_VIEW = {
+  inicio: abrirPainelFlorest,
  'express':()=>iniciarExpress(),
  'rotisseria':()=>iniciarRotisseria(),
   'clientes': () => carregarClientes(),
@@ -10186,7 +10245,7 @@ const CARREGADORES_VIEW = {
 function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
-  const cfgAcessoView = MODULOS_ACESSO.find(m => m.view === view);
+  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : MODULOS_ACESSO.find(m => m.view === view);
   if(view==='meu-site' ? acesso.papel!=='proprietario' : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
