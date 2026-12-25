@@ -32,14 +32,16 @@ jobs:
           node-version: '20'
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - name: Instalar dependencias
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Gerar projeto Android
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.PDV_MOVEL_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PDV_MOVEL_SUPABASE_ANON_KEY }}
           EXPO_PUBLIC_UPDATE_MANIFEST_URL: ${{ secrets.PDV_MOVEL_UPDATE_MANIFEST_URL }}
-        run: npx expo prebuild --platform android --non-interactive --no-install
+        run: npx expo prebuild --platform android --no-install
       - name: Compilar APK de testes
         run: ./gradlew assembleDebug --no-daemon
         working-directory: florest-pdv-movel/android
