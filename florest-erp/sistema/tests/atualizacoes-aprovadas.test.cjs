@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(process.env.ERP_HTML||path.join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(process.env.ERP_HTML||path.join(__dirname,'../index.html'),'utf8').replace(/\r\n/g,'\n');
 
 test('XML permite nova operação depois que a anterior terminou',async()=>{
  const a=ambiente();await a.context.xmlcAbrir();a.el('xmlc-mes').value='2026-09';
@@ -9,7 +9,7 @@ test('XML permite nova operação depois que a anterior terminou',async()=>{
  assert.equal(a.calls.filter(x=>x.url).length,2);
 });
 
-const base=fs.readFileSync(process.env.ERP_BASE||path.join(__dirname,'fixtures/autorizacao-original.txt'),'utf8');
+const base=fs.readFileSync(process.env.ERP_BASE||path.join(__dirname,'fixtures/autorizacao-original.txt'),'utf8').replace(/\r\n/g,'\n');
 function trecho(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i);return s.slice(i,j);}
 test('filtro não modifica usuários e oferece ativos, inativos e todos',()=>{
  const src=trecho(html,'function usuariosFiltrarSituacao(','$(\'usuarios-situacao\').addEventListener');
