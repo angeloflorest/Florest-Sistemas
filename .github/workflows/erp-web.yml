@@ -46,3 +46,27 @@ jobs:
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
             /usr/bin/env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" HOME="$RUNNER_TEMP" \
             /bin/bash .github/erp/regressao.sh --isolado
+  navegador-sem-rede:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Validar dependências de teste
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://registry.npmjs.org/playwright-core/-/playwright-core-1.56.1.tgz -o pw.tgz
+          curl -fsSL --retry 3 https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs -o xlsx.mjs
+          echo 'fa648e5442796d4160c68dcfc3914ed5224f147852264993e6376e29f0228238  pw.tgz' | sha256sum -c -
+          echo '1a0fb062ee9781b13f6687371b202aaefc53b6ce55b530c027e01f9c087b77db  xlsx.mjs' | sha256sum -c -
+          tar -xzf pw.tgz
+      - name: Testar com Chrome isolado e sem credenciais
+        run: |
+          sudo /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" HOME="$RUNNER_TEMP" \
+            /bin/bash .github/erp/navegador.sh "$(command -v google-chrome)" "$RUNNER_TEMP/xlsx.mjs" "$RUNNER_TEMP/package"
