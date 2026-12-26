@@ -1,0 +1,14 @@
+abas de vídeos/categorias salvam arquivos e vínculos sem controle de aparência
+cadastro registra consumo; venda não pede quantidade nem soma preços; aba Fotos inclui o combo
+caixa identifica o pedido digital; configuração oferece link, QR local e disponibilidade com foto existente
+cliente pede 500g e combo com acompanhamento, recupera reenvio e acompanha sem duplicar
+comanda em tela cheia: 20 produtos sem rolagem, saída vazia, peso sobreposto e pagamentos parciais
+combo inclui todos os produtos e exige somente escolhas do acompanhamento composto
+dois vídeos de 10s rodam juntos em loop, sem controles; categorias filtram sem reiniciar os vídeos
+finalização exige escolha e endereço de entrega; retirada não envia endereço
+grade/modal: concorrência, falhas, rascunhos e operações locais
+interface: quatro relatórios, cinco seletores, Limpar, isolamento e XLSX válido
+navegador: conferência → confirmação produção → pendência → consulta → XML e DANFE, sem novo POST
+navegador: nova aba consulta somente a empresa, mostra a venda, impede transmissão e descarta resposta antiga
+navegador: salva somente NF-e por empresa, troca série e ignora resposta após mudança de sessão
+tela: converter simples, editar grupos, cancelar Excluir e excluir com confirmação
