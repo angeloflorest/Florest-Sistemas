@@ -11,7 +11,7 @@ test('tela: converter simples, editar grupos, cancelar Excluir e excluir com con
   const modal=html.slice(html.indexOf('<div id="modal-bar-produto"'),html.indexOf('<!-- ---- MODAL: GARÇOM'));
   const source=html.slice(html.indexOf('// ---------- Produtos Compostos (ex-'),html.indexOf('// ---------- Garçons (Fase 4'));
   const pagination=html.slice(html.indexOf('async function buscarTodos('),html.indexOf('// Texto de busca seguro'));
-  const browser=await chromium.launch({channel:'msedge',headless:true});
+  const browser=await chromium.launch({...(process.env.BAR_COMPOSTO_EXECUTABLE?{executablePath:process.env.BAR_COMPOSTO_EXECUTABLE}:{channel:'msedge'}),headless:true});
   try {
     const page=await browser.newPage(); const errors=[];
     page.on('pageerror',e=>errors.push(e.message));

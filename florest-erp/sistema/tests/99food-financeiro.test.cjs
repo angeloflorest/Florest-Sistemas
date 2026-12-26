@@ -3,7 +3,46 @@ const mod=import('../../../supabase/functions/gastronomia-99food/normalize.mjs')
 function sample(){return {order_id:'5764703136254068546',order_index:3,status:200,delivery_type:2,fulfillment_mode:0,pay_type:2,pay_channel:153,price:{order_price:18500,real_price:18399,real_pay_price:18399,delivery_price:100,items_discount:900,others_fees:{service_price:699,coupon_discount:900},customer_need_paying_money:18399},order_items:[{app_item_id:'pizza',name:'Pizza',amount:1,total_price:18500,sub_item_list:[{app_item_id:'borda',name:'Borda',amount:1,total_price:1200}]}],receive_address:{name:'Teste'}}}
 test('preserva total do pedido real e não duplica cupom/desconto',async()=>{const {normalizeOrder}=await mod,n=normalizeOrder(sample());assert.equal(n.total,18399);assert.equal(n.a_cobrar,18399);assert.equal(n.pago_online,0);assert.equal(n.precos.desconto_itens,900);assert.equal(n.precos.cupom,900);assert.equal(n.precos.servico,699);assert.equal(n.itens[0].total,18500);assert.equal(n.itens[0].adicionais[0].total,1200);assert.deepEqual(n.avisos,[])});
 test('online é crédito da plataforma e não recebimento presencial',async()=>{const {normalizeOrder}=await mod,d=sample();d.pay_type=1;d.pay_channel=212;const n=normalizeOrder(d);assert.equal(n.a_cobrar,0);assert.equal(n.pago_online,18399)});
-test('entrega plataforma aguarda shop_paid_money no pagamento em dinheiro',async()=>{const {normalizeOrder}=await mod,d=sample();d.delivery_type=1;let n=normalizeOrder(d);assert.equal(n.aguardando_valor_presencial,true);assert.equal(n.pago_online,0);d.price.shop_paid_money=19000;n=normalizeOrder(d);assert.equal(n.a_cobrar,19000);assert.equal(n.valor_presencial_loja,18399);assert.equal(n.taxa_presencial_plataforma,601)});
+test('repasse da plataforma não cria cobrança ao cliente pela loja',async()=>{
+ const {normalizeOrder}=await mod;
+ for(const valor of [undefined,0,19000]){
+  const d=sample();
+  d.delivery_type=1;
+  if(valor!==undefined)d.price.shop_paid_money=valor;
+  const n=normalizeOrder(d);
+  assert.equal(n.aguardando_valor_presencial,false);
+  assert.equal(n.pago_online,18399);
+  assert.equal(n.a_cobrar,0);
+  assert.equal(n.valor_presencial_loja,0);
+  assert.equal(n.taxa_presencial_plataforma,0);
+ }
+});
+test('confirmação de dinheiro exige valor do entregador e recebimento confirmado',async()=>{
+ const {commandSpec}=await import('../../../supabase/functions/gastronomia-99food/core.mjs');
+ const d=sample();
+ d.delivery_type=1;
+ const confirmar=recebimento_confirmado=>commandSpec({acao:'confirmar_dinheiro'},{detalhe:d,recebimento_confirmado});
+ assert.throws(()=>confirmar(true),/recebimento real/);
+ d.price.shop_paid_money=0;
+ assert.throws(()=>confirmar(true),/recebimento real/);
+ d.price.shop_paid_money=19000;
+ assert.throws(()=>confirmar(false),/recebimento real/);
+ assert.equal(confirmar(true).path,'/v1/order/order/payConfirm');
+});
+test('entrega própria separa valor pendente, zero e taxa excedente',async()=>{
+ const {normalizeOrder}=await mod,d=sample();
+ delete d.price.customer_need_paying_money;
+ assert.equal(normalizeOrder(d).aguardando_valor_presencial,true);
+ assert.equal(normalizeOrder(d).pago_online,0);
+ d.price.customer_need_paying_money=0;
+ assert.equal(normalizeOrder(d).aguardando_valor_presencial,false);
+ assert.equal(normalizeOrder(d).a_cobrar,0);
+ d.price.customer_need_paying_money=19000;
+ const n=normalizeOrder(d);
+ assert.equal(n.a_cobrar,19000);
+ assert.equal(n.valor_presencial_loja,18399);
+ assert.equal(n.taxa_presencial_plataforma,601);
+});
 test('retirada e POS preservam o valor a conferir',async()=>{const {normalizeOrder}=await mod,d=sample();d.fulfillment_mode=1;d.delivery_type=0;d.pay_type=3;const n=normalizeOrder(d);assert.equal(n.tipo,'retirada');assert.equal(n.forma_presencial,'Cartão na entrega');assert.equal(n.a_cobrar,18399)});
 test('reembolso ou soma divergente bloqueiam consolidação automática',async()=>{const {normalizeOrder}=await mod,d=sample();d.price.refund_price=100;d.order_items[0].total_price=10000;const n=normalizeOrder(d);assert.equal(n.avisos.length,2)});
 test('valores monetários inválidos e quantidade zero são recusados',async()=>{const {normalizeOrder}=await mod,d=sample();d.price.real_price=1.5;assert.throws(()=>normalizeOrder(d),/Valor inválido/);d.price.real_price=100;d.order_items[0].amount=0;assert.throws(()=>normalizeOrder(d),/Quantidade inválida/)});

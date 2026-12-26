@@ -7393,13 +7393,20 @@ async function obterEmpresaId(){
 
 // O Supabase devolve no máximo 1.000 linhas por consulta. Esta função lê em páginas
 // (montarConsulta deve devolver uma consulta NOVA a cada chamada e ter ordem estável).
-async function buscarTodos(montarConsulta, { tamanhoPagina = 1000, maximo = 100000 } = {}){
+async function buscarTodos(montarConsulta, { tamanhoPagina = 1000, maximo = 100000, exigirCompleto = false } = {}){
   const todos = [];
   for(let ini = 0; ini < maximo; ini += tamanhoPagina){
-    const { data, error } = await montarConsulta().range(ini, ini + tamanhoPagina - 1);
+    const { data, error } = await montarConsulta().range(ini, Math.min(ini + tamanhoPagina, maximo) - 1);
     if(error) return { data: null, error };
     todos.push(...(data || []));
-    if(!data || data.length < tamanhoPagina) break;
+    if(!data || data.length < Math.min(tamanhoPagina, maximo - ini)) break;
+  }
+  if(exigirCompleto && todos.length === maximo){
+    const { data, error } = await montarConsulta().range(maximo, maximo);
+    if(error) return { data: null, error };
+    if(!Array.isArray(data) || data.length){
+      return { data: null, error: new Error('Consulta incompleta. Reduza o período selecionado.') };
+    }
   }
   return { data: todos, error: null };
 }
@@ -10156,6 +10163,14 @@ function iniciarRotisseria(){
  imprimirFiscal:async id=>{const {data,error}=await supabase.from('documentos_fiscais').select(NFCE_COLUNAS_IMPRESSAO).eq('id',id).maybeSingle();if(error)throw error;if(!data||data.status!=='autorizada')throw Error('NFC-e ainda não autorizada. Consulte a tela Fiscal.');if(!nfceImprimirDocumento(data).ok)throw Error('Não foi possível abrir a impressão. Consulte a tela Fiscal.');}});
  return rotisseriaApp.start();
 }
+function centavosPainel(valor){
+  const partes=/^(-?)([0-9]+)(?:[.]([0-9]{1,2})0*)?$/.exec(String(valor));
+  if(!partes) throw Error('Valor monetário indisponível');
+  const n=Number(partes[2]+(partes[3]||'').padEnd(2,'0'));
+  if(!Number.isSafeInteger(n)) throw Error('Valor fora do limite');
+  return partes[1] ? -n : n;
+}
+
 async function abrirPainelFlorest(){
   const root=$('view-inicio');
   const hoje=new Date();
@@ -10169,6 +10184,8 @@ async function abrirPainelFlorest(){
     ${podeAcessar('estoque')?'<section class="fl-card pv-title"><strong data-baixo>Consultando estoque…</strong><button class="fl-btn" data-ir="estoque">Conferir estoque →</button></section>':''}`;
   root.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>abrirView(b.dataset.ir));
   const graf=root.querySelector('[data-graf]'),top=root.querySelector('[data-top]'),baixo=root.querySelector('[data-baixo]');
+  const sessao=acesso;
+  const vigente=()=>sessao===acesso && viewAtual==='inicio' && root.contains(graf);
   const card=t=>{
     const el=document.createElement('section');
     el.className='fl-card';
@@ -10176,34 +10193,51 @@ async function abrirPainelFlorest(){
     root.querySelector('.pv-stats').append(el);
     return (valor,nota='')=>{el.children[1].textContent=valor;el.children[2].textContent=nota};
   };
-  const vendas=card('Vendas de hoje'),ticket=card('Ticket médio'),saldo= podeAcessar('financeiro')?card('Saldo do dia'):null;
+  const vendas=card('Vendas de hoje'),ticket=card('Ticket médio'),saldo= podeAcessar('financeiro')?card('Vendas menos despesas'):null;
   if(baixo) buscarProdutosParaRelatorioEstoque().then(lista=>{
+    if(!vigente() || !podeAcessar('estoque')) return;
     const n=lista.filter(p=>p.ativo!==false && situacaoEstoque(p)!=='ok').length;
     baixo.textContent=n===1?'1 produto com estoque baixo':n+' produtos com estoque baixo';
   }).catch(()=>baixo.textContent='Estoque indisponível');
   relatorioProdutosMaisVendidos(periodo).then(({linhas})=>{
-    top.innerHTML=linhas.slice(0,5).map(([nome,qtd])=>`<div class="pv-rank"><span>${nome}</span><b>${qtd}</b></div>`).join('')||'<p>Sem itens vendidos hoje.</p>';
+    if(!vigente()) return;
+    top.replaceChildren();
+    for(const [nome,qtd] of linhas.slice(0,5)){
+      const row=document.createElement('div');
+      row.className='pv-rank';
+      const label=document.createElement('span'), numero=document.createElement('b');
+      label.textContent=nome;
+      numero.textContent=qtd;
+      row.append(label,numero);
+      top.append(row);
+    }
+    if(!linhas.length) top.textContent='Sem itens vendidos hoje.';
   }).catch(()=>top.textContent='Produtos indisponíveis');
   try{
     const lista=await buscarVendasPeriodoRelatorio({...periodo,dataInicio:dataLocalISO(dias[0])});
+    if(!vigente()) return;
     const totals=dias.map(()=>0);
     let n=0;
     const datas=dias.map(dataLocalISO);
     for(const v of lista){
       const i=datas.indexOf(dataLocalISO(new Date(v.criado_em)));
-      if(i>=0) totals[i]+=Number(v.total);
+      if(i<0) throw Error('Data fora do período');
+      totals[i]+=centavosPainel(v.total);
       if(i===6)n++;
     }
-    vendas(formatarReais(totals[6]),n===1?'1 venda':n+' vendas');
-    ticket(n?formatarReais(totals[6]/n):'—','Valor médio por venda');
+    if(!Number.isSafeInteger(totals.reduce((s,t)=>s+Math.abs(t),0))) throw Error('Total fora do limite');
+    vendas(formatarReais(totals[6]/100),n===1?'1 venda':n+' vendas');
+    ticket(n?formatarReais(totals[6]/100/n):'—','Valor médio por venda');
     const max=Math.max(1,...totals);
-    graf.innerHTML='<div class="pv-bars">'+totals.map((t,i)=>`<div tabindex="0" aria-label="${datas[i]} · ${formatarReais(t)}" style="height:${Math.max(1,t/max*92)}%"><span>${dias[i].toLocaleDateString('pt-BR',{weekday:'short'})}</span></div>`).join('')+'</div>Total da semana · '+formatarReais(totals.reduce((a,b)=>a+b,0));
+    graf.innerHTML='<div class="pv-bars">'+totals.map((t,i)=>`<div tabindex="0" aria-label="${datas[i]} · ${formatarReais(t/100)}" style="height:${Math.max(1,t/max*92)}%"><span>${dias[i].toLocaleDateString('pt-BR',{weekday:'short'})}</span></div>`).join('')+'</div>Total da semana · '+formatarReais(totals.reduce((a,b)=>a+b,0)/100);
     if(saldo && root.contains(graf) && viewAtual==='inicio' && podeAcessar('financeiro')){
       try{
-        const {data,error}=await buscarTodos(()=>supabase.from('despesas').select('id,valor').eq('data',dia).order('id'));
+        const {data,error}=await buscarTodos(()=>supabase.from('despesas').select('id,valor').eq('data',dia).order('id'), { exigirCompleto: true });
         if(error)throw error;
-        const gastos=data.reduce((s,d)=>s+Number(d.valor),0);
-        saldo(formatarReais(totals[6]-gastos),'Despesas de '+formatarReais(gastos));
+        if(!vigente() || !podeAcessar('financeiro')) return;
+        const gastos=data.reduce((s,d)=>s+centavosPainel(d.valor),0);
+        if(!Number.isSafeInteger(totals[6]-gastos)) throw Error('Total fora do limite');
+        saldo(formatarReais((totals[6]-gastos)/100),'Despesas de '+formatarReais(gastos/100));
       }catch{saldo('Indisponível')}
     }
   }catch{vendas('—');ticket('—');saldo?.('—');graf.textContent='Vendas indisponíveis. Tente atualizar.'}
@@ -17194,7 +17228,7 @@ async function buscarVendasPeriodoRelatorio(filtros){
     return q
       .order('criado_em', { ascending: true })
       .order('id', { ascending: true });
-  });
+  }, { exigirCompleto: true });
   if(error) throw error;
   return data || [];
 }
@@ -17377,7 +17411,7 @@ async function relatorioProdutosMaisVendidos(filtros){
     .gte('vendas.criado_em', inicioISO)
     .lte('vendas.criado_em', fimISO)
     .is('vendas.cancelada_em', null)
-    .order('id', { ascending: true }));
+    .order('id', { ascending: true }), { exigirCompleto: true });
   if(error) throw error;
 
   const porProduto = {};
