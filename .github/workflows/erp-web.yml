@@ -1,0 +1,30 @@
+name: ERP Web
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: florest-erp/sistema
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: XML e autorização em LF e CRLF
+        run: |
+          for mode in LF CRLF; do
+            export ERP_HTML="$RUNNER_TEMP/$mode.html"
+            node -e "const fs=require('node:fs');fs.writeFileSync(process.env.ERP_HTML,fs.readFileSync('index.html','utf8').replace(/\\r?\\n/g,'$mode'==='LF'?'\\n':'\\r\\n'))"
+            node --test tests/atualizacoes-aprovadas.test.cjs
+          done
+      - name: Paginação
+        run: node --test tests/paginacao-limite.test.cjs
