@@ -7393,13 +7393,20 @@ async function obterEmpresaId(){
 
 // O Supabase devolve no máximo 1.000 linhas por consulta. Esta função lê em páginas
 // (montarConsulta deve devolver uma consulta NOVA a cada chamada e ter ordem estável).
-async function buscarTodos(montarConsulta, { tamanhoPagina = 1000, maximo = 100000 } = {}){
+async function buscarTodos(montarConsulta, { tamanhoPagina = 1000, maximo = 100000, exigirCompleto = false } = {}){
   const todos = [];
   for(let ini = 0; ini < maximo; ini += tamanhoPagina){
-    const { data, error } = await montarConsulta().range(ini, ini + tamanhoPagina - 1);
+    const { data, error } = await montarConsulta().range(ini, Math.min(ini + tamanhoPagina, maximo) - 1);
     if(error) return { data: null, error };
     todos.push(...(data || []));
-    if(!data || data.length < tamanhoPagina) break;
+    if(!data || data.length < Math.min(tamanhoPagina, maximo - ini)) break;
+  }
+  if(exigirCompleto && todos.length === maximo){
+    const { data, error } = await montarConsulta().range(maximo, maximo);
+    if(error) return { data: null, error };
+    if(!Array.isArray(data) || data.length){
+      return { data: null, error: new Error('Consulta incompleta. Reduza o período selecionado.') };
+    }
   }
   return { data: todos, error: null };
 }
@@ -10200,7 +10207,7 @@ async function abrirPainelFlorest(){
     graf.innerHTML='<div class="pv-bars">'+totals.map((t,i)=>`<div tabindex="0" aria-label="${datas[i]} · ${formatarReais(t)}" style="height:${Math.max(1,t/max*92)}%"><span>${dias[i].toLocaleDateString('pt-BR',{weekday:'short'})}</span></div>`).join('')+'</div>Total da semana · '+formatarReais(totals.reduce((a,b)=>a+b,0));
     if(saldo && root.contains(graf) && viewAtual==='inicio' && podeAcessar('financeiro')){
       try{
-        const {data,error}=await buscarTodos(()=>supabase.from('despesas').select('id,valor').eq('data',dia).order('id'));
+        const {data,error}=await buscarTodos(()=>supabase.from('despesas').select('id,valor').eq('data',dia).order('id'), { exigirCompleto: true });
         if(error)throw error;
         const gastos=data.reduce((s,d)=>s+Number(d.valor),0);
         saldo(formatarReais(totals[6]-gastos),'Despesas de '+formatarReais(gastos));
@@ -17194,7 +17201,7 @@ async function buscarVendasPeriodoRelatorio(filtros){
     return q
       .order('criado_em', { ascending: true })
       .order('id', { ascending: true });
-  });
+  }, { exigirCompleto: true });
   if(error) throw error;
   return data || [];
 }
@@ -17377,7 +17384,7 @@ async function relatorioProdutosMaisVendidos(filtros){
     .gte('vendas.criado_em', inicioISO)
     .lte('vendas.criado_em', fimISO)
     .is('vendas.cancelada_em', null)
-    .order('id', { ascending: true }));
+    .order('id', { ascending: true }), { exigirCompleto: true });
   if(error) throw error;
 
   const porProduto = {};
