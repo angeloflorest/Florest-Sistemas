@@ -28,3 +28,5 @@ jobs:
           done
       - name: Paginação
         run: node --test tests/paginacao-limite.test.cjs
+      - name: Painel e conciliação 99Food com dados sintéticos
+        run: node --test tests/painel-florest.test.cjs tests/99food-financeiro.test.cjs
