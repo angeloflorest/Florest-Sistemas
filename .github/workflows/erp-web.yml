@@ -70,3 +70,15 @@ jobs:
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
             /usr/bin/env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" HOME="$RUNNER_TEMP" \
             /bin/bash .github/erp/navegador.sh "$(command -v google-chrome)" "$RUNNER_TEMP/xlsx.mjs" "$RUNNER_TEMP/package"
+  restauracao-sintetica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restaurar em cluster PostgreSQL 17 independente
+        run: |
+          docker run --rm -i --network none --user postgres --entrypoint sh \
+            postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
+            -s < .github/erp/restaurar.sh
