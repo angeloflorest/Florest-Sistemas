@@ -7213,9 +7213,12 @@ const { abrirImportador, somenteDigitos, chaveGtin, variantesGtin } = await impo
 //   SUPABASE_URL      -> "Project URL" do novo projeto
 //   SUPABASE_ANON_KEY -> chave pública "anon" do novo projeto
 // (NUNCA coloque aqui a chave "service_role" nem qualquer segredo.)
+// Em localhost o ERP usa o projeto de testes (florest-erp-testes), nunca a produção.
 // =====================================================================
-const SUPABASE_URL = 'https://etulhyboogqhyyevpnlo.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_UCNen-tR3sZvlMvNBCzh3w_6Wer5Pin';
+const AMBIENTE_TESTES = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const SUPABASE_URL = AMBIENTE_TESTES ? 'https://rvgglfsotqpkehekoksn.supabase.co' : 'https://etulhyboogqhyyevpnlo.supabase.co';
+const SUPABASE_ANON_KEY = AMBIENTE_TESTES ? 'sb_publishable_75sa1pUdHJYM7c_lGRMphg_2wYd0z9F' : 'sb_publishable_UCNen-tR3sZvlMvNBCzh3w_6Wer5Pin';
+if (AMBIENTE_TESTES) document.title = '[TESTES] ' + document.title;
 
 const SUPABASE_CONFIGURADO =
   /^https:\/\/\S+$/.test(SUPABASE_URL) && !SUPABASE_URL.includes('COLE_AQUI') &&

@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),token=new URLSearchParams(location.hash.slice(1)).get('loja')||'',storage='florest-bar-menu:'+token,endpoint='https://etulhyboogqhyyevpnlo.supabase.co/functions/v1/bar-cardapio';
+const $=id=>document.getElementById(id),token=new URLSearchParams(location.hash.slice(1)).get('loja')||'',storage='florest-bar-menu:'+token,endpoint=(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)?'https://rvgglfsotqpkehekoksn':'https://etulhyboogqhyyevpnlo')+'.supabase.co/functions/v1/bar-cardapio';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;},money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const novaPonteDescricao='Picanha na chapa, porções para compartilhar e cerveja gelada. De terça a domingo, escolha seus favoritos do Nova Ponte e peça para entrega ou retirada.';
 const novaPonteDigest='a0c20cd97e867886f2939a055ab06cda0631be85704fd6d9a395f550f3fe3118';
