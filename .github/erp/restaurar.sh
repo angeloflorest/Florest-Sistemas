@@ -42,6 +42,19 @@ CREATE POLICY somente_empresa ON itens_venda USING (empresa_id=md5(upper(right(c
 SQL
 snapshot > "$work/antes"
 pg_dump -Fc -f "$work/base.dump"
+# Evento sintético independente do dump. Não representa captura do WAL.
+cat > "$work/evento.sql" <<'SQL'
+BEGIN;
+WITH nova AS (
+  INSERT INTO vendas VALUES ('00000000-0000-4000-8000-000000000004',md5('A')::uuid,12.35)
+  ON CONFLICT (id) DO NOTHING RETURNING empresa_id,id
+)
+INSERT INTO itens_venda(empresa_id,venda_id,quantidade,subtotal)
+SELECT empresa_id,id,1,12.35 FROM nova;
+COMMIT;
+SQL
+sql -f "$work/evento.sql"
+snapshot > "$work/confirmado"
 pg_ctl -w stop
 start_cluster destino
 pg_restore --exit-on-error --single-transaction -d postgres "$work/base.dump"
@@ -53,6 +66,15 @@ check() {
 }
 check leitor_a '1|19.99|2|19.99'
 check leitor_b '1|40.10|1|40.10'
+# Simular nova entrega da mesma mensagem após perda de confirmação.
+for tentativa in 1 2; do
+  sql -f "$work/evento.sql"
+  snapshot > "$work/conciliado"
+  cmp "$work/confirmado" "$work/conciliado"
+  check leitor_a '2|32.34|3|32.34'
+  check leitor_b '1|40.10|1|40.10'
+done
+echo "Venda posterior ao backup conciliada após duas entregas."
 sql <<'SQL'
 BEGIN;
 DO $$
@@ -70,6 +92,6 @@ VALUES(md5('A')::uuid,md5('v3')::uuid,1,1);
 ROLLBACK;
 SQL
 snapshot > "$work/revertido"
-cmp "$work/antes" "$work/revertido"
+cmp "$work/confirmado" "$work/revertido"
 pg_ctl -w stop
 echo "Restauração sintética validada em dois clusters, com isolamento, vínculos e reversão transacional."
