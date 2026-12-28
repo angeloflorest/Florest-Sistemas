@@ -1,0 +1,24 @@
+{
+  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+  "referencia": "contrato-77-2026-12",
+  "tomador": {
+    "cnpj": "11.222.333/0001-81",
+    "nome": "Cliente Exemplo S.A."
+  },
+  "servico": {
+    "codigo_tributacao_nacional": "010101",
+    "codigo_nbs": "115022000",
+    "descricao": "Desenvolvimento de sistema sob encomenda",
+    "codigo_municipio": "3170206",
+    "municipio": "Uberlândia"
+  },
+  "valor_servico": "1000.00",
+  "iss": {
+    "aliquota": "2.00"
+  },
+  "ibs_cbs": {
+    "cst": "000",
+    "classificacao": "000001",
+    "indicador_operacao": "100301"
+  }
+}

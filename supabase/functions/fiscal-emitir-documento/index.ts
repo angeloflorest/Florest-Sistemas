@@ -138,6 +138,7 @@ import {
 } from "./dadosjah.ts";
 import { montarChave } from "./chave.ts";
 import { validarSaldoBar, conferirTotaisBar, ratearAjustesBar } from "./bar-financeiro.mjs";
+import { emitirNfcePeloConector, motorNfceEhConector } from "./conector-nfce.ts";
 // Migration 42: teste de homologação da contingência (tpEmis=9). Inerte sem o secret FISCAL_CTG_TESTE_HOMOLOG e fora de tpAmb=2.
 import {
   anexoPreliminarTesteCtg,
@@ -214,6 +215,7 @@ function hojeSaoPaulo(agora = new Date()): string {
 function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: string): string[] {
   const p: string[] = [];
   const falta = (nome: string, ok: boolean) => { if (!ok) p.push(nome); };
+  const motorConector = motorNfceEhConector();
 
   const dados: string[] = [];
   const preenchido = (v: unknown) => typeof v === "string" ? v.trim() !== "" : v !== null && v !== undefined;
@@ -254,9 +256,15 @@ function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: 
     }
   }
 
-  falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
-  falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
-  falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
+  if (motorConector) {
+    falta("A empresa ainda não foi registrada no conector fiscal (use \"Registrar empresa\").", config.emitente_registrado === true);
+    falta("O conector fiscal não está configurado no servidor (CONECTOR_FISCAL_URL / CONECTOR_FISCAL_CHAVE). Contate o suporte.",
+      !!(Deno.env.get("CONECTOR_FISCAL_URL") ?? "").trim() && !!(Deno.env.get("CONECTOR_FISCAL_CHAVE") ?? "").trim());
+  } else {
+    falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
+    falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+    falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
+  }
   return p;
 }
 
@@ -649,6 +657,20 @@ Deno.serve(async (req: Request) => {
     const motivo=validarSaldoBar(contexto);
     if(motivo)return responder({error:motivo},422);
     barFiscal=contexto;
+  }
+
+  // Modelo 65 pelo Conector Fiscal: a venda já está gravada; o PDV continua chamando esta função.
+  // O teste de contingência em homologação permanece no caminho da Dados Jah.
+  if (motorNfceEhConector() && body?.teste_contingencia_homologacao !== true) {
+    const ajuste = gastronomiaFiscal
+      ? gastronomiaFiscal
+      : barFiscal
+        ? { desconto: Number(barFiscal.desconto ?? 0), outros: Number(barFiscal.outros ?? 0), total: Number(barFiscal.total_final ?? 0) }
+        : null;
+    return emitirNfcePeloConector({
+      admin, supabaseUser, empresaId, documentoFiscalId,
+      vendaId: gateDoc.venda_id, tipoVenda: vendaGate?.tipo ?? null, ajuste, responder,
+    });
   }
 
   // ---------------------------------------------------------

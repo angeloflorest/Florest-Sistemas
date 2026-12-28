@@ -48,7 +48,7 @@ export function instalarConfiguracaoNfe55({document,supabase,obterEmpresaId,pode
   try{
    const args=validarNumeracaoNfe55($('cf-nfe-serie').value.trim(),$('cf-nfe-ultimo-numero').value.trim(),$('cf-nfe-confirmado').checked);
    bloquear(true);
-   const c=await ctx();if(!contexto||!await atual(contexto,g)||contexto.empresa!==c.empresa||contexto.usuario!==c.usuario)throw Error('Empresa ou sessão mudou. Reabra as Configurações.');
+   const c=await ctx();if(!contexto||!await atual(contexto,g)||contexto.empresa!==c.empresa||contexto.usuario!==c.usuario)throw Error('Empresa ou sessão mudou. Reabra a tela Empresa.');
    if(!globalThis.confirm(`Confirmar a sequência da NF-e para esta empresa? Série ${args.p_serie}, último número ${args.p_ultimo_numero}, próximo ${args.p_ultimo_numero+1}. A NFC-e não será alterada.`))return;
    const {data,error}=await supabase.rpc('fiscal_nfe55_numeracao_salvar',args);
    if(!await atual(c,g))return;

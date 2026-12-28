@@ -1,0 +1,17 @@
+{
+  "cnpj": "12.345.678/0001-95",
+  "razao_social": "Empresa Exemplo Ltda",
+  "nome_fantasia": "Loja Exemplo",
+  "inscricao_estadual": "0010000000000",
+  "inscricao_municipal": "152422",
+  "regime_tributario": "REGIME_NORMAL",
+  "endereco": {
+    "logradouro": "Avenida Rondon Pacheco",
+    "numero": "1000",
+    "bairro": "Centro",
+    "codigo_municipio": "3170206",
+    "municipio": "Uberlândia",
+    "uf": "MG",
+    "cep": "38400-000"
+  }
+}

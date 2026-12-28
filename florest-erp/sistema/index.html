@@ -2059,6 +2059,7 @@
     padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;
   }
   .pdx-btn-sair:hover{ border-color:var(--florest-yellow); color:var(--florest-yellow); }
+  .pdx-hacoes{ display:flex; align-items:center; gap:10px; }
 
   /* linha compacta de atalhos */
   .pdx-atalhos{
@@ -2085,11 +2086,6 @@
   .pdx-atalho-img img, .pdx-img-slot img{ width:100%; height:100%; object-fit:cover; display:block; }
   .pdx-ph{ width:55%; height:55%; stroke:#9AA0AC; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .pdx-atalhos-vazio{ font-size:12px; color:#6B717D; }
-  .pdx-atalhos-cfg{
-    flex:0 0 auto; height:36px; padding:0 12px; border-radius:8px;
-    background:#fff; border:1px dashed #9AA0AC; color:#4A505C; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
-  }
-  .pdx-atalhos-cfg:hover{ border-color:var(--florest-navy); color:var(--florest-navy); }
 
   /* corpo: 3 colunas */
   .pdx-main{
@@ -2207,6 +2203,22 @@
   #view-pdv .pdx-dir{ overflow:hidden; }
   #view-pdv .pdx-pag-conteudo{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 3px 3px; }
   #view-pdv .pdx-dir > .pdx-finalizar-wrap{ flex:0 0 auto; margin-top:0; background:#fff; }
+  .pdx-cli-card{ border:1px solid #CBCFD6; border-radius:10px; padding:10px 12px; margin-bottom:12px; background:#F8F9FB; }
+  .pdx-cli-topo{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .pdx-cli-topo .pdx-rotulo{ margin-bottom:0; }
+  .pdx-cli-nome{ display:block; margin:4px 0 8px; font-size:15px; color:var(--florest-navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pdx-cpf-nota{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; align-items:center; }
+  .pdx-cpf-nota label{ grid-column:1 / -1; font-size:11px; font-weight:600; color:#4A505C; }
+  .pdx-cpf-nota .pdx-input{ padding:8px 10px; font-size:15px; }
+  .pdx-cpf-nota .pdx-input.pdx-cpf-nota-invalida{ border-color:var(--danger,#B84B3C); box-shadow:0 0 0 3px rgba(184,75,60,.2); }
+  .pdx-btn-identificar{
+    align-self:stretch; padding:0 14px; border:none; border-radius:9px; cursor:pointer;
+    background:var(--florest-navy); color:#fff; font-family:inherit; font-size:13px; font-weight:700;
+  }
+  .pdx-btn-identificar:hover{ filter:brightness(1.15); }
+  .pdx-cpf-nota-erro{ grid-column:1 / -1; color:var(--danger,#B84B3C); font-size:11px; font-weight:600; }
+  .pdx-cpf-nota-erro:empty{ display:none; }
+  .pdx-doc-aviso{ display:block; margin-top:6px; font-size:11px; color:#6B717D; overflow-wrap:anywhere; }
   .pdx-pagto{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .pdx-pg{
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
@@ -2257,19 +2269,6 @@
     flex:0 0 auto; display:flex; align-items:center; gap:18px;
     background:var(--florest-navy); color:#fff; padding:9px 18px; min-height:46px;
   }
-  .pdx-cliente{ display:flex; align-items:center; gap:10px; font-size:14px; min-width:0; }
-  .pdx-cliente span{ color:#B9BEC8; }
-  .pdx-cliente b{ color:var(--florest-yellow); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:360px; }
-  .pdx-cpf-nota{ display:flex; align-items:center; gap:7px; font-size:13px; min-width:0; }
-  .pdx-cpf-nota span,.pdx-cpf-nota label{ color:#B9BEC8; white-space:nowrap; }
-  .pdx-cpf-nota input{
-    width:150px; padding:6px 9px; font-size:13px; border-radius:7px; border:1px solid #4A505C;
-    background:#1B2027; color:#fff; font-family:inherit;
-  }
-  .pdx-cpf-nota input::placeholder{ color:#6E7482; }
-  .pdx-cpf-nota input:focus{ outline:none; border-color:var(--florest-yellow); box-shadow:0 0 0 2px rgba(248,200,32,.3); }
-  .pdx-cpf-nota input.pdx-cpf-nota-invalida{ border-color:#FF8A80; box-shadow:0 0 0 2px rgba(255,138,128,.3); }
-  .pdx-cpf-nota-erro{ color:#FF8A80; font-size:11px; white-space:nowrap; }
   .pdx-teclas{ margin-left:auto; font-size:12px; color:#B9BEC8; }
   .pdx-btn-mini{
     font-family:inherit; font-size:12px; font-weight:700; padding:7px 12px; border-radius:8px; cursor:pointer;
@@ -3076,7 +3075,7 @@
     <div class="nav-item enabled" data-view="fiscal" id="nav-fiscal"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg></span><span class="nav-label">Fiscal</span></div>
     <div class="nav-item enabled" data-view="relatorios" id="nav-relatorios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V10.2M12 20.5V4.5M19.5 20.5v-7.3"/></svg></span><span class="nav-label">Relatórios</span></div>
     <div class="nav-item enabled hidden" data-view="meu-site" id="nav-meu-site"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-9 9 0 18q9-9 0-18Z"/></svg></span><span class="nav-label">Meu Site</span></div>
-    <div class="nav-item enabled" data-view="configuracoes" id="nav-configuracoes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5c.1-.5.1-1 0-1.5l1.9-1.3-2-3.4-2.2.7a7.8 7.8 0 0 0-1.3-.8L15.4 5h-4l-.4 2.2c-.5.2-.9.5-1.3.8l-2.2-.7-2 3.4L7.4 12c-.1.5-.1 1 0 1.5l-1.9 1.3 2 3.4 2.2-.7c.4.3.8.6 1.3.8l.4 2.2h4l.4-2.2c.5-.2.9-.5 1.3-.8l2.2.7 2-3.4-1.9-1.3Z"/></svg></span><span class="nav-label">Configurações</span></div>
+    <div class="nav-item enabled" data-view="configuracoes" id="nav-configuracoes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5c.1-.5.1-1 0-1.5l1.9-1.3-2-3.4-2.2.7a7.8 7.8 0 0 0-1.3-.8L15.4 5h-4l-.4 2.2c-.5.2-.9.5-1.3.8l-2.2-.7-2 3.4L7.4 12c-.1.5-.1 1 0 1.5l-1.9 1.3 2 3.4 2.2-.7c.4.3.8.6 1.3.8l.4 2.2h4l.4-2.2c.5-.2.9-.5 1.3-.8l2.2.7 2-3.4-1.9-1.3Z"/></svg></span><span class="nav-label">Empresa</span></div>
     <div class="nav-item enabled" data-view="usuarios" id="nav-usuarios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.9.6 3 2.3 3 4.7"/></svg></span><span class="nav-label">Usuários e Acessos</span></div>
     <div class="nav-item enabled hidden" data-view="maria" id="nav-maria"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M9 8.5h6M9 11.5h3.5"/></svg></span><span class="nav-label">MARIA Assistente Inteligente</span></div>
     <div id="secao-modulo-pet" class="hidden">
@@ -3280,7 +3279,10 @@
           <div><small>Caixa</small><b id="pdx-caixa-status">—</b></div>
           <div><small>Data / hora</small><b id="pdx-relogio">—</b></div>
         </div>
-        <button type="button" class="pdx-btn-sair" id="btn-sair-pdv">&larr; Sair do PDV</button>
+        <div class="pdx-hacoes">
+          <button type="button" class="pdx-btn-sair pdx-btn-cfg" id="btn-pdx-config-atalhos" title="Criar e editar atalhos de venda rápida">&#9881; Configurar</button>
+          <button type="button" class="pdx-btn-sair" id="btn-sair-pdv">&larr; Sair do PDV</button>
+        </div>
       </header>
 
       <!-- Contingência offline de NFC-e (Migration 041): faixa visível enquanto houver contingência ATIVA nesta empresa/ambiente -->
@@ -3297,10 +3299,9 @@
         <button type="button" class="pdx-btn pdx-btn-cinza hidden" id="btn-pdx-caixa-gerenciar">CAIXA</button>
       </div>
 
-      <div class="pdx-atalhos">
+      <div class="pdx-atalhos hidden" id="pdx-atalhos">
         <span class="pdx-atalhos-rot">Atalhos</span>
         <div class="pdx-atalhos-lista" id="pdx-atalhos-lista"></div>
-        <button type="button" class="pdx-atalhos-cfg" id="btn-pdx-config-atalhos" title="Criar e editar atalhos de venda rápida">&#9881; Configurar</button>
       </div>
 
       <div class="pdx-main">
@@ -3371,6 +3372,23 @@
         <!-- DIREITA: pagamento -->
         <section class="pdx-painel pdx-dir">
           <div class="pdx-pag-conteudo">
+          <div class="pdx-cli-card">
+            <div class="pdx-cli-topo">
+              <span class="pdx-rotulo">Cliente</span>
+              <button type="button" class="pdx-btn-mini" id="btn-pdx-cliente">Alterar (F2)</button>
+            </div>
+            <b class="pdx-cli-nome" id="pdx-cliente-nome">Consumidor Final</b>
+            <select id="pdv-cliente" style="display:none;" tabindex="-1" aria-hidden="true">
+              <option value="">Consumidor Final</option>
+            </select>
+            <div class="pdx-cpf-nota">
+              <label for="pdv-cpf-nota">CPF / CNPJ na nota</label>
+              <input type="text" id="pdv-cpf-nota" class="pdx-input" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off" maxlength="18" aria-describedby="pdx-cpf-nota-erro pdx-doc-aviso">
+              <button type="button" class="pdx-btn-identificar" id="btn-pdx-identificar">Identificar</button>
+              <span class="pdx-cpf-nota-erro" id="pdx-cpf-nota-erro"></span>
+            </div>
+            <small class="pdx-doc-aviso" id="pdx-doc-aviso">Consumidor final (sem identificação)</small>
+          </div>
           <!-- Pagamento misto/parcial (Migration 028): o operador informa o valor desta forma e clica
                na forma — cada clique ADICIONA um pagamento à lista; a venda só finaliza com Restante = 0.
                Todo o cálculo é em centavos inteiros (ver "PDV: pagamento misto" no script). -->
@@ -3397,19 +3415,6 @@
       </div>
 
       <footer class="pdx-rodape">
-        <div class="pdx-cliente">
-          <span>Cliente:</span>
-          <b id="pdx-cliente-nome">Consumidor Final</b>
-          <button type="button" class="pdx-btn-mini" id="btn-pdx-cliente">Alterar (F2)</button>
-          <select id="pdv-cliente" style="display:none;" tabindex="-1" aria-hidden="true">
-            <option value="">Consumidor Final</option>
-          </select>
-        </div>
-        <div class="pdx-cpf-nota">
-          <label for="pdv-cpf-nota">CPF/CNPJ na nota:</label>
-          <input type="text" id="pdv-cpf-nota" inputmode="numeric" placeholder="CPF ou CNPJ (opcional)" autocomplete="off" maxlength="18" aria-describedby="pdx-cpf-nota-erro">
-          <span class="pdx-cpf-nota-erro" id="pdx-cpf-nota-erro"></span>
-        </div>
         <div class="pdx-teclas"><kbd>F2</kbd> Cliente &nbsp; <kbd>F3</kbd> Finalizar &nbsp; <kbd>F5</kbd> Desconto &nbsp; <kbd>F9</kbd> Buscar produto &nbsp; <kbd>ESC</kbd> Cancelar</div>
         <button type="button" class="pdx-btn-mini pdx-btn-mini-perigo" id="btn-limpar-venda">Limpar cupom</button>
       </footer>
@@ -3822,7 +3827,7 @@
           <h2>Fiscal</h2>
           <p>Busque a venda para emitir ou consultar o cupom fiscal NFC-e.</p>
         </div>
-        <button type="button" class="btn-secondary hidden" id="btn-fiscal-configuracoes">Configurações</button>
+        <button type="button" class="btn-secondary hidden" id="btn-fiscal-configuracoes">Dados fiscais da empresa</button>
       </div>
 
       <div class="fcp-tabs" role="tablist">
@@ -4632,7 +4637,7 @@
              configuração central da empresa (ERP → Configurações → Impressoras → Florest Print Agent). -->
         <div id="bar-config-sub-impressoras" class="bar-subview hidden">
           <div class="imp-cab">
-            <p class="modal-section-hint" style="margin:0; flex:1; min-width:240px;">Escolha a impressora de cada destino entre as encontradas pelo Florest Print Agent. Caixa e Adicional são configurações centrais da empresa, as mesmas de Configurações → Impressoras.</p>
+            <p class="modal-section-hint" style="margin:0; flex:1; min-width:240px;">Escolha a impressora de cada destino entre as encontradas pelo Florest Print Agent. Caixa e Adicional são configurações centrais da empresa, as mesmas de Empresa → Impressoras.</p>
             <button type="button" class="btn-secondary" id="btn-imp-buscar-bar">Buscar impressoras</button>
           </div>
           <div id="imp-bar-aviso"></div>
@@ -4642,17 +4647,25 @@
       </div>
     </div>
 
-    <!-- ===== VIEW: CONFIGURAÇÕES ===== -->
+    <!-- ===== VIEW: EMPRESA (id interno "configuracoes", mantido por causa das permissões gravadas) =====
+         Cada bloco marcado com data-emp-aba só aparece nas abas listadas (separadas por espaço). -->
     <div id="view-meu-site" class="hidden"></div>
     <div id="view-configuracoes" class="hidden">
       <div class="view-header">
         <div>
-          <h2>Configurações</h2>
-          <p>Opções de venda e dados usados na emissão de documentos fiscais da sua empresa.</p>
+          <h2>Empresa</h2>
+          <p>Dados cadastrais, informações fiscais, regras de venda e impressoras da sua empresa.</p>
         </div>
       </div>
 
-      <div class="pdv-panel" id="painel-opcoes-operacionais" style="margin-bottom:20px;">
+      <div class="bar-subnav" id="emp-subnav">
+        <button type="button" class="bar-subnav-item active" data-empview="dados">Dados da empresa</button>
+        <button type="button" class="bar-subnav-item" data-empview="fiscal">Fiscal e tributário</button>
+        <button type="button" class="bar-subnav-item" data-empview="vendas">Vendas</button>
+        <button type="button" class="bar-subnav-item" data-empview="impressoras">Impressoras</button>
+      </div>
+
+      <div class="pdv-panel hidden" id="painel-opcoes-operacionais" data-emp-aba="vendas">
         <h3>Vendas</h3>
         <div id="cfg-operacional-msg"></div>
         <label class="cfg-check">
@@ -4670,7 +4683,7 @@
            nunca é enviada pelo navegador; as RPCs a derivam do usuário autenticado. Os cartões de destino abaixo são
            desenhados por renderImpressoras() a partir de impressao_configuracao_obter(); Caixa e Adicional são as
            MESMAS linhas que o Bar mostra em Bar → Configurações → Impressoras. -->
-      <div class="pdv-panel" id="painel-impressoras" style="margin-bottom:20px;">
+      <div class="pdv-panel hidden" id="painel-impressoras" data-emp-aba="impressoras">
         <div class="imp-cab">
           <h3>Impressoras</h3>
           <button type="button" class="btn-secondary" id="btn-imp-buscar-erp">Buscar impressoras</button>
@@ -4694,10 +4707,10 @@
         <div class="bar-config-impressoras-grid" id="imp-erp-cards" data-imp-ctx="erp"></div>
       </div>
 
-      <div id="config-fiscal-msg"></div>
+      <div id="config-fiscal-msg" data-emp-aba="dados fiscal"></div>
 
       <form id="form-config-fiscal">
-        <div class="pdv-panel">
+        <div class="pdv-panel" data-emp-aba="dados">
           <h3>Dados da empresa</h3>
           <div class="field-row">
             <div class="field"><label>Razão social</label><input type="text" id="cf-razao-social"></div>
@@ -4708,31 +4721,12 @@
             <div class="field"><label>Telefone</label><input type="text" id="cf-telefone" placeholder="(00) 00000-0000"></div>
           </div>
           <div class="field-row">
-            <div class="field"><label>Regime tributário</label>
-              <select id="cf-regime-tributario">
-                <option value="">Selecione...</option>
-                <option value="simples_nacional">Simples Nacional</option>
-                <option value="lucro_presumido">Lucro Presumido</option>
-                <option value="lucro_real">Lucro Real</option>
-                <option value="mei">MEI</option>
-              </select>
-            </div>
-            <div class="field"><label>CRT (Código de Regime Tributário)</label>
-              <select id="cf-crt">
-                <option value="">Selecione...</option>
-                <option value="1">1 — Simples Nacional</option>
-                <option value="2">2 — Simples Nacional, excesso de sublimite</option>
-                <option value="3">3 — Regime Normal</option>
-              </select>
-            </div>
-          </div>
-          <div class="field-row">
             <div class="field"><label>Inscrição Estadual</label><input type="text" id="cf-ie"></div>
             <div class="field"><label>Inscrição Municipal</label><input type="text" id="cf-im"></div>
           </div>
         </div>
 
-        <div class="pdv-panel" style="margin-top:20px;">
+        <div class="pdv-panel" style="margin-top:20px;" data-emp-aba="dados">
           <h3>Endereço</h3>
           <div class="field-row">
             <div class="field"><label>CEP</label><input type="text" id="cf-cep"></div>
@@ -4752,7 +4746,30 @@
           </div>
         </div>
 
-        <div class="pdv-panel" style="margin-top:20px;">
+        <div class="pdv-panel hidden" data-emp-aba="fiscal">
+          <h3>Regime tributário</h3>
+          <div class="field-row">
+            <div class="field"><label>Regime tributário</label>
+              <select id="cf-regime-tributario">
+                <option value="">Selecione...</option>
+                <option value="simples_nacional">Simples Nacional</option>
+                <option value="lucro_presumido">Lucro Presumido</option>
+                <option value="lucro_real">Lucro Real</option>
+                <option value="mei">MEI</option>
+              </select>
+            </div>
+            <div class="field"><label>CRT (Código de Regime Tributário)</label>
+              <select id="cf-crt">
+                <option value="">Selecione...</option>
+                <option value="1">1 — Simples Nacional</option>
+                <option value="2">2 — Simples Nacional, excesso de sublimite</option>
+                <option value="3">3 — Regime Normal</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdv-panel hidden" style="margin-top:20px;" data-emp-aba="fiscal">
           <h3>NFC-e</h3>
           <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
             <input type="checkbox" id="cf-emite-nota-fiscal" checked disabled style="width:auto;"> Empresa emite nota fiscal?
@@ -4777,7 +4794,7 @@
           <div class="field">
             <label>Versão do QR Code da NFC-e</label>
             <input type="text" id="cf-nfce-versao-qrcode" placeholder="Conforme o cadastro do CSC na SEFAZ" inputmode="numeric">
-            <div class="modal-section-hint" style="margin:6px 0 0;">Obrigatória para produção — o sistema <strong>não assume</strong> uma versão. CSC, idCSC e versão valem para o <strong>ambiente atual</strong>: ao trocar entre homologação e produção, informe os do novo ambiente. A Dados Jah recebe esses três dados no <em>cadastro da empresa</em> (não a cada nota); editar aqui <strong>não</strong> atualiza a Dados Jah sozinho.</div>
+            <div class="modal-section-hint" style="margin:6px 0 0;">O QR Code da NFC-e versão 3, usado pelo conector fiscal, não exige CSC. CSC, idCSC e versão continuam disponíveis para a Dados Jah e para produção. Ao trocar entre homologação e produção, informe os do novo ambiente.</div>
             <div style="margin-top:8px;"><button type="button" class="btn-secondary" id="btn-conferir-qrcode">Conferir CSC/idCSC/versão na Dados Jah</button></div>
             <div id="conferir-qrcode-msg"></div>
           </div>
@@ -4796,7 +4813,7 @@
           </p>
         </div>
 
-        <div class="pdv-panel" style="margin-top:20px;" id="config-nfe55-numeracao">
+        <div class="pdv-panel hidden" style="margin-top:20px;" id="config-nfe55-numeracao" data-emp-aba="fiscal">
           <h3>NF-e — modelo 55</h3>
           <div class="field-row">
             <div class="field"><label for="cf-nfe-ultimo-numero">Último número da NF-e emitida</label><input type="number" id="cf-nfe-ultimo-numero" min="0" max="999999998" step="1" placeholder="Ex: 150"></div>
@@ -4808,7 +4825,7 @@
           <div id="cf-nfe-msg" class="msg" role="status" aria-live="polite"></div>
         </div>
 
-        <div class="pdv-panel" style="margin-top:20px;">
+        <div class="pdv-panel hidden" style="margin-top:20px;" data-emp-aba="fiscal">
           <h3>NFS-e</h3>
           <div class="field-row">
             <div class="field"><label>Inscrição Municipal (NFS-e)</label><input type="text" id="cf-nfse-im"></div>
@@ -4816,14 +4833,17 @@
           </div>
         </div>
 
-        <div class="modal-actions" style="margin-top:20px;">
-          <button type="submit" class="btn-primary" id="btn-salvar-config-fiscal" style="width:auto; padding:10px 24px;">Salvar configurações</button>
+        <div data-emp-aba="dados fiscal">
+          <p class="modal-section-hint" style="margin:20px 0 0;">Este botão salva juntos os Dados da empresa, o Endereço, o Regime tributário, a NFC-e e a NFS-e, mesmo que estejam em outra aba. A numeração da NF-e e o certificado têm botões próprios.</p>
+          <div class="modal-actions" style="margin-top:12px;">
+            <button type="submit" class="btn-primary" id="btn-salvar-config-fiscal" style="width:auto; padding:10px 24px;">Salvar configurações</button>
+          </div>
         </div>
       </form>
 
-      <div class="pdv-panel" style="margin-top:20px;">
+      <div class="pdv-panel hidden" style="margin-top:20px;" data-emp-aba="fiscal">
         <h3>Certificado digital A1</h3>
-        <p class="modal-section-hint" style="margin-top:-4px;">O arquivo e a senha vão direto para a integração segura — nunca ficam guardados no Florest ERP.</p>
+        <p class="modal-section-hint" style="margin-top:-4px;">O arquivo e a senha vão direto para o conector fiscal ou para a integração configurada — nunca ficam guardados no Florest ERP.</p>
         <div id="cert-upload-msg"></div>
         <div class="field-row">
           <div class="field"><label>Arquivo do certificado (.pfx/.p12)</label><input type="file" id="cf-cert-arquivo" accept=".pfx,.p12"></div>
@@ -4843,7 +4863,7 @@
         </div>
       </div>
 
-      <div class="pdv-panel" style="margin-top:20px;">
+      <div class="pdv-panel hidden" style="margin-top:20px;" data-emp-aba="fiscal">
         <h3>Status da integração</h3>
         <div id="registrar-emitente-msg"></div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
@@ -4855,7 +4875,7 @@
           <div>Emitente registrado: <strong id="status-emitente">Não registrado</strong></div>
           <div>Integração NFC-e: <strong id="status-integracao-geral">Incompleta</strong></div>
         </div>
-        <button type="button" class="btn-accent" id="btn-registrar-emitente">Registrar empresa na Dados Jah</button>
+        <button type="button" class="btn-accent" id="btn-registrar-emitente">Registrar empresa</button>
       </div>
     </div>
   </div>
@@ -5361,13 +5381,37 @@
         </div>
         <div class="field-row">
           <div class="field">
+            <label>Redução da base de ICMS (%)</label>
+            <input type="number" step="0.01" min="0" max="100" id="produto-reducao-base-icms">
+          </div>
+          <div class="field">
             <label>CST PIS</label>
             <input type="text" id="produto-cst-pis">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Alíquota PIS (%)</label>
+            <input type="number" step="0.0001" min="0" max="100" id="produto-aliquota-pis">
           </div>
           <div class="field">
             <label>CST COFINS</label>
             <input type="text" id="produto-cst-cofins">
           </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Alíquota COFINS (%)</label>
+            <input type="number" step="0.0001" min="0" max="100" id="produto-aliquota-cofins">
+          </div>
+          <div class="field">
+            <label>CST IBS/CBS</label>
+            <input type="text" id="produto-ibs-cst" maxlength="3" placeholder="000 ou 410">
+          </div>
+        </div>
+        <div class="field">
+          <label>Classificação IBS/CBS</label>
+          <input type="text" id="produto-ibs-classificacao" maxlength="6" placeholder="6 dígitos">
         </div>
       </div>
 
@@ -7258,7 +7302,7 @@ const MODULOS_ACESSO = [
   { k: 'financeiro',    view: 'financeiro',    rotulo: 'Financeiro' },
   { k: 'fiscal',        view: 'fiscal',        rotulo: 'Fiscal' },
   { k: 'relatorios',    view: 'relatorios',    rotulo: 'Relatórios' },
-  { k: 'configuracoes', view: 'configuracoes', rotulo: 'Configurações' },
+  { k: 'configuracoes', view: 'configuracoes', rotulo: 'Empresa' },
   { k: 'usuarios',      view: 'usuarios',      rotulo: 'Usuários e Acessos' },
   { k: 'maria_acessar', view: 'maria',         rotulo: 'MARIA — Acessar assistente' },
   // ---- Módulo comercial: PET (opcional, por empresa — ver MODULOS_COMERCIAIS) ----
@@ -8199,7 +8243,25 @@ $('form-usuario').addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- Configurações > Vendas (permitir venda sem estoque) ----------
+// ---------- Empresa: abas internas (Dados da empresa / Fiscal e tributário / Vendas / Impressoras) ----------
+let empAbaAtual = 'dados';
+function abrirAbaEmpresa(aba){
+  empAbaAtual = aba;
+  document.querySelectorAll('#emp-subnav [data-empview]').forEach(b => b.classList.toggle('active', b.dataset.empview === aba));
+  document.querySelectorAll('#view-configuracoes [data-emp-aba]').forEach(el => el.classList.toggle('hidden', !el.dataset.empAba.split(' ').includes(aba)));
+}
+function abrirEmpresa(aba){
+  if(aba) empAbaAtual = aba;
+  abrirView('configuracoes');
+}
+document.querySelectorAll('#emp-subnav [data-empview]').forEach(b => b.addEventListener('click', () => abrirAbaEmpresa(b.dataset.empview)));
+// O formulário fiscal se espalha por duas abas: se o navegador recusar um campo, mostra a aba dele.
+$('form-config-fiscal').addEventListener('invalid', e => {
+  const aba = e.target.closest('[data-emp-aba]')?.dataset.empAba.split(' ')[0];
+  if(aba && aba !== empAbaAtual) abrirAbaEmpresa(aba);
+}, true);
+
+// ---------- Empresa > Vendas (permitir venda sem estoque) ----------
 async function carregarOpcoesOperacionais(){
   const chk = $('cfg-venda-sem-estoque');
   $('cfg-operacional-msg').innerHTML = '';
@@ -8296,7 +8358,7 @@ function impCardHtml(d, tela){
   let corpo;
   if(!d.pode_alterar){
     corpo = `<div class="imp-somente">${tela === 'bar' && d.permissao_configurar === 'configuracoes'
-      ? 'Esta impressora é configurada em Configurações → Impressoras.'
+      ? 'Esta impressora é configurada em Empresa → Impressoras.'
       : 'Você não tem permissão para alterar esta impressora.'}</div>`;
   } else {
     const noSeletor = atual && disponiveis.some(i => i.id === d.impressora_id);
@@ -8328,7 +8390,7 @@ function impAvisoHtml(){
   const qtd = (impConfig.impressoras || []).length;
   if(!impAgenteConectado()){
     return `<div class="imp-aviso"><strong>${IMP_TEXTO_AGENTE}</strong>${qtd === 0
-      ? 'Nenhuma impressora foi detectada ainda. Instale o Florest Print Agent no computador das impressoras e conecte-o em Configurações → Impressoras → Florest Print Agent; as impressoras encontradas aparecerão aqui para você escolher — não é preciso informar nome, IP ou porta.'
+      ? 'Nenhuma impressora foi detectada ainda. Instale o Florest Print Agent no computador das impressoras e conecte-o em Empresa → Impressoras → Florest Print Agent; as impressoras encontradas aparecerão aqui para você escolher — não é preciso informar nome, IP ou porta.'
       : 'As impressoras listadas foram detectadas anteriormente; o status delas só é confirmado com o agente conectado.'}</div>`;
   }
   if(qtd === 0) return '<div class="imp-aviso info"><strong>Nenhuma impressora encontrada.</strong>O agente está conectado, mas não informou nenhuma impressora disponível.</div>';
@@ -10149,13 +10211,13 @@ function mariaAbrir(){
 // ---------- Navegação entre módulos ----------
 let expressApp;
 async function iniciarExpress(){
- const {criarExpress}=await import('./express.js?v=20261223-istambul-vias-massa');
- expressApp ||= criarExpress({supabase,acessoAtual:()=>acesso,perguntarCupom:perguntarCupomVenda,prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),abrirProdutos:()=>abrirView('produtos'),abrirFiscal:()=>abrirView('fiscal'),abrirFinanceiro:()=>abrirView('financeiro'),abrirImpressoras:()=>abrirView('configuracoes')});
+ const {criarExpress}=await import('./express.js?v=20261227-empresa');
+ expressApp ||= criarExpress({supabase,acessoAtual:()=>acesso,perguntarCupom:perguntarCupomVenda,prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),abrirProdutos:()=>abrirView('produtos'),abrirFiscal:()=>abrirView('fiscal'),abrirFinanceiro:()=>abrirView('financeiro'),abrirImpressoras:()=>abrirEmpresa('impressoras')});
  return expressApp.start();
 }
 let rotisseriaApp;
 function iniciarRotisseria(){
- rotisseriaApp ||= criarRotisseria({supabase,perguntarCupom:perguntarCupomVenda,acessoAtual:()=>acesso,emitirNFCe:chamarEmissaoRealNFCe,mensagemFiscal:mensagemResultadoFiscal,fiscalPermitido:fiscalEmissaoCaixaPermitida,abrirImpressoras:()=>{if(!podeAcessar('configuracoes'))throw Error('O cadastro de impressoras exige acesso às Configurações do ERP. Solicite ao proprietário.');abrirView('configuracoes');},prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),
+ rotisseriaApp ||= criarRotisseria({supabase,perguntarCupom:perguntarCupomVenda,acessoAtual:()=>acesso,emitirNFCe:chamarEmissaoRealNFCe,mensagemFiscal:mensagemResultadoFiscal,fiscalPermitido:fiscalEmissaoCaixaPermitida,abrirImpressoras:()=>{if(!podeAcessar('configuracoes'))throw Error('O cadastro de impressoras exige acesso à tela Empresa do ERP. Solicite ao proprietário.');abrirEmpresa('impressoras');},prepararTaxas:formas=>prepararTaxasRecebimentoMesa(supabase,formas),
  contingenciaFiscal:async(venda,feedback)=>{if(await ctgContingenciaAtiva()){await ctgFluxoEmitir(venda,feedback);return true;}return false;},
  imprimirFiscal:async id=>{const {data,error}=await supabase.from('documentos_fiscais').select(NFCE_COLUNAS_IMPRESSAO).eq('id',id).maybeSingle();if(error)throw error;if(!data||data.status!=='autorizada')throw Error('NFC-e ainda não autorizada. Consulte a tela Fiscal.');if(!nfceImprimirDocumento(data).ok)throw Error('Não foi possível abrir a impressão. Consulte a tela Fiscal.');}});
  return rotisseriaApp.start();
@@ -10233,7 +10295,7 @@ const CARREGADORES_VIEW = {
   'financeiro': () => finAbrir(),
   'fiscal': (filaNfe55) => { fpqResetar(); if(typeof FCP !== 'undefined' && FCP.aba === 'nfce') fcpTrocarAba('nfce'); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
   'relatorios': () => prepararCentralRelatorios(),
-  'configuracoes': () => { carregarConfiguracoesFiscais(); carregarOpcoesOperacionais(); carregarImpressoras(); paCarregar(); },
+  'configuracoes': () => { abrirAbaEmpresa(empAbaAtual); carregarConfiguracoesFiscais(); carregarOpcoesOperacionais(); carregarImpressoras(); paCarregar(); },
   'usuarios': () => carregarUsuarios(),
   // ---- MARIA (permissão específica maria_acessar) ----
   'maria': () => mariaAbrir(),
@@ -10249,7 +10311,7 @@ const CARREGADORES_VIEW = {
 function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
-  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : MODULOS_ACESSO.find(m => m.view === view);
+  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : view==='nfce' ? {k:'fiscal'} : MODULOS_ACESSO.find(m => m.view === view);
   if(view==='meu-site' ? acesso.papel!=='proprietario' : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
@@ -10930,22 +10992,22 @@ async function fcpCarregar(){
   FCP.itens = data.itens || [];
 
   if(FCP.bloqueado){
-    const irCfg = podeAcessar('configuracoes') ? ' <a href="#" class="link-btn" id="fcp-ir-cfg">Abrir Configurações</a>' : '';
+    const irCfg = podeAcessar('configuracoes') ? ' <a href="#" class="link-btn" id="fcp-ir-cfg">Abrir Empresa › Fiscal e tributário</a>' : '';
     $('fcp-bloqueio').innerHTML = `<div class="msg error">${escapeHtml(data.mensagem || 'Corrigir Produtos indisponível para esta empresa.')}${irCfg}</div>`;
     $('fcp-corpo').classList.add('hidden');
-    const a = $('fcp-ir-cfg'); if(a) a.addEventListener('click', ev => { ev.preventDefault(); abrirView('configuracoes'); });
+    const a = $('fcp-ir-cfg'); if(a) a.addEventListener('click', ev => { ev.preventDefault(); abrirEmpresa('fiscal'); });
     fcpAtualizarCabecalho();
     return;
   }
   // Migration 040: empresa sem regime tributário utilizável não é mais bloqueada; vale CSOSN ou CST, com aviso.
   let avisoRegime = '';
   if(FCP.regime === 'qualquer'){
-    const irCfg2 = podeAcessar('configuracoes') ? ' <a href="#" class="link-btn" id="fcp-ir-cfg2">Abrir Configurações</a>' : '';
-    avisoRegime = `<div class="msg fcp-aviso">O regime tributário desta empresa não está definido em Fiscal › Configurações. Por isso a ferramenta aceita qualquer CSOSN (3 dígitos) ou CST (2 dígitos) válido. Confirme o código correto com o contador antes de salvar.${irCfg2}</div>`;
+    const irCfg2 = podeAcessar('configuracoes') ? ' <a href="#" class="link-btn" id="fcp-ir-cfg2">Abrir Empresa › Fiscal e tributário</a>' : '';
+    avisoRegime = `<div class="msg fcp-aviso">O regime tributário desta empresa não está definido em Empresa › Fiscal e tributário. Por isso a ferramenta aceita qualquer CSOSN (3 dígitos) ou CST (2 dígitos) válido. Confirme o código correto com o contador antes de salvar.${irCfg2}</div>`;
   }
   $('fcp-bloqueio').innerHTML = avisoRegime + (fcpPodeSalvar() ? '' :
     '<div class="msg error">Você pode consultar as pendências, mas para salvar correções precisa das permissões Fiscal e Produtos.</div>');
-  const a2 = $('fcp-ir-cfg2'); if(a2) a2.addEventListener('click', ev => { ev.preventDefault(); abrirView('configuracoes'); });
+  const a2 = $('fcp-ir-cfg2'); if(a2) a2.addEventListener('click', ev => { ev.preventDefault(); abrirEmpresa('fiscal'); });
   $('fcp-corpo').classList.remove('hidden');
 
   // página vazia depois de salvar na última página: volta para a última página que existe
@@ -11541,8 +11603,13 @@ function abrirModalProduto(produto){
     definirValorCampo($('produto-unidade'), produto.unidade_comercial);
     definirValorCampo($('produto-cst'), produto.cst_csosn);
     $('produto-aliquota').value = produto.aliquota_icms ?? '';
+    $('produto-reducao-base-icms').value = produto.reducao_base_icms ?? '';
     definirValorCampo($('produto-cst-pis'), produto.cst_pis);
+    $('produto-aliquota-pis').value = produto.aliquota_pis ?? '';
     definirValorCampo($('produto-cst-cofins'), produto.cst_cofins);
+    $('produto-aliquota-cofins').value = produto.aliquota_cofins ?? '';
+    $('produto-ibs-cst').value = produto.ibs_cst || '';
+    $('produto-ibs-classificacao').value = produto.ibs_classificacao || '';
     $('produto-codigo-servico').value = produto.codigo_servico || '';
     $('produto-cod-trib-municipal').value = produto.codigo_tributacao_municipal || '';
     $('produto-municipio-incidencia').value = produto.municipio_incidencia || '';
@@ -11664,8 +11731,13 @@ $('form-produto').addEventListener('submit', async (e) => {
     unidade_comercial: $('produto-unidade').value.trim() || null,
     cst_csosn: $('produto-cst').value.trim() || null,
     aliquota_icms: $('produto-aliquota').value ? parseFloat($('produto-aliquota').value) : null,
+    reducao_base_icms: $('produto-reducao-base-icms').value ? parseFloat($('produto-reducao-base-icms').value) : null,
     cst_pis: $('produto-cst-pis').value.trim() || null,
+    aliquota_pis: $('produto-aliquota-pis').value ? parseFloat($('produto-aliquota-pis').value) : null,
     cst_cofins: $('produto-cst-cofins').value.trim() || null,
+    aliquota_cofins: $('produto-aliquota-cofins').value ? parseFloat($('produto-aliquota-cofins').value) : null,
+    ibs_cst: $('produto-ibs-cst').value.trim() || null,
+    ibs_classificacao: $('produto-ibs-classificacao').value.trim() || null,
     codigo_servico: $('produto-codigo-servico').value.trim() || null,
     codigo_tributacao_municipal: $('produto-cod-trib-municipal').value.trim() || null,
     municipio_incidencia: $('produto-municipio-incidencia').value.trim() || null,
@@ -11766,8 +11838,13 @@ function montarProdutoParaGravar(d){
     origem_mercadoria: d.origem_mercadoria ?? null,
     cst_csosn: d.cst_csosn ?? null,
     aliquota_icms: d.aliquota_icms ?? null,
+    reducao_base_icms: d.reducao_base_icms ?? null,
     cst_pis: d.cst_pis ?? null,
+    aliquota_pis: d.aliquota_pis ?? null,
     cst_cofins: d.cst_cofins ?? null,
+    aliquota_cofins: d.aliquota_cofins ?? null,
+    ibs_cst: d.ibs_cst ?? null,
+    ibs_classificacao: d.ibs_classificacao ?? null,
   };
   if(recursos.estoqueMinimo) produto.estoque_minimo = d.estoque_minimo ?? null;
   if(recursos.categoria) produto.categoria = d.categoria ?? null;
@@ -11833,8 +11910,13 @@ function configImportacaoProdutos(){
     { chave: 'origem_mercadoria', rotulo: 'Origem da mercadoria', tipo: 'digitos', tam: 1, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['origem', 'origem mercadoria', 'origem da mercadoria'] },
     { chave: 'cst_csosn', rotulo: 'CST / CSOSN (ICMS)', tipo: 'digitos', tam: [2, 3], preencherZeros: true, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['cst', 'csosn', 'cst icms', 'cst csosn', 'cst/csosn'] },
     { chave: 'aliquota_icms', rotulo: 'Alíquota de ICMS (%)', tipo: 'percentual', grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['aliquota icms', 'icms', 'aliq icms', 'aliquota', 'alíquota icms'] },
+    { chave: 'reducao_base_icms', rotulo: 'Redução da base de ICMS (%)', tipo: 'percentual', grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['reducao base icms', 'redução base icms', 'reducao icms'] },
     { chave: 'cst_pis', rotulo: 'CST PIS', tipo: 'digitos', tam: 2, preencherZeros: true, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['cst pis', 'pis cst'] },
+    { chave: 'aliquota_pis', rotulo: 'Alíquota de PIS (%)', tipo: 'percentual', grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['aliquota pis', 'alíquota pis', 'pis'] },
     { chave: 'cst_cofins', rotulo: 'CST COFINS', tipo: 'digitos', tam: 2, preencherZeros: true, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['cst cofins', 'cofins cst'] },
+    { chave: 'aliquota_cofins', rotulo: 'Alíquota de COFINS (%)', tipo: 'percentual', grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['aliquota cofins', 'alíquota cofins', 'cofins'] },
+    { chave: 'ibs_cst', rotulo: 'CST IBS/CBS', tipo: 'digitos', tam: 3, preencherZeros: true, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['cst ibs', 'ibs cst', 'cst ibs cbs'] },
+    { chave: 'ibs_classificacao', rotulo: 'Classificação IBS/CBS', tipo: 'digitos', tam: 6, preencherZeros: true, grupo: 'Dados fiscais (opcionais — ficam vazios se não forem mapeados)', apelidos: ['classificacao ibs', 'cclasstrib', 'ibs classificacao'] },
   );
 
   return {
@@ -12159,6 +12241,19 @@ function pdxValidarCpfNota(){
   campo.setAttribute('aria-invalid', String(!valido));
   erro.textContent = valido ? '' : 'CPF ou CNPJ inválido';
   return valido;
+}
+function pdxAtualizarDocAviso(){
+  const aviso = $('pdx-doc-aviso');
+  const d = normalizarDocumentoNota($('pdv-cpf-nota').value);
+  if(d && !documentoNotaValido(d)){ aviso.textContent = ''; return; }
+  const sel = $('pdv-cliente');
+  const opt = sel.options[sel.selectedIndex];
+  const nome = sel.value && opt ? opt.textContent : '';
+  const doc = d ? `${d.length === 11 ? 'CPF' : 'CNPJ'} ${formatarDocumento(d)}` : '';
+  if(nome && doc) aviso.textContent = `Cliente identificado: ${nome} — ${doc}`;
+  else if(nome) aviso.textContent = `${nome} (sem documento na nota)`;
+  else if(doc) aviso.textContent = `${doc} na nota (sem cadastro de cliente)`;
+  else aviso.textContent = 'Consumidor final (sem identificação)';
 }
 
 const PDV_COLUNAS = 'id, nome, codigo, gtin, preco_venda, quantidade_estoque, unidade_comercial';
@@ -13243,6 +13338,7 @@ $('btn-finalizar-venda').addEventListener('click', async () => {
   $('pdv-desconto').value = '0';
   $('pdv-cpf-nota').value = '';
   pdxValidarCpfNota();
+  pdxAtualizarDocAviso();
   pdxResetPreview();
   renderCarrinho();
   $('pdv-busca-produto').focus();
@@ -13417,13 +13513,9 @@ function pdxIniciar(){
 // ----- linha compacta de atalhos -----
 function pdxRenderAtalhos(){
   const box = $('pdx-atalhos-lista');
+  $('pdx-atalhos').classList.toggle('hidden', pdxAtalhos.length === 0);
   if(pdxAtalhos.length === 0){
-    let msg;
-    if(pdxAtalhosErro === 'MIGRATION') msg = 'Atalhos da empresa indisponíveis: o banco ainda não recebeu a Migration 005.';
-    else if(pdxAtalhosErro) msg = 'Não foi possível carregar os atalhos da empresa. Feche e abra o PDV para tentar de novo.';
-    else if(pdxPodeConfigurar()) msg = 'Nenhum atalho criado. Use “Configurar” para criar atalhos de venda rápida.';
-    else msg = 'Nenhum atalho configurado pelo proprietário da empresa.';
-    box.innerHTML = `<span class="pdx-atalhos-vazio">${escapeHtml(msg)}</span>`;
+    box.innerHTML = '';
     return;
   }
   box.innerHTML = '';
@@ -13590,15 +13682,38 @@ $('pdx-add-qtd').addEventListener('keydown', (e) => {
 // misto/parcial, Migration 028): handlers e estado em pdvAdicionarPagamento/atualizarPainelPagamentoPdv,
 // logo depois de atualizarTotalPdv. A antiga seleção de uma forma única (#pdv-pagamento) não existe mais.
 
-// ----- CPF/CNPJ na nota (campo opcional no rodapé do PDV) -----
-$('pdv-cpf-nota').addEventListener('input', pdxValidarCpfNota);
-$('pdv-cpf-nota').addEventListener('blur', pdxValidarCpfNota);
+// ----- CPF/CNPJ na nota (campo opcional no card Cliente do PDV) -----
+$('pdv-cpf-nota').addEventListener('input', () => { pdxValidarCpfNota(); pdxAtualizarDocAviso(); });
+$('pdv-cpf-nota').addEventListener('blur', () => { pdxValidarCpfNota(); pdxAtualizarDocAviso(); });
+$('pdv-cpf-nota').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){ e.preventDefault(); pdxIdentificarDocumento(); }
+});
+$('btn-pdx-identificar').addEventListener('click', pdxIdentificarDocumento);
+
+// Formata o documento e, se pertencer a um cliente cadastrado, seleciona esse cliente na venda.
+function pdxIdentificarDocumento(){
+  const campo = $('pdv-cpf-nota');
+  if(!pdxValidarCpfNota()){ pdxAtualizarDocAviso(); campo.focus(); return; }
+  const d = normalizarDocumentoNota(campo.value);
+  if(d){
+    campo.value = formatarDocumento(d);
+    const cadastro = Array.from(pdvClientesCpf).find(([, doc]) => doc === d);
+    if(cadastro && $('pdv-cliente').value !== cadastro[0]){
+      $('pdv-cliente').value = cadastro[0];
+      pdxAtualizarClienteRotulo();
+      atualizarPainelPagamentoPdv();
+    }
+  }
+  pdxAtualizarDocAviso();
+  focarCampoPdv();
+}
 
 // ----- cliente (a seleção continua no <select id="pdv-cliente">, usado pela venda) -----
 function pdxAtualizarClienteRotulo(){
   const sel = $('pdv-cliente');
   const opt = sel.options[sel.selectedIndex];
   $('pdx-cliente-nome').textContent = sel.value && opt ? opt.textContent : 'Consumidor Final';
+  pdxAtualizarDocAviso();
 }
 
 function pdxRenderClientes(){
@@ -13624,6 +13739,7 @@ function pdxRenderClientes(){
       if(cpfDoCliente && documentoNotaValido(cpfDoCliente)){
         $('pdv-cpf-nota').value = cpfDoCliente;
         pdxValidarCpfNota();
+        pdxAtualizarDocAviso();
       }
       $('pdx-modal-cliente').classList.add('hidden');
       focarCampoPdv();
@@ -14173,7 +14289,7 @@ function perguntarCupomVenda(opcoes){
 }
 async function abrirModalVendaConcluida(vendaId, numeroVenda){
  let enviados=0;
- perguntarCupomVenda({vendaId,numeroVenda,aoFechar:focarCampoPdv,imprimirComprovante:async()=>{const args={p_venda_id:vendaId};if(enviados)args.p_reimpressao=true;const {data,error}=await supabase.rpc('impressao_recibo_venda_enfileirar',args);if(error)throw error;enviados++;if(data?.impressora_configurada===false)throw Error('Pedido registrado na fila, mas sem impressora configurada para o Caixa. Confira Configurações > Impressoras.');}});
+ perguntarCupomVenda({vendaId,numeroVenda,aoFechar:focarCampoPdv,imprimirComprovante:async()=>{const args={p_venda_id:vendaId};if(enviados)args.p_reimpressao=true;const {data,error}=await supabase.rpc('impressao_recibo_venda_enfileirar',args);if(error)throw error;enviados++;if(data?.impressora_configurada===false)throw Error('Pedido registrado na fila, mas sem impressora configurada para o Caixa. Confira Empresa > Impressoras.');}});
 }
 function perguntarCupomGastronomia(resultado){
  if(resultado?.estado!=='finalizado')return;
@@ -14205,7 +14321,7 @@ $('btn-venda-imprimir-pedido').addEventListener('click', async () => {
     if(error) throw error;
     pedidoImpressao.enviados++;
     html = data && data.impressora_configurada === false
-      ? '<div class="msg error">Pedido registrado na fila, mas não há impressora configurada para o Caixa (Configurações → Impressoras).</div>'
+      ? '<div class="msg error">Pedido registrado na fila, mas não há impressora configurada para o Caixa (Empresa → Impressoras).</div>'
       : '<div class="msg success">Pedido enviado para a impressora do Caixa.</div>';
   } catch(err){
     console.error('Falha ao enviar o pedido para impressão', err);
@@ -16271,7 +16387,7 @@ $('btn-cr-fiscal').addEventListener('click', async ()=>{
     const {data}=await supabase.auth.getSession();
     const usuario=data?.session?.user?.id, empresa=await obterEmpresaId();
     if(!usuario || !empresa) throw Error('Não foi possível validar a sessão fiscal.');
-    const {listarVendasSemEmissao}=await import('./fiscal-nfe55.js?v=20261126-fila-financeiro');
+    const {listarVendasSemEmissao}=await import('./fiscal-nfe55.js?v=20261227-empresa');
     const vendas=await listarVendasSemEmissao(supabase,empresa,cliente,ids);
     const sessao=await supabase.auth.getSession();
     const empresaAtual=await obterEmpresaId();
@@ -18136,7 +18252,7 @@ async function carregarFiscal(){
 }
 $('btn-fiscal-configuracoes').addEventListener('click', () => {
   if(!podeAcessar('configuracoes')) return;
-  abrirView('configuracoes');
+  abrirEmpresa('fiscal');
   $('cf-emite-nota-fiscal').scrollIntoView({ block: 'center' });
 });
 $('fpq-form').addEventListener('submit', (ev) => { ev.preventDefault(); fiscalPesquisar(0, false); });
@@ -18193,12 +18309,13 @@ async function abrirVendaFiscalPorId(vendaId){
   await renderVendaFiscal(venda, req);
 }
 
-// Permite emitir mais tarde uma NFC-e pendente, sem liberar notas já emitidas ou incertas.
+// Permite emitir mais tarde uma NFC-e pendente ou rejeitada, sem liberar notas já emitidas ou incertas.
 function fiscalPodeEmitirVenda(venda, documentos){
   if(venda.cancelada_em) return false;
-  if(documentos.length === 0) return true;
-  const nfces = documentos.filter(d => d.tipo_documento === 'nfce');
-  return nfces.some(d => d.status === 'nao_emitida') && nfces.every(d => {
+  const nfces = (documentos || []).filter(d => d.tipo_documento === 'nfce');
+  if(nfces.length === 0) return true;
+  if(nfces.some(d => ['autorizada', 'processando', 'cancelada'].includes(d.status))) return false;
+  return nfces.every(d => {
     const tentativa = docMarcador(d);
     return ['nao_emitida', 'rejeitada'].includes(d.status) && !docPrecisaSuporte(d)
       && !['enviando', 'desconhecida', 'denegada'].includes(tentativa?.situacao);
@@ -20277,13 +20394,14 @@ function atualizarStatusIntegracao(data){
   const cscOk = !!(data && data.nfce_csc && data.nfce_id_csc && String(data.nfce_versao_qrcode || '').trim());
   const usuarioOk = !!(data && data.dadosjah_usuario_criado);
   const emitenteOk = !!(data && data.emitente_registrado);
+  const conectorOk = !!(emitenteOk && !usuarioOk);
 
   $('status-dados-empresa').textContent = dadosOk ? 'Configurado' : 'Incompleto';
   $('status-certificado').textContent = certOk ? 'Instalado' : 'Não configurado';
-  $('status-csc').textContent = cscOk ? 'Configurado' : 'Não configurado';
-  $('status-usuario-dadosjah').textContent = usuarioOk ? 'Criado' : 'Não criado';
+  $('status-csc').textContent = cscOk ? 'Configurado' : (conectorOk ? 'Não exigido no QR v3' : 'Não configurado');
+  $('status-usuario-dadosjah').textContent = usuarioOk ? 'Criado' : (conectorOk ? 'Não usado no cupom 65' : 'Não criado');
   $('status-emitente').textContent = emitenteOk ? 'Registrado' : 'Não registrado';
-  integracaoFiscalPronta = !!(dadosOk && certOk && cscOk && usuarioOk && emitenteOk);
+  integracaoFiscalPronta = !!(dadosOk && certOk && emitenteOk && (conectorOk || (cscOk && usuarioOk)));
   renderIntegracaoGeral();
 }
 
@@ -20461,7 +20579,7 @@ async function abrirModalAmbiente(destino){
         ? ` Os números gastos nos testes não voltam: a primeira nota de produção será a ${ultimo + 1}, e os números de 1 a ${ultimo} ficarão sem uso em produção. Isso não gera duplicidade nem erro de emissão; se quiser tratar essa falta de sequência, consulte seu contador.`
         : (ultimo === 0 ? ' Como nenhum número foi usado ainda, a primeira nota de produção será a 1.' : ''))
     + '</li>'
-    + '<li>O CSC, o idCSC e a versão do QR Code <strong>não são alterados</strong> — confira que os salvos nesta tela são os de <strong>PRODUÇÃO</strong> e use "Conferir CSC/idCSC/versão na Dados Jah" para ver se o cadastro da empresa lá tem os mesmos valores (a Dados Jah guarda um único conjunto por empresa).</li>'
+    + '<li>O CSC, o idCSC e a versão do QR Code <strong>não são alterados</strong> — confira que os salvos nesta tela são os de <strong>PRODUÇÃO</strong>. Com o conector fiscal, o QR Code versão 3 não usa a Dados Jah.</li>'
     + '<li>A verificação usou os dados já <strong>salvos</strong>; salve as alterações pendentes antes de continuar.</li>'
     + '</ul>';
   campo.style.display = '';
@@ -20546,7 +20664,7 @@ $('btn-enviar-certificado').addEventListener('click', async () => {
     });
 
     if(error || data?.error){
-      $('cert-upload-msg').innerHTML = `<div class="msg error">${escapeHtml((data && data.error) || error.message)}</div>`;
+      $('cert-upload-msg').innerHTML = `<div class="msg error">${escapeHtml(await florestMensagemEdge(error, data))}</div>`;
     } else {
       $('cert-upload-msg').innerHTML = '<div class="msg success">Certificado validado e instalado com sucesso.</div>';
       $('cf-cert-senha').value = '';
@@ -20594,14 +20712,14 @@ $('btn-registrar-emitente').addEventListener('click', async () => {
   const { data, error } = await supabase.functions.invoke('fiscal-configurar-emitente', { body: {} });
 
   btn.disabled = false;
-  btn.textContent = 'Registrar empresa na Dados Jah';
+  btn.textContent = 'Registrar empresa';
 
   if(error || data?.error){
-    $('registrar-emitente-msg').innerHTML = `<div class="msg error">${escapeHtml((data && data.error) || error.message)}</div>`;
+    $('registrar-emitente-msg').innerHTML = `<div class="msg error">${escapeHtml(await florestMensagemEdge(error, data))}</div>`;
     return;
   }
 
-  $('registrar-emitente-msg').innerHTML = '<div class="msg success">Empresa registrada com sucesso na Dados Jah.</div>';
+  $('registrar-emitente-msg').innerHTML = `<div class="msg success">${escapeHtml((data && data.mensagem) || 'Empresa registrada com sucesso.')}</div>`;
   carregarConfiguracoesFiscais();
 });
 
@@ -24415,7 +24533,7 @@ async function barHistoricoDetalhar(id){
       if(valores.acao==='reimprimir'){
         const r=await barHistoricoRpc('impressao_recibo_venda_enfileirar',{p_venda_id:v.id,p_reimpressao:true});
         if(!r?.ok)throw Error('Não foi possível solicitar a reimpressão do comprovante.');
-        if(r.impressora_configurada===false)throw Error('Comprovante registrado na fila, mas não há impressora configurada para o Caixa. Confira Configurações > Impressoras.');
+        if(r.impressora_configurada===false)throw Error('Comprovante registrado na fila, mas não há impressora configurada para o Caixa. Confira Empresa > Impressoras.');
       }
     });if(!choice||choice.acao==='consulta')return;
     if(choice.acao==='reimprimir'){$('bar-historico-msg').textContent='Comprovante não fiscal enviado à fila da impressora do Caixa. Aguarde a impressão pelo Florest Print Agent.';return;}
@@ -24617,7 +24735,7 @@ $('xmlc-atualizar').addEventListener('click',xmlcAbrir);
 async function nfe55ConfiguracaoAbrir(){
   try {
     if(!nfe55ConfigPainel){
-      if(!nfe55ConfigCarregamento) nfe55ConfigCarregamento=import('./configuracao-nfe55.js').then(({instalarConfiguracaoNfe55})=>{
+      if(!nfe55ConfigCarregamento) nfe55ConfigCarregamento=import('./configuracao-nfe55.js?v=20261227-empresa').then(({instalarConfiguracaoNfe55})=>{
         nfe55ConfigPainel=instalarConfiguracaoNfe55({document,supabase,obterEmpresaId,podeAcessar});return nfe55ConfigPainel;
       }).catch(error=>{nfe55ConfigCarregamento=null;throw error;});
       await nfe55ConfigCarregamento;
@@ -24631,7 +24749,7 @@ async function nfe55Abrir(filaNfe55 = null){
   if(FCP.aba !== 'nfe55' || !podeAcessar('fiscal')) return;
   try {
     if(!nfe55Painel){
-      if(!nfe55Carregamento) nfe55Carregamento = import('./fiscal-nfe55.js?v=20261126-fila-financeiro').then(({ instalarAbaNfe55 }) => {
+      if(!nfe55Carregamento) nfe55Carregamento = import('./fiscal-nfe55.js?v=20261227-empresa').then(({ instalarAbaNfe55 }) => {
         nfe55Painel = instalarAbaNfe55({ document, supabase, obterEmpresaId, podeAcessar, formatarReais });
         return nfe55Painel;
       }).catch(error => { nfe55Carregamento = null; throw error; });

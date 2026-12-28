@@ -1,0 +1,31 @@
+# Só para desenvolvimento. Em ambiente publicado, use banco gerenciado e segredos do cofre.
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://postgres:postgres@banco:5432/conector
+    AMBIENTE: simulacao
+
+services:
+  banco:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: conector
+    volumes: [dados:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d conector"]
+      interval: 2s
+      retries: 30
+  migrar:
+    <<: *app
+    command: ["python", "-m", "conector", "migrar"]
+    depends_on:
+      banco: { condition: service_healthy }
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+
+volumes:
+  dados:

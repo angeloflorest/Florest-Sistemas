@@ -1,0 +1,42 @@
+{
+  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+  "referencia": "venda-pdv03-815",
+  "itens": [
+    {
+      "codigo": "P001",
+      "descricao": "Caneca de cerâmica",
+      "ncm": "69120000",
+      "cfop": "5102",
+      "unidade": "UN",
+      "quantidade": "2",
+      "valor_unitario": "14.90",
+      "impostos": {
+        "icms": {
+          "origem": "0",
+          "cst": "00",
+          "aliquota": "18.00"
+        },
+        "pis": {
+          "cst": "01",
+          "aliquota": "1.65"
+        },
+        "cofins": {
+          "cst": "01",
+          "aliquota": "7.60"
+        },
+        "ibs_cbs": {
+          "cst": "000",
+          "classificacao": "000001"
+        }
+      }
+    }
+  ],
+  "pagamentos": [
+    {
+      "meio": "DINHEIRO",
+      "valor": "30.00"
+    }
+  ],
+  "troco": "0.20",
+  "valor_total": "29.80"
+}

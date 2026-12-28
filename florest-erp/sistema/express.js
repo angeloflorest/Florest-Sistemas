@@ -501,7 +501,7 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
     let key = !reprint && localStorage.getItem(storage);
     if (!key) { key = crypto.randomUUID(); if (!reprint) localStorage.setItem(storage, key); }
     const r = await write('imprimir', { id, chave_impressao: key, vias: 2, ...(isIstambul() && (manual || reprint) ? { impressao_manual: true } : {}) });
-    if (!r.impressora_configurada) throw Error('Falta configurar a impressora Caixa nas Configurações do ERP.');
+    if (!r.impressora_configurada) throw Error('Falta configurar a impressora Caixa em Empresa → Impressoras.');
     notify('Duas vias com a senha enviadas ao Print Agent.', true);
   }
   async function receipt(id) {

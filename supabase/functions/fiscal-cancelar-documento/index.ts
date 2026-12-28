@@ -72,6 +72,7 @@ import {
   logFiscal,
   agoraISOComOffsetBrasilia,
 } from "./dadosjah.ts";
+import { cancelarNfceConector, documentoDoConector } from "./conector-nfce.ts";
 
 type ClienteAdmin = ReturnType<typeof criarClienteAdmin>;
 
@@ -304,7 +305,7 @@ Deno.serve(async (req: Request) => {
   // ---------------------------------------------------------
   const { data: doc, error: docError } = await supabaseUser
     .from("documentos_fiscais")
-    .select("id, venda_id, tipo_documento, status, numero, serie, id_dfe, protocolo, chave_acesso, tp_ambiente")
+    .select("id, venda_id, tipo_documento, status, numero, serie, id_dfe, protocolo, chave_acesso, tp_ambiente, provedor_id, retorno_provedor")
     .eq("id", documentoFiscalId)
     .maybeSingle();
   if (docError) {
@@ -329,6 +330,13 @@ Deno.serve(async (req: Request) => {
   }
   if (doc.status !== "autorizada") {
     return responder({ error: "Somente uma NFC-e autorizada pode ser cancelada." }, 422);
+  }
+
+  const documentoConectorId = documentoDoConector(doc);
+  if (documentoConectorId) {
+    return cancelarNfceConector({
+      admin: criarClienteAdmin(), empresaId, documentoFiscalId, documentoConectorId, justificativa, responder,
+    });
   }
 
   const idDfe = typeof doc.id_dfe === "string" ? doc.id_dfe.trim() : doc.id_dfe != null ? String(doc.id_dfe).trim() : "";

@@ -88,7 +88,7 @@ export function instalarAbaNfe55({ document, supabase, obterEmpresaId, podeAcess
     const ambiente = c.nfce_ambiente === 'producao' ? 'Produção' : c.nfce_ambiente === 'homologacao' ? 'Homologação' : 'não confirmado';
     box.append(texto('p',`Ambiente cadastrado para NFC-e: ${ambiente}. A NF-e usa Produção e a série configurada desta empresa, com liberação independente no servidor; esta tela não modifica a configuração da NFC-e.`));
     box.append(texto('p',counter.error ? 'Não foi possível consultar a numeração de NF-e.' : counter.data ? `Último número de NF-e série ${serieEmpresa} emitido ou reservado no ERP: ${counter.data.ultimo_numero}.` : 'Nenhum contador desta série NF-e foi encontrado no ERP.'));
-    box.append(texto('p',c.nfe_numeracao_confirmada_em?'Sequência conferida pelo responsável. Nenhum número é reservado ao abrir esta aba.':'Antes de emitir, o responsável deve conferir e salvar a sequência NF-e nas Configurações.'));
+    box.append(texto('p',c.nfe_numeracao_confirmada_em?'Sequência conferida pelo responsável. Nenhum número é reservado ao abrir esta aba.':'Antes de emitir, o responsável deve conferir e salvar a sequência NF-e em Empresa › Fiscal e tributário.'));
   }
   async function abrir(fila = null) {
     $('nfe55-fila')?.replaceChildren();

@@ -1,0 +1,55 @@
+{
+  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+  "referencia": "pedido-816",
+  "consumidor_final": true,
+  "destinatario": {
+    "cpf": "123.456.789-09",
+    "nome": "Maria Exemplo",
+    "endereco": {
+      "logradouro": "Rua das Acácias",
+      "numero": "45",
+      "bairro": "Martins",
+      "codigo_municipio": "3170206",
+      "municipio": "Uberlândia",
+      "uf": "MG",
+      "cep": "38400-100"
+    }
+  },
+  "itens": [
+    {
+      "codigo": "P001",
+      "descricao": "Caneca de cerâmica",
+      "ncm": "69120000",
+      "cfop": "5102",
+      "unidade": "UN",
+      "quantidade": "2",
+      "valor_unitario": "14.90",
+      "impostos": {
+        "icms": {
+          "origem": "0",
+          "cst": "00",
+          "aliquota": "18.00"
+        },
+        "pis": {
+          "cst": "01",
+          "aliquota": "1.65"
+        },
+        "cofins": {
+          "cst": "01",
+          "aliquota": "7.60"
+        },
+        "ibs_cbs": {
+          "cst": "000",
+          "classificacao": "000001"
+        }
+      }
+    }
+  ],
+  "pagamentos": [
+    {
+      "meio": "PIX",
+      "valor": "29.80"
+    }
+  ],
+  "valor_total": "29.80"
+}

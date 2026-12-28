@@ -59,6 +59,7 @@ import {
   type RespostaNormalizada,
 } from "./consulta.ts";
 import { divergenciasDoXml, lerIdentidadeXml } from "./xml_nfe.ts";
+import { consultarNfceConector, documentoDoConector } from "./conector-nfce.ts";
 
 async function igualSeguro(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
@@ -245,6 +246,21 @@ Deno.serve(async (req: Request) => {
   const documentoFiscalId = typeof body?.documento_fiscal_id === "string" ? body.documento_fiscal_id.trim() : "";
   if (!UUID_RE.test(documentoFiscalId)) return responder({ error: "Informe documento_fiscal_id." }, 400);
   const acao = body?.acao === "recuperar_xml" && !modoServidor ? "recuperar_xml" : "consultar";
+
+  {
+    const leitor = modoServidor && adminServidor ? adminServidor : supabaseUser;
+    if (leitor) {
+      const { data: docMotor } = await leitor.from("documentos_fiscais")
+        .select("id, tipo_documento, provedor_id, id_dfe, retorno_provedor")
+        .eq("id", documentoFiscalId).eq("empresa_id", empresaId).maybeSingle();
+      const documentoConectorId = docMotor ? documentoDoConector(docMotor) : null;
+      if (documentoConectorId) {
+        return consultarNfceConector({
+          admin: criarClienteAdmin(), empresaId, documentoFiscalId, documentoConectorId, acao, responder,
+        });
+      }
+    }
+  }
 
   // 4. Contrato de integração. Sem contrato confirmado: NÃO chama a Dados Jah.
   const lido = lerContrato(Deno.env.get("DADOSJAH_CONSULTA_CONTRATO"));

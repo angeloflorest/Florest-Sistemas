@@ -1,0 +1,78 @@
+{
+  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+  "referencia": "viagem-501",
+  "cfop": "6353",
+  "rntrc": "12345678",
+  "inicio": {
+    "codigo_municipio": "3170206",
+    "municipio": "Uberlândia",
+    "uf": "MG"
+  },
+  "fim": {
+    "codigo_municipio": "3550308",
+    "municipio": "São Paulo",
+    "uf": "SP"
+  },
+  "tomador": "REMETENTE",
+  "remetente": {
+    "cnpj": "11.222.333/0001-81",
+    "nome": "Indústria Exemplo Ltda",
+    "inscricao_estadual": "0020000000000",
+    "endereco": {
+      "logradouro": "Avenida Rondon Pacheco",
+      "numero": "1000",
+      "bairro": "Centro",
+      "codigo_municipio": "3170206",
+      "municipio": "Uberlândia",
+      "uf": "MG",
+      "cep": "38400-000"
+    }
+  },
+  "destinatario": {
+    "cnpj": "44.555.666/0001-81",
+    "nome": "Atacado Exemplo S.A.",
+    "inscricao_estadual": "110042490114",
+    "endereco": {
+      "logradouro": "Rua da Mooca",
+      "numero": "500",
+      "bairro": "Mooca",
+      "codigo_municipio": "3550308",
+      "municipio": "São Paulo",
+      "uf": "SP",
+      "cep": "03104-000"
+    }
+  },
+  "valor_total": "1200.00",
+  "componentes": [
+    {
+      "nome": "FRETE PESO",
+      "valor": "1000.00"
+    },
+    {
+      "nome": "PEDAGIO",
+      "valor": "200.00"
+    }
+  ],
+  "icms": {
+    "cst": "00",
+    "aliquota": "12.00"
+  },
+  "pis_cofins": "43.80",
+  "ibs_cbs": {
+    "cst": "000",
+    "classificacao": "000001"
+  },
+  "carga": {
+    "produto_predominante": "Peças automotivas",
+    "valor": "15000.00",
+    "medidas": [
+      {
+        "unidade": "KG",
+        "quantidade": "3200"
+      }
+    ]
+  },
+  "notas": [
+    "31261212345678000195550010000008161123456786"
+  ]
+}

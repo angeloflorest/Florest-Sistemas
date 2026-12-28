@@ -1,0 +1,63 @@
+{
+  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+  "referencia": "manifesto-501",
+  "emitente": "TRANSPORTADOR",
+  "uf_inicio": "MG",
+  "uf_fim": "SP",
+  "carregamento": [
+    {
+      "codigo_municipio": "3170206",
+      "municipio": "Uberlândia",
+      "uf": "MG"
+    }
+  ],
+  "descarregamento": [
+    {
+      "codigo_municipio": "3550308",
+      "municipio": "São Paulo",
+      "ctes": [
+        "31261212345678000195570010000008161123456783"
+      ]
+    }
+  ],
+  "veiculo": {
+    "placa": "ABC1D23",
+    "tara_kg": 7500,
+    "capacidade_kg": 14000,
+    "rodado": "TRUCK",
+    "carroceria": "FECHADA_BAU",
+    "uf": "MG"
+  },
+  "condutores": [
+    {
+      "nome": "José Exemplo",
+      "cpf": "123.456.789-09"
+    }
+  ],
+  "rntrc": "12345678",
+  "contratantes": [
+    {
+      "cnpj": "11.222.333/0001-81",
+      "nome": "Indústria Exemplo Ltda"
+    }
+  ],
+  "seguros": [
+    {
+      "responsavel": "EMITENTE",
+      "seguradora": "Seguradora Exemplo",
+      "cnpj_seguradora": "77.888.999/0001-81",
+      "apolice": "123456",
+      "averbacoes": [
+        "0001"
+      ]
+    }
+  ],
+  "carga": {
+    "tipo": "CARGA_GERAL",
+    "produto_predominante": "Peças automotivas",
+    "valor": "15000.00",
+    "peso_kg": "3200",
+    "cep_carregamento": "38400-000",
+    "cep_descarregamento": "03104-000"
+  }
+}

@@ -45,6 +45,7 @@ import {
   decideCors,
   origensPermitidasEnv,
 } from "./dadosjah.ts";
+import { enviarCertificadoConector, motorNfceEhConector } from "./conector-certificado.ts";
 
 type ClienteAdmin = ReturnType<typeof criarClienteAdmin>;
 
@@ -135,14 +136,17 @@ Deno.serve(async (req: Request) => {
 
     const { data: config, error: configError } = await supabaseUser
       .from("configuracoes_fiscais")
-      .select("dadosjah_usuario_criado")
+      .select("*")
       .eq("empresa_id", empresaId)
       .maybeSingle();
     if (configError) {
       logFiscal("erro_ler_config", { empresaId, codigo: configError.code });
       return responder({ error: "Não foi possível verificar a configuração fiscal. Tente novamente." }, 500);
     }
-    if (!config?.dadosjah_usuario_criado) {
+    if (!config) {
+      return responder({ error: "Preencha e salve as Configurações Fiscais da empresa antes de enviar o certificado." }, 422);
+    }
+    if (!motorNfceEhConector() && !config.dadosjah_usuario_criado) {
       return responder(
         { error: "Cadastre a empresa na Dados Jah antes de enviar o certificado." },
         422
@@ -192,6 +196,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = criarClienteAdmin();
+    if (motorNfceEhConector()) {
+      return enviarCertificadoConector({
+        admin, empresaId, config, arquivo: fileBase64, senha: senhaCertificado, responder,
+      });
+    }
     const tokenUsuario = await obterTokenUsuario(admin, empresaId);
 
     if (!tokenUsuario) {

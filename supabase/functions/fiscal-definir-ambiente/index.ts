@@ -92,10 +92,14 @@ function hojeSaoPaulo(agora = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(agora);
 }
 
+const motorNfceEhConector = (): boolean =>
+  (Deno.env.get("FISCAL_MOTOR_NFCE") ?? "").trim().toLowerCase() === "conector";
+
 // deno-lint-ignore no-explicit-any
 function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: string): string[] {
   const p: string[] = [];
   const falta = (nome: string, ok: boolean) => { if (!ok) p.push(nome); };
+  const motorConector = motorNfceEhConector();
 
   const dados: string[] = [];
   const preenchido = (v: unknown) => typeof v === "string" ? v.trim() !== "" : v !== null && v !== undefined;
@@ -132,9 +136,15 @@ function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: 
     }
   }
 
-  falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
-  falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
-  falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
+  if (motorConector) {
+    falta("A empresa ainda não foi registrada no conector fiscal (use \"Registrar empresa\").", config.emitente_registrado === true);
+    falta("O conector fiscal não está configurado no servidor (CONECTOR_FISCAL_URL / CONECTOR_FISCAL_CHAVE). Contate o suporte.",
+      !!(Deno.env.get("CONECTOR_FISCAL_URL") ?? "").trim() && !!(Deno.env.get("CONECTOR_FISCAL_CHAVE") ?? "").trim());
+  } else {
+    falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
+    falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+    falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
+  }
   return p;
 }
 

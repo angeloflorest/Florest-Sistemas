@@ -70,6 +70,7 @@ import {
   sanitizarCorpoDiagnostico,
   gerarSenhaForte,
 } from "./dadosjah.ts";
+import { motorNfceEhConector, registrarEmitenteConector } from "./conector-emitente.ts";
 
 // Usado EXCLUSIVAMENTE para GET /user/list (ver comentário no topo do arquivo).
 // request() é a API de baixo nível do undici: não constrói um objeto Request
@@ -273,6 +274,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = criarClienteAdmin();
+
+    if (motorNfceEhConector()) {
+      return registrarEmitenteConector({ admin, empresaId, config, responder });
+    }
 
     // Preenchido pelo diagnóstico GET /emit ao final da Etapa 2 (ver abaixo),
     // só para compor a resposta final quando a consulta de conferência der
