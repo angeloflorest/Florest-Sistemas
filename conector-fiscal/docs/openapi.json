@@ -270,6 +270,153 @@
         ]
       }
     },
+    "/v1/empresas/{id}": {
+      "put": {
+        "tags": [
+          "Começar"
+        ],
+        "summary": "Atualizar empresa emitente",
+        "description": "Atualiza o cadastro. O CNPJ precisa ser o mesmo já gravado.",
+        "operationId": "atualizar_empresa_v1_empresas__id__put",
+        "security": [
+          {
+            "Chave de acesso": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpresaEntrada"
+              },
+              "examples": {
+                "exemplo": {
+                  "summary": "Exemplo",
+                  "value": {
+                    "cnpj": "12.345.678/0001-95",
+                    "razao_social": "Empresa Exemplo Ltda",
+                    "nome_fantasia": "Loja Exemplo",
+                    "inscricao_estadual": "0010000000000",
+                    "inscricao_municipal": "152422",
+                    "regime_tributario": "REGIME_NORMAL",
+                    "endereco": {
+                      "logradouro": "Avenida Rondon Pacheco",
+                      "numero": "1000",
+                      "bairro": "Centro",
+                      "codigo_municipio": "3170206",
+                      "municipio": "Uberlândia",
+                      "uf": "MG",
+                      "cep": "38400-000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empresa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave de acesso ausente ou inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_AUTENTICADO",
+                  "mensagem": "Informe uma chave de acesso válida em Authorization: Bearer.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos. Nada foi emitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "DADOS_INVALIDOS",
+                  "mensagem": "2 problema(s) encontrado(s). Nada foi emitido.",
+                  "erros": [
+                    {
+                      "campo": "itens[0].cfop",
+                      "codigo": "CFOP",
+                      "mensagem": "CFOP incompatível: venda interna começa com 5."
+                    },
+                    {
+                      "campo": "valor_total",
+                      "codigo": "TOTAL_DIVERGENTE",
+                      "mensagem": "Você informou 30.00, os itens somam 29.80."
+                    }
+                  ],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado para esta chave de acesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_ENCONTRADO",
+                  "mensagem": "Documento não encontrado para esta chave de acesso.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com a situação atual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "REFERENCIA_JA_EMITIDA",
+                  "mensagem": "Já existe documento para esta referência. Consulte-o.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012",
+                  "documento_id": "c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/empresas/{id}/certificado": {
       "put": {
         "tags": [
@@ -788,6 +935,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -878,6 +1026,7 @@
                     "liquido": null
                   },
                   "pendencia": "falha de comunicação com nfce.fazenda.mg.gov.br: ReadTimeout",
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": null,
@@ -1207,6 +1356,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -1297,6 +1447,7 @@
                     "liquido": null
                   },
                   "pendencia": "falha de comunicação com nfce.fazenda.mg.gov.br: ReadTimeout",
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": null,
@@ -1595,6 +1746,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -1685,6 +1837,7 @@
                     "liquido": null
                   },
                   "pendencia": "falha de comunicação com nfce.fazenda.mg.gov.br: ReadTimeout",
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": null,
@@ -2019,6 +2172,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -2109,6 +2263,7 @@
                     "liquido": null
                   },
                   "pendencia": "falha de comunicação com nfce.fazenda.mg.gov.br: ReadTimeout",
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": null,
@@ -2482,6 +2637,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -2572,6 +2728,7 @@
                     "liquido": null
                   },
                   "pendencia": "falha de comunicação com nfce.fazenda.mg.gov.br: ReadTimeout",
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": null,
@@ -2921,6 +3078,7 @@
                         "liquido": null
                       },
                       "pendencia": null,
+                      "revisao_necessaria": false,
                       "ambiente": "simulacao",
                       "emitido_em": "2026-12-25T18:48:53-03:00",
                       "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -3061,6 +3219,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -3128,6 +3287,309 @@
                   "mensagem": "Documento não encontrado para esta chave de acesso.",
                   "erros": [],
                   "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/empresas/{id}/nfce/recuperar": {
+      "post": {
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Recuperar NFC-e pela venda sem reemitir",
+        "operationId": "recuperar_nfce_v1_empresas__id__nfce_recuperar_post",
+        "security": [
+          {
+            "Chave de acesso": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecuperarNfceEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                },
+                "example": {
+                  "id": "c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10",
+                  "referencia": "venda-pdv03-815",
+                  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+                  "tipo": "NFCE",
+                  "status": "AUTORIZADO",
+                  "versao": 2,
+                  "serie": 1,
+                  "numero": 1,
+                  "chave": "31261212345678000195650010000000011305053986",
+                  "protocolo": "931260000000002",
+                  "retorno_fisco": {
+                    "codigo": "100",
+                    "motivo": "Autorizado o uso da NF-e"
+                  },
+                  "totais": {
+                    "total": "29.80",
+                    "produtos": "29.80",
+                    "desconto": "0.00",
+                    "base_icms": "29.80",
+                    "icms": "5.36",
+                    "pis": "0.49",
+                    "cofins": "2.26",
+                    "base_ibs_cbs": "21.69",
+                    "ibs": "0.02",
+                    "cbs": "0.20",
+                    "base_iss": null,
+                    "iss": null,
+                    "liquido": null
+                  },
+                  "pendencia": null,
+                  "revisao_necessaria": false,
+                  "ambiente": "simulacao",
+                  "emitido_em": "2026-12-25T18:48:53-03:00",
+                  "autorizado_em": "2026-12-25T18:48:53-03:00",
+                  "links": {
+                    "consulta": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10",
+                    "xml": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10/xml",
+                    "pdf": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10/pdf"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave de acesso ausente ou inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_AUTENTICADO",
+                  "mensagem": "Informe uma chave de acesso válida em Authorization: Bearer.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos. Nada foi emitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "DADOS_INVALIDOS",
+                  "mensagem": "2 problema(s) encontrado(s). Nada foi emitido.",
+                  "erros": [
+                    {
+                      "campo": "itens[0].cfop",
+                      "codigo": "CFOP",
+                      "mensagem": "CFOP incompatível: venda interna começa com 5."
+                    },
+                    {
+                      "campo": "valor_total",
+                      "codigo": "TOTAL_DIVERGENTE",
+                      "mensagem": "Você informou 30.00, os itens somam 29.80."
+                    }
+                  ],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado para esta chave de acesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_ENCONTRADO",
+                  "mensagem": "Documento não encontrado para esta chave de acesso.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documentos/{id}/conciliar": {
+      "post": {
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Conciliar NFC-e pendente sem retransmitir",
+        "operationId": "conciliar_nfce_v1_documentos__id__conciliar_post",
+        "security": [
+          {
+            "Chave de acesso": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documento"
+                },
+                "example": {
+                  "id": "c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10",
+                  "referencia": "venda-pdv03-815",
+                  "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+                  "tipo": "NFCE",
+                  "status": "AUTORIZADO",
+                  "versao": 2,
+                  "serie": 1,
+                  "numero": 1,
+                  "chave": "31261212345678000195650010000000011305053986",
+                  "protocolo": "931260000000002",
+                  "retorno_fisco": {
+                    "codigo": "100",
+                    "motivo": "Autorizado o uso da NF-e"
+                  },
+                  "totais": {
+                    "total": "29.80",
+                    "produtos": "29.80",
+                    "desconto": "0.00",
+                    "base_icms": "29.80",
+                    "icms": "5.36",
+                    "pis": "0.49",
+                    "cofins": "2.26",
+                    "base_ibs_cbs": "21.69",
+                    "ibs": "0.02",
+                    "cbs": "0.20",
+                    "base_iss": null,
+                    "iss": null,
+                    "liquido": null
+                  },
+                  "pendencia": null,
+                  "revisao_necessaria": false,
+                  "ambiente": "simulacao",
+                  "emitido_em": "2026-12-25T18:48:53-03:00",
+                  "autorizado_em": "2026-12-25T18:48:53-03:00",
+                  "links": {
+                    "consulta": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10",
+                    "xml": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10/xml",
+                    "pdf": "/v1/documentos/c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10/pdf"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave de acesso ausente ou inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_AUTENTICADO",
+                  "mensagem": "Informe uma chave de acesso válida em Authorization: Bearer.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos. Nada foi emitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "DADOS_INVALIDOS",
+                  "mensagem": "2 problema(s) encontrado(s). Nada foi emitido.",
+                  "erros": [
+                    {
+                      "campo": "itens[0].cfop",
+                      "codigo": "CFOP",
+                      "mensagem": "CFOP incompatível: venda interna começa com 5."
+                    },
+                    {
+                      "campo": "valor_total",
+                      "codigo": "TOTAL_DIVERGENTE",
+                      "mensagem": "Você informou 30.00, os itens somam 29.80."
+                    }
+                  ],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado para esta chave de acesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "NAO_ENCONTRADO",
+                  "mensagem": "Documento não encontrado para esta chave de acesso.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com a situação atual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "codigo": "REFERENCIA_JA_EMITIDA",
+                  "mensagem": "Já existe documento para esta referência. Consulte-o.",
+                  "erros": [],
+                  "request_id": "0f6c2b9e4d7a4c1f8b3e5a6d7c8f9012",
+                  "documento_id": "c0a1f3de-52b7-4c0e-8a53-6f1d9e2b7a10"
                 }
               }
             }
@@ -4729,6 +5191,7 @@
                     "liquido": null
                   },
                   "pendencia": null,
+                  "revisao_necessaria": false,
                   "ambiente": "simulacao",
                   "emitido_em": "2026-12-25T18:48:53-03:00",
                   "autorizado_em": "2026-12-25T18:48:53-03:00",
@@ -5730,6 +6193,12 @@
             "title": "Pendencia",
             "description": "Por que ainda não há decisão. Só aparece em `PROCESSANDO`."
           },
+          "revisao_necessaria": {
+            "type": "boolean",
+            "title": "Revisao Necessaria",
+            "description": "Quando true, emissão bloqueada e retransmissão automática suspensa.",
+            "default": false
+          },
           "totais": {
             "$ref": "#/components/schemas/Totais"
           },
@@ -5863,6 +6332,16 @@
           "endereco": {
             "$ref": "#/components/schemas/Endereco"
           },
+          "responsavel_tecnico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResponsavelTecnico-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -5971,6 +6450,16 @@
           },
           "endereco": {
             "$ref": "#/components/schemas/Endereco"
+          },
+          "responsavel_tecnico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResponsavelTecnico-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6267,6 +6756,42 @@
         ],
         "title": "Evento"
       },
+      "FcpRetido": {
+        "properties": {
+          "base": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Base",
+            "examples": [
+              "29.80"
+            ]
+          },
+          "aliquota": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Aliquota",
+            "examples": [
+              "18.00"
+            ]
+          },
+          "valor": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Valor",
+            "examples": [
+              "29.80"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "aliquota",
+          "valor"
+        ],
+        "title": "FcpRetido"
+      },
       "IbsCbs": {
         "properties": {
           "cst": {
@@ -6389,11 +6914,110 @@
             ],
             "title": "Reducao Base",
             "description": "Percentual de redução. Obrigatório no CST `20`."
+          },
+          "st_retido": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IcmsRetido"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Retenção anterior, somente CST 60/CSOSN 500. Não calcula nova ST."
+          },
+          "aliquota_fcp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+                "examples": [
+                  "18.00"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Fcp",
+            "description": "FCP da operação própria nos CST 00/20, quando aplicável."
+          },
+          "base_fcp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+                "examples": [
+                  "29.80"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Fcp",
+            "description": "Base própria do FCP, obrigatória com FCP no CST 20; não presume a redução do ICMS."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "Icms"
+      },
+      "IcmsRetido": {
+        "properties": {
+          "base": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Base",
+            "examples": [
+              "29.80"
+            ]
+          },
+          "aliquota": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Aliquota",
+            "examples": [
+              "18.00"
+            ]
+          },
+          "icms_substituto": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Icms Substituto",
+            "examples": [
+              "29.80"
+            ]
+          },
+          "icms_retido": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Icms Retido",
+            "examples": [
+              "29.80"
+            ]
+          },
+          "fcp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FcpRetido"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "aliquota",
+          "icms_substituto",
+          "icms_retido"
+        ],
+        "title": "IcmsRetido",
+        "description": "Valores da retenção anterior, informados a partir do documento de entrada."
       },
       "IcmsTransporte": {
         "properties": {
@@ -6753,8 +7377,46 @@
               "29.80"
             ]
           },
+          "outros": {
+            "type": "string",
+            "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+            "title": "Outros",
+            "description": "Acréscimo do item, como taxa de serviço rateada. Entra no total da nota.",
+            "default": "0",
+            "examples": [
+              "29.80"
+            ]
+          },
           "impostos": {
             "$ref": "#/components/schemas/Impostos"
+          },
+          "beneficio_fiscal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[A-Z]{2}\\d{6}|[A-Z]{2}\\d{8}|SEM CBENEF)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficio Fiscal"
+          },
+          "tributos_aproximados": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{1,13}(\\.\\d{1,2})?$",
+                "examples": [
+                  "29.80"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tributos Aproximados",
+            "description": "Valor estimado dos tributos do item, informado pelo ERP; não é inferido pelo conector."
           }
         },
         "additionalProperties": false,
@@ -7735,6 +8397,22 @@
         ],
         "title": "Reboque"
       },
+      "RecuperarNfceEntrada": {
+        "properties": {
+          "referencia": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,60}$",
+            "title": "Referencia",
+            "description": "Identificador da venda ou do serviço **no seu sistema**. É por ele que você vincula o retorno."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "referencia"
+        ],
+        "title": "RecuperarNfceEntrada"
+      },
       "Regime": {
         "type": "string",
         "enum": [
@@ -7752,6 +8430,77 @@
           "CONTRATANTE"
         ],
         "title": "ResponsavelSeguro"
+      },
+      "ResponsavelTecnico-Input": {
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "title": "Cnpj",
+            "description": "Com ou sem máscara. Aceita o CNPJ alfanumérico."
+          },
+          "contato": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Contato"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          },
+          "telefone": {
+            "type": "string",
+            "pattern": "^\\d{6,14}$",
+            "title": "Telefone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cnpj",
+          "contato",
+          "email",
+          "telefone"
+        ],
+        "title": "ResponsavelTecnico"
+      },
+      "ResponsavelTecnico-Output": {
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
+            "title": "Cnpj",
+            "description": "Com ou sem máscara. Aceita o CNPJ alfanumérico."
+          },
+          "contato": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Contato"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          },
+          "telefone": {
+            "type": "string",
+            "pattern": "^\\d{6,14}$",
+            "title": "Telefone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cnpj",
+          "contato",
+          "email",
+          "telefone"
+        ],
+        "title": "ResponsavelTecnico"
       },
       "RetencaoISS": {
         "type": "string",

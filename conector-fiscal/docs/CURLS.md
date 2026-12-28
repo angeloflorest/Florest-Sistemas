@@ -39,6 +39,12 @@ Se vier `null`, o CNPJ do exemplo já foi cadastrado. Troque o `cnpj` em `exempl
 api "$URL/v1/empresas" | jq '.[] | {id, cnpj, razao_social, certificado}'
 ```
 
+Atualizar o cadastro mantendo o mesmo CNPJ:
+
+```bash
+api -X PUT "$URL/v1/empresas/$EMPRESA" -d @exemplos/empresa.json | jq
+```
+
 Enviar o certificado A1. **Só em homologação e produção:** a simulação responde `409`. A senha é lida do teclado para não ficar no histórico.
 
 ```bash certificado
@@ -141,6 +147,20 @@ api "$URL/v1/documentos?tipo=NFCE&status=AUTORIZADO&empresa_id=$EMPRESA&limite=1
 ```
 
 ## 6. Corrigir, encerrar, cancelar e inutilizar
+
+Recuperar o cupom pela referência da venda, quando o ERP não recebeu o ID remoto.
+Esta chamada não emite nem libera nova emissão se não encontrar o documento:
+
+```bash
+export REFNFCE=$(api "$URL/v1/documentos/$NFCE" | jq -r .referencia)
+jq -n --arg r "$REFNFCE" '{referencia: $r}' \
+  | api -X POST "$URL/v1/empresas/$EMPRESA/nfce/recuperar" -d @- | jq
+api -X POST "$URL/v1/documentos/$NFCE/conciliar" | jq '{status, revisao_necessaria, pendencia}'
+```
+
+`conciliar` consulta uma NFC-e pendente sem transmitir novamente. Uma NFC-e
+concluída apenas tem seu estado devolvido. Se `revisao_necessaria=true`, a fila
+não retransmite automaticamente e a venda continua bloqueada para nova nota.
 
 Carta de correção da NF-e:
 

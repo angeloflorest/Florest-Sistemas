@@ -20,6 +20,7 @@ class Config:
     url_publica: str = os.getenv("URL_PUBLICA", "/")
     chave_cofre: str = os.getenv("CHAVE_COFRE", "")
     ca_fisco: str = os.getenv("CA_FISCO", "")
+    regras_rtc_arquivo: str = os.getenv("REGRAS_RTC_ARQUIVO", "")
 
     @property
     def simulado(self) -> bool:
@@ -31,6 +32,9 @@ class Config:
         return "1" if self.ambiente == "producao" else "2"
 
     def conferir(self) -> None:
+        from .fiscal.tabelas import regras_rtc
+
+        regras_rtc()  # Arquivo inválido impede a inicialização; não usa tabela antiga em silêncio.
         if self.ambiente not in AMBIENTES:
             raise RuntimeError(f"AMBIENTE={self.ambiente} é inválido. Use {', '.join(AMBIENTES)}.")
         if not self.simulado:

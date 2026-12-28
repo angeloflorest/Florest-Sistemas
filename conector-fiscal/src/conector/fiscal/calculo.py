@@ -40,6 +40,8 @@ class ItemCalculado:
     liquido: Decimal
     base_icms: Decimal = ZERO
     icms: Decimal = ZERO
+    fcp: Decimal = ZERO
+    base_fcp: Decimal = ZERO
     base_pis: Decimal = ZERO
     pis: Decimal = ZERO
     base_cofins: Decimal = ZERO
@@ -76,6 +78,8 @@ def validar_empresa(e: EmpresaEntrada) -> list[ErroCampo]:
     if not cnpj_valido(e.cnpj):
         erros.add("cnpj", "DIGITO_VERIFICADOR", "CNPJ inválido.")
     _municipio(erros, "endereco", e.endereco.codigo_municipio, e.endereco.uf)
+    if e.responsavel_tecnico and not cnpj_valido(e.responsavel_tecnico.cnpj):
+        erros.add("responsavel_tecnico.cnpj", "DIGITO_VERIFICADOR", "CNPJ do responsável técnico inválido.")
     return erros
 
 
@@ -105,7 +109,7 @@ def _data(erros: _Erros, data: datetime | None, uf: str) -> tuple[datetime, Regr
         erros.add(
             "data_emissao",
             "REGRA_SEM_VIGENCIA",
-            "Não há regra fiscal cadastrada para esta data. As regras atuais vão de 01/01/2026 a 28/02/2027.",
+            "Não há regra fiscal cadastrada para esta data. Atualize as vigências antes de emitir.",
         )
     return emissao, regra
 
@@ -136,6 +140,7 @@ def calcular_mercadoria(empresa: EmpresaEntrada, p: NFeEntrada | NFCeEntrada) ->
         "outros": sum((i.outros for i in p.itens), ZERO),
         "base_icms": calc.soma("base_icms"),
         "icms": calc.soma("icms"),
+        "fcp": calc.soma("fcp"),
         "pis": calc.soma("pis"),
         "cofins": calc.soma("cofins"),
         "base_ibs_cbs": calc.soma("base_rtc"),
@@ -184,6 +189,12 @@ def _item(erros, campo, item, empresa, regra, nfce, interestadual) -> ItemCalcul
         tipo = "interestadual começa com 6" if interestadual else "interna começa com 5"
         erros.add(f"{campo}.cfop", "CFOP", f"CFOP incompatível: venda {tipo}.")
     c = ItemCalculado(bruto, liquido)
+    if (
+        item.beneficio_fiscal
+        and item.beneficio_fiscal != "SEM CBENEF"
+        and not item.beneficio_fiscal.startswith(empresa.endereco.uf)
+    ):
+        erros.add(f"{campo}.beneficio_fiscal", "UF", "O benefício fiscal deve pertencer à UF do emitente.")
     imp, simples = item.impostos, empresa.regime_tributario in SIMPLES
     _icms(erros, f"{campo}.impostos.icms", imp.icms, simples, item.cest, campo, c)
     for nome in ("pis", "cofins"):
@@ -191,7 +202,7 @@ def _item(erros, campo, item, empresa, regra, nfce, interestadual) -> ItemCalcul
     _ibs_cbs(erros, f"{campo}.impostos.ibs_cbs", imp.ibs_cbs, empresa.regime_tributario)
     if imp.ibs_cbs and imp.ibs_cbs.cst == "000" and regra:
         # A base exclui os tributos atuais (LC 214/2025, art. 12).
-        c.base_rtc = max(liquido - c.icms - c.pis - c.cofins, ZERO)
+        c.base_rtc = max(liquido - c.icms - c.fcp - c.pis - c.cofins, ZERO)
         c.ibs_uf = percentual(c.base_rtc, regra.ibs_uf)
         c.ibs_mun = percentual(c.base_rtc, regra.ibs_mun)
         c.cbs = percentual(c.base_rtc, regra.cbs)
@@ -212,6 +223,18 @@ def _icms(erros, campo, icms, simples, cest, campo_item, c) -> None:
             f"{campo}.{usar}", "NAO_SUPORTADO", f"Código ainda não disponível. Use: {', '.join(sorted(aceitos))}."
         )
         return
+    if icms.st_retido is not None and codigo not in ("60", "500"):
+        erros.add(f"{campo}.st_retido", "NAO_PERMITIDO", "Retenção anterior somente no CST 60 ou CSOSN 500.")
+    if icms.aliquota_fcp is not None and codigo not in ("00", "20"):
+        erros.add(f"{campo}.aliquota_fcp", "NAO_PERMITIDO", "FCP próprio disponível somente nos CST 00 e 20.")
+    if codigo == "20" and icms.aliquota_fcp is not None and icms.base_fcp is None:
+        erros.add(f"{campo}.base_fcp", "OBRIGATORIO", "Informe a base própria do FCP no CST 20.")
+    if icms.base_fcp is not None and (codigo != "20" or icms.aliquota_fcp is None):
+        erros.add(f"{campo}.base_fcp", "NAO_PERMITIDO", "Base própria do FCP somente com alíquota de FCP no CST 20.")
+    if icms.st_retido and icms.st_retido.fcp:
+        ret = icms.st_retido.fcp
+        if ret.valor != percentual(ret.base, ret.aliquota):
+            erros.add(f"{campo}.st_retido.fcp", "TOTAL_DIVERGENTE", "FCP retido diverge da base e alíquota informadas.")
     if codigo in ("60", "500") and not cest:
         erros.add(f"{campo_item}.cest", "OBRIGATORIO", "Informe o CEST em item com substituição tributária.")
     tributado = codigo in ("00", "20")
@@ -224,6 +247,8 @@ def _icms(erros, campo, icms, simples, cest, campo_item, c) -> None:
     if tributado and icms.aliquota:
         c.base_icms = centavos(c.liquido * (100 - (icms.reducao_base or 0)) / 100)
         c.icms = percentual(c.base_icms, icms.aliquota)
+        c.base_fcp = (icms.base_fcp or ZERO) if codigo == "20" else c.base_icms
+        c.fcp = percentual(c.base_fcp, icms.aliquota_fcp or ZERO)
 
 
 def _contribuicao(erros, campo, t, nome, c) -> None:
@@ -252,6 +277,11 @@ def _ibs_cbs(erros, campo, t, regime) -> None:
 
 
 def _totais(erros, p, liquido, nfce) -> None:
+    aproximados = [i.tributos_aproximados is not None for i in p.itens]
+    if any(aproximados) and not all(aproximados):
+        erros.add(
+            "itens", "TRIBUTOS_INCOMPLETOS", "Informe os tributos aproximados de todos os itens ou omita em todos."
+        )
     if p.valor_total != liquido:
         erros.add(
             "valor_total", "TOTAL_DIVERGENTE", f"Você informou {p.valor_total:.2f}, os itens somam {liquido:.2f}."

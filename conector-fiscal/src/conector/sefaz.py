@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 import httpx
 from lxml import etree
 
-from .autorizador import Decisao, SemResposta, Situacao
+from .autorizador import Decisao, RequerRevisao, SemResposta, Situacao
 from .certificados import contexto_tls
 from .config import config
 from .fiscal import assinatura as a
@@ -28,6 +28,28 @@ EVENTO_OK = {"134", "135", "136", "155"}
 EVENTO_REPETIDO = {"573", "631"}
 # Na consulta: a chave não existe lá. Reenviar é seguro, porque o próprio órgão recusa número já usado.
 DESCONHECIDO = {"217", "561", "562", "613"}
+# Mesma política conservadora do emissor do ERP: somente rejeições catalogadas
+# liberam outra tentativa de NFC-e. Duplicidade/denegação nunca entram nesta lista.
+REJEICOES_NFCE = frozenset(
+    {
+        "203",
+        "209",
+        "213",
+        "215",
+        "225",
+        "228",
+        "252",
+        "297",
+        "391",
+        "395",
+        "441",
+        "442",
+        "444",
+        "610",
+        "753",
+        "878",
+    }
+)
 _SOAP = "http://www.w3.org/2003/05/soap-envelope"
 
 # (serviço no WSDL, operação) por documento.
@@ -161,7 +183,11 @@ class Fisco:
         if codigo == "204":  # já autorizado antes: a resposta anterior se perdeu
             if d := self.consultar(doc):
                 return d
+            if doc["tipo"] == "NFCE":
+                raise RequerRevisao(f"{codigo} {motivo}. Duplicidade exige conciliação; não emita outro cupom.")
             raise SemResposta(f"{codigo} {motivo}")
+        if doc["tipo"] == "NFCE" and codigo not in REJEICOES_NFCE:
+            raise RequerRevisao(f"{codigo} {motivo}. Retorno não liberado para reemissão; consulte esta NFC-e.")
         return Decisao(codigo, motivo)
 
     def _protocolo(self, doc: dict, prot: etree._Element) -> Decisao:
@@ -178,14 +204,22 @@ class Fisco:
             raise RuntimeError("o protocolo devolvido é de outro documento ou ambiente")
         if digest and digest != enviado:
             raise RuntimeError("o conteúdo autorizado pelo órgão é diferente do enviado")
+        protocolo = _t(prot, "infProt/nProt")
+        if doc["tipo"] == "NFCE" and not re.fullmatch(r"(?:\d{15}|\d{17})", protocolo):
+            raise RequerRevisao("Autorização de NFC-e sem protocolo válido. Consulte antes de qualquer nova emissão.")
+        final = documento_final(
+            doc["tipo"], doc["xml_envio"], etree.tostring(prot, encoding="unicode", with_tail=False)
+        )
+        if doc["tipo"] == "NFCE" and a.falhas_leiaute(final, "procnfe"):
+            raise RequerRevisao("O XML autorizado da NFC-e não passou na validação do leiaute. Requer conciliação.")
         return Decisao(
             codigo,
             motivo,
             True,
             doc["id_envio"],
             doc["numero_envio"],
-            _t(prot, "infProt/nProt"),
-            documento_final(doc["tipo"], doc["xml_envio"], etree.tostring(prot, encoding="unicode", with_tail=False)),
+            protocolo,
+            final,
             datetime.fromisoformat(_t(prot, "infProt/dhRecbto")),
         )
 
@@ -209,8 +243,12 @@ class Fisco:
         if prot is not None and _t(prot, "infProt/cStat") in AUTORIZADO:
             return self._protocolo(doc, prot)
         codigo, motivo = _t(r, "cStat"), _t(r, "xMotivo")
+        if doc["tipo"] == "NFCE" and codigo in {"561", "562", "613"}:
+            raise RequerRevisao(f"{codigo} {motivo}. Há divergência na chave; nenhuma retransmissão foi liberada.")
         if codigo in DESCONHECIDO:
             return None
+        if doc["tipo"] == "NFCE" and codigo in {"101", "110", "205", "301", "302", "303", "539"}:
+            raise RequerRevisao(f"{codigo} {motivo} (na consulta). Não emita outro cupom para esta venda.")
         raise _sem_decisao(codigo, f"{motivo} (na consulta)")
 
     def evento(self, doc: dict, ev: dict) -> Decisao:
@@ -228,12 +266,28 @@ class Fisco:
             (_t(inf, "cStat"), _t(inf, "xMotivo")) if inf is not None else (_t(r, "cStat"), _t(r, "xMotivo"))
         )
         if codigo in EVENTO_OK:
+            if tipo == "NFCE":
+                self._validar_evento_nfce(doc, ev, inf, codigo)
             return Decisao(codigo, motivo, True, protocolo=_t(inf, "nProt") or None)
         if codigo in EVENTO_REPETIDO:
             return self._evento_existente(doc, ev, codigo, motivo)
         if codigo in TRANSITORIO or not codigo:
             raise _sem_decisao(codigo, motivo)
         return Decisao(codigo, motivo)
+
+    def _validar_evento_nfce(self, doc: dict, ev: dict, inf: etree._Element | None, codigo: str) -> None:
+        enviado = a.ler(ev["xml"]).find("{*}infEvento")
+        if (
+            codigo not in {"135", "155"}
+            or _t(inf, "chNFe") != doc["chave"]
+            or _t(inf, "tpAmb") != config.tp_amb
+            or _t(inf, "tpEvento") != _t(enviado, "tpEvento")
+            or _t(inf, "nSeqEvento") != str(ev["sequencia"])
+            or not re.fullmatch(r"(?:\d{15}|\d{17})", _t(inf, "nProt"))
+        ):
+            raise SemResposta(
+                "O cancelamento da NFC-e não tem confirmação completa para o documento e ambiente enviados."
+            )
 
     def _evento_existente(self, doc: dict, ev: dict, codigo: str, motivo: str) -> Decisao:
         """O órgão diz que já tem este evento. Busca o protocolo para fechar o que ficou sem resposta."""
@@ -242,8 +296,12 @@ class Fisco:
         for inf in situacao.iter("{*}infEvento"):
             igual = _t(inf, "tpEvento") == _t(meu, "tpEvento") and int(_t(inf, "nSeqEvento") or 0) == ev["sequencia"]
             if igual and _t(inf, "cStat") in EVENTO_OK:
+                if doc["tipo"] == "NFCE":
+                    self._validar_evento_nfce(doc, ev, inf, _t(inf, "cStat"))
                 return Decisao(_t(inf, "cStat"), _t(inf, "xMotivo"), True, protocolo=_t(inf, "nProt") or None)
         if ev["tipo"] == "CANCELAMENTO" and _t(situacao, "cStat") == "101":
+            if doc["tipo"] == "NFCE":
+                raise SemResposta("A NFC-e consta cancelada, mas o protocolo do evento ainda não foi conciliado.")
             return Decisao("101", _t(situacao, "xMotivo"), True)
         # Dizer que foi recusado seria falso: o órgão afirma que o evento existe.
         raise SemResposta(f"{codigo} {motivo}, mas a consulta ainda não mostra o evento")

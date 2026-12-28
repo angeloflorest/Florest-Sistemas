@@ -1,8 +1,11 @@
 """Tabelas de domínio usadas pelo conector. Conferir a cada nova nota técnica."""
 
+import json
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from functools import lru_cache
+from pathlib import Path
 
 from nfelib.nfe.client.v4_0.servers_nfce import ESTADO_CONSULTA_NFCE, ESTADO_QRCODE
 
@@ -41,9 +44,42 @@ REGRAS_RTC = [
 ]  # fmt: skip
 
 
+@lru_cache
+def _ler_regras(arquivo: str) -> tuple[RegraRTC, ...]:
+    try:
+        entradas = json.loads(Path(arquivo).read_text(encoding="utf-8"))
+        if not isinstance(entradas, list) or not entradas:
+            raise ValueError("informe uma lista não vazia")
+        regras = []
+        for item in entradas:
+            if set(item) != {"inicio", "fim", "cbs", "ibs_uf", "ibs_mun", "fonte"}:
+                raise ValueError("campos de regra inválidos")
+            aliquotas = [Decimal(str(item[campo])) for campo in ("cbs", "ibs_uf", "ibs_mun")]
+            if not all(a.is_finite() and 0 <= a <= 100 and a.as_tuple().exponent >= -2 for a in aliquotas):
+                raise ValueError("alíquota inválida")
+            regra = RegraRTC(
+                date.fromisoformat(item["inicio"]), date.fromisoformat(item["fim"]), *aliquotas, item["fonte"]
+            )
+            if regra.inicio > regra.fim or not isinstance(regra.fonte, str) or not regra.fonte.strip():
+                raise ValueError("vigência ou fonte inválida")
+            regras.append(regra)
+        regras.sort(key=lambda r: r.inicio)
+        if any(a.fim >= b.inicio for a, b in zip(regras, regras[1:], strict=False)):
+            raise ValueError("vigências sobrepostas")
+        return tuple(regras)
+    except (OSError, ValueError, TypeError, ArithmeticError) as erro:
+        raise RuntimeError("REGRAS_RTC_ARQUIVO inválido. Corrija as regras fiscais antes de iniciar.") from erro
+
+
+def regras_rtc() -> tuple[RegraRTC, ...]:
+    from ..config import config
+
+    return _ler_regras(config.regras_rtc_arquivo) if config.regras_rtc_arquivo else tuple(REGRAS_RTC)
+
+
 def regra_rtc(dia: date) -> RegraRTC | None:
     """Devolve None sem regra cadastrada: o conector bloqueia em vez de reaproveitar uma regra vencida."""
-    return next((r for r in REGRAS_RTC if r.inicio <= dia <= r.fim), None)
+    return next((r for r in regras_rtc() if r.inicio <= dia <= r.fim), None)
 
 
 # A tabela da nfelib ainda aponta MG para o host antigo hnfce. A SEF/MG publica

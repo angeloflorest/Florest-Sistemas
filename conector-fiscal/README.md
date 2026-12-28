@@ -12,7 +12,7 @@ Conecta direto aos órgãos, sem intermediário: SEFAZ dos 27 estados, SVRS e Se
 | MDF-e (58) rodoviário | SVRS, para todo o país | Cancelamento, encerramento, condutor |
 | NFS-e, padrão nacional 1.02 | Sefin Nacional | Cancelamento |
 
-**Estado atual:** as conexões foram testadas contra servidores locais que imitam os órgãos, exigem certificado e conferem as mensagens nos esquemas oficiais. **Nenhuma chamada foi feita aos órgãos de verdade.** O próximo passo é a homologação, descrita no `BUILDER.md`.
+**Validação desta entrega:** os testes usam banco exclusivo e servidores locais que imitam os órgãos, exigem certificado e conferem os esquemas. A homologação informada pela equipe não foi repetida nesta revisão. A versão corrigida precisa de validação em homologação antes de liberação de produção. Veja `docs/INTEGRACAO-ERP-NFCE.md`.
 
 ## Rodar com Docker
 
@@ -55,6 +55,7 @@ Com a API no ar, `uv run python exemplos/cliente_exemplo.py CHAVE` percorre a in
 | `WORKER_EMBUTIDO` | `true` | `false` se rodar `python -m conector worker` à parte |
 | `PERMITIR_WEBHOOK_LOCAL` | `false` | Aceita http e rede interna. Só para desenvolvimento |
 | `URL_PUBLICA` | `/` | Endereço mostrado no Swagger |
+| `REGRAS_RTC_ARQUIVO` | tabela embarcada | Caminho de um JSON com vigências e alíquotas aprovadas. Arquivo inválido impede a inicialização. Reinicie após atualizar. |
 
 ## Onde está cada coisa
 

@@ -125,6 +125,10 @@ def montar_nota(
         ("pag", _pagamentos(p)),
         ("infAdic", [("infCpl", p.informacoes_complementares)] if p.informacoes_complementares else None),
     ]
+    if rt := empresa.responsavel_tecnico:
+        inf.append(
+            ("infRespTec", [("CNPJ", rt.cnpj), ("xContato", rt.contato), ("email", rt.email), ("fone", rt.telefone)])
+        )
     raiz = montar(NS_NFE, "NFe", [("infNFe", inf, {"versao": "4.00", "Id": f"NFe{chave}"})])
     if nfce:
         qr = f"{url_qrcode(uf, config.tp_amb)}{chave}|3|{config.tp_amb}"
@@ -163,8 +167,15 @@ def _det(item, c: ItemCalculado, calc: Calculo, empresa: EmpresaEntrada, com_avi
         ("vDesc", d2(item.desconto) if item.desconto else None),
         ("vOutro", d2(item.outros) if item.outros else None), ("indTot", "1"),
     ]  # fmt: skip
+    if item.beneficio_fiscal:
+        # cBenef fica entre CEST e CFOP no leiaute oficial.
+        pos = next(i for i, par in enumerate(prod) if par[0] == "CFOP")
+        prod.insert(pos, ("cBenef", item.beneficio_fiscal))
     imp = item.impostos
-    imposto = [("ICMS", _grupo_icms(imp.icms, c))]
+    imposto = [
+        ("vTotTrib", d2(item.tributos_aproximados) if item.tributos_aproximados is not None else None),
+        ("ICMS", _grupo_icms(imp.icms, c)),
+    ]
     for nome, tag in (("pis", "PIS"), ("cofins", "COFINS")):
         imposto.append(
             (tag, _grupo_contribuicao(getattr(imp, nome), tag, getattr(c, f"base_{nome}"), getattr(c, nome)))
@@ -189,11 +200,21 @@ def _det(item, c: ItemCalculado, calc: Calculo, empresa: EmpresaEntrada, com_avi
 
 
 def _grupo_icms(t, c: ItemCalculado) -> list:
+    retidos = []
+    if r := t.st_retido:
+        retidos = [
+            ("vBCSTRet", d2(r.base)),
+            ("pST", d2(r.aliquota)),
+            ("vICMSSubstituto", d2(r.icms_substituto)),
+            ("vICMSSTRet", d2(r.icms_retido)),
+        ]
+        if f := r.fcp:
+            retidos += [("vBCFCPSTRet", d2(f.base)), ("pFCPSTRet", d2(f.aliquota)), ("vFCPSTRet", d2(f.valor))]
     if t.csosn:
         grupo = "ICMSSN500" if t.csosn == "500" else "ICMSSN102"
-        return [(grupo, [("orig", t.origem), ("CSOSN", t.csosn)])]
+        return [(grupo, [("orig", t.origem), ("CSOSN", t.csosn), *retidos])]
     if t.cst in ("40", "41", "50", "60"):
-        return [("ICMS60" if t.cst == "60" else "ICMS40", [("orig", t.origem), ("CST", t.cst)])]
+        return [("ICMS60" if t.cst == "60" else "ICMS40", [("orig", t.origem), ("CST", t.cst), *retidos])]
     return [
         (
             f"ICMS{t.cst}",
@@ -201,6 +222,10 @@ def _grupo_icms(t, c: ItemCalculado) -> list:
                 ("orig", t.origem), ("CST", t.cst), ("modBC", "3"),
                 ("pRedBC", d2(t.reducao_base) if t.cst == "20" else None),
                 ("vBC", d2(c.base_icms)), ("pICMS", d2(t.aliquota)), ("vICMS", d2(c.icms)),
+                *([] if t.aliquota_fcp is None else [
+                    *([("vBCFCP", d2(c.base_fcp))] if t.cst == "20" else []),
+                    ("pFCP", d2(t.aliquota_fcp)), ("vFCP", d2(c.fcp)),
+                ]),
             ],
         )
     ]  # fmt: skip
@@ -218,11 +243,13 @@ def _grupo_contribuicao(t, tag: str, base: Decimal, valor: Decimal) -> list:
 def _total(p, calc: Calculo) -> list:
     t, z = calc.totais, "0.00"
     icms = [
-        ("vBC", d2(t["base_icms"])), ("vICMS", d2(t["icms"])), ("vICMSDeson", z), ("vFCP", z), ("vBCST", z),
-        ("vST", z), ("vFCPST", z), ("vFCPSTRet", z), ("vProd", d2(t["produtos"])), ("vFrete", z), ("vSeg", z),
+        ("vBC", d2(t["base_icms"])), ("vICMS", d2(t["icms"])), ("vICMSDeson", z), ("vFCP", d2(t["fcp"])), ("vBCST", z),
+        ("vST", z), ("vFCPST", z), ("vFCPSTRet", d2(sum((i.impostos.icms.st_retido.fcp.valor for i in p.itens if i.impostos.icms.st_retido and i.impostos.icms.st_retido.fcp), Decimal("0")))), ("vProd", d2(t["produtos"])), ("vFrete", z), ("vSeg", z),
         ("vDesc", d2(t["desconto"])), ("vII", z), ("vIPI", z), ("vIPIDevol", z), ("vPIS", d2(t["pis"])),
         ("vCOFINS", d2(t["cofins"])), ("vOutro", d2(t["outros"])), ("vNF", d2(t["total"])),
     ]  # fmt: skip
+    if any(i.tributos_aproximados is not None for i in p.itens):
+        icms.append(("vTotTrib", d2(sum((i.tributos_aproximados or Decimal("0") for i in p.itens), Decimal("0")))))
     total = [("ICMSTot", icms)]
     if any(i.impostos.ibs_cbs for i in p.itens):
         zeros = [("vDif", z), ("vDevTrib", z)]

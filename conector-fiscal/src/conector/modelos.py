@@ -116,6 +116,13 @@ class Endereco(Base):
     cep: Annotated[str, BeforeValidator(_digitos)] = Field(pattern=r"^\d{8}$", examples=["38400000"])
 
 
+class ResponsavelTecnico(Base):
+    cnpj: Cnpj
+    contato: texto(2, 60)
+    email: str = Field(pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=60)
+    telefone: Annotated[str, BeforeValidator(_digitos)] = Field(pattern=r"^\d{6,14}$")
+
+
 class EmpresaEntrada(Base):
     """Empresa emitente do documento fiscal."""
 
@@ -128,6 +135,7 @@ class EmpresaEntrada(Base):
     inscricao_municipal: texto(1, 15) | None = Field(None, description="Usada na NFS-e.", examples=["152422"])
     regime_tributario: Regime = Field(examples=["REGIME_NORMAL"])
     endereco: Endereco
+    responsavel_tecnico: ResponsavelTecnico | None = None
 
 
 class Retorno(BaseModel):
@@ -206,6 +214,22 @@ class Consumidor(Base):
     nome: texto(2, 60) | None = None
 
 
+class FcpRetido(Base):
+    base: Valor
+    aliquota: Aliquota
+    valor: Valor
+
+
+class IcmsRetido(Base):
+    """Valores da retenção anterior, informados a partir do documento de entrada."""
+
+    base: Valor
+    aliquota: Aliquota
+    icms_substituto: Valor
+    icms_retido: Valor
+    fcp: FcpRetido | None = None
+
+
 class Icms(Base):
     origem: str = Field("0", pattern=r"^[0-8]$", description="Origem da mercadoria. `0` é nacional.")
     cst: str | None = Field(
@@ -219,6 +243,13 @@ class Icms(Base):
     )
     aliquota: Aliquota | None = Field(None, description="Obrigatória nos CST `00` e `20`.")
     reducao_base: Aliquota | None = Field(None, description="Percentual de redução. Obrigatório no CST `20`.")
+    st_retido: IcmsRetido | None = Field(
+        None, description="Retenção anterior, somente CST 60/CSOSN 500. Não calcula nova ST."
+    )
+    aliquota_fcp: Aliquota | None = Field(None, description="FCP da operação própria nos CST 00/20, quando aplicável.")
+    base_fcp: Valor | None = Field(
+        None, description="Base própria do FCP, obrigatória com FCP no CST 20; não presume a redução do ICMS."
+    )
 
 
 class Contribuicao(Base):
@@ -257,8 +288,14 @@ class Item(Base):
     quantidade: Quantidade
     valor_unitario: Preco
     desconto: Valor = Decimal("0")
-    outros: Valor = Field(Decimal("0"), description="Acréscimo do item, como taxa de serviço rateada. Entra no total da nota.")
+    outros: Valor = Field(
+        Decimal("0"), description="Acréscimo do item, como taxa de serviço rateada. Entra no total da nota."
+    )
     impostos: Impostos
+    beneficio_fiscal: str | None = Field(None, pattern=r"^(?:[A-Z]{2}\d{6}|[A-Z]{2}\d{8}|SEM CBENEF)$")
+    tributos_aproximados: Valor | None = Field(
+        None, description="Valor estimado dos tributos do item, informado pelo ERP; não é inferido pelo conector."
+    )
 
 
 class MeioPagamento(StrEnum):
@@ -639,6 +676,9 @@ class Documento(BaseModel):
     protocolo: str | None
     retorno_fisco: Retorno | None
     pendencia: str | None = Field(description="Por que ainda não há decisão. Só aparece em `PROCESSANDO`.")
+    revisao_necessaria: bool = Field(
+        False, description="Quando true, emissão bloqueada e retransmissão automática suspensa."
+    )
     totais: Totais
     ambiente: str = Field(description="Só `producao` tem valor fiscal.", examples=["simulacao"])
     emitido_em: datetime
@@ -673,6 +713,10 @@ class Validacao(BaseModel):
 
 class CancelamentoEntrada(Base):
     justificativa: texto(15, 255) = Field(examples=["Venda desfeita a pedido do cliente"])
+
+
+class RecuperarNfceEntrada(Base):
+    referencia: Referencia
 
 
 class AlteracaoCte(Base):

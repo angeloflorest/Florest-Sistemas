@@ -26,6 +26,10 @@ class SemResposta(Exception):
     espera: timedelta | None = None  # intervalo mínimo pedido pelo órgão
 
 
+class RequerRevisao(SemResposta):
+    """A nota pode existir. Bloqueia emissão e suspende retransmissão automática."""
+
+
 @dataclass
 class Decisao:
     codigo: str
@@ -90,7 +94,7 @@ class Simulado:
             if ja:
                 return self._ler(ja)
             if doc["cenario"] == "rejeitar":
-                return Decisao("999", "Rejeição: recusa pedida em X-Simular")
+                return Decisao("215" if doc["tipo"] == "NFCE" else "999", "Rejeição: recusa pedida em X-Simular")
             quando = momento(None, "MG")
             protocolo = str(con.execute("SELECT nextval('fisco_protocolo') AS n").fetchone()["n"])
             if nfse:

@@ -34,9 +34,9 @@ Situação em 25/12/2026.
 
 - **NFS-e de prefeitura com sistema próprio:** fora. Cada provedor tem protocolo próprio e precisa de um conector. São Paulo capital é um exemplo.
 - **Outros documentos:** NF3e (energia), NFCom (telecomunicações), NFAg (água), BP-e (passagem) e CT-e OS são setoriais e ficaram fora.
-- **Regras fiscais até 28/02/2027.** De 01/03/2027 em diante é preciso cadastrar a regra vigente em `fiscal/tabelas.py`.
-- **NF-e e NFC-e sem:** DIFAL, FCP, frete, seguro, IPI, cálculo de substituição tributária, devolução, redução de IBS e CBS, Imposto Seletivo, exportação, combustíveis e medicamentos.
-- **ICMS-ST retido (CST 60 e CSOSN 500):** sai sem os valores retidos anteriormente, que alguns estados exigem.
+- **Regras embarcadas até 28/02/2027.** Vigências posteriores exigem regra aprovada, por `REGRAS_RTC_ARQUIVO` ou atualização da tabela. Não há extensão automática.
+- **NF-e e NFC-e sem:** DIFAL, frete, seguro, IPI, cálculo de nova substituição tributária, devolução, redução de IBS e CBS, Imposto Seletivo, exportação, combustíveis e medicamentos. FCP próprio está disponível nos CST 00/20.
+- **ICMS-ST retido (CST 60 e CSOSN 500):** o contrato aceita valores da retenção anterior e FCP retido quando informados pelo ERP. Não inventa valores quando ausentes.
 - **NFS-e sem:** retenções federais, obra, evento e exportação. Os campos novos do Simples Nacional (release 4 da NT 009) ainda não estão no esquema disponível.
 - **CT-e:** só rodoviário normal, com remetente ou destinatário pagando. Sem subcontratação, redespacho, complemento e substituição.
 - **MDF-e:** só rodoviário. Sem vale-pedágio e sem dados de pagamento do frete, que podem ser exigidos no transporte por terceiros. O leiaute atual não aceita emitente com CNPJ alfanumérico.

@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import logging
+import re
 import threading
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID, uuid4
@@ -352,7 +353,7 @@ def _registrar(con, integrador, doc, versao: int, status: str, detalhe: str) -> 
     )
 
 
-def processar(ident: UUID) -> bool:
+def processar(ident: UUID, somente_consulta: bool = False) -> bool:
     """Leva um documento pendente até a decisão do fisco. Seguro para repetir e para rodar em paralelo."""
     with transacao(sistema=True) as con:
         doc = _reivindicar(con, "documento", ident)
@@ -364,13 +365,15 @@ def processar(ident: UUID) -> bool:
         doc |= {"empresa": reg["dados"], "pem": _pem(reg)}
         decisao = orgao.consultar(doc) if doc["transmitido_em"] else None
         if decisao is None:
+            if somente_consulta or doc.get("revisao_necessaria"):
+                raise fisco.RequerRevisao("A consulta não confirmou a situação. Nenhuma NFC-e foi retransmitida.")
             with transacao(sistema=True) as con:
                 con.execute("UPDATE documento SET transmitido_em = now() WHERE id = %s", (ident,))
             decisao = orgao.autorizar(doc)
+        _decidir(ident, decisao)
     except Exception as e:
         _adiar("documento", ident, doc["tentativas"], e)
         return False
-    _decidir(ident, decisao)
     return True
 
 
@@ -384,8 +387,10 @@ def _adiar(tabela: str, ident: UUID, tentativas: int, erro: Exception) -> None:
     espera = getattr(erro, "espera", None) or timedelta(seconds=min(2 ** min(tentativas, 9), 300))
     with transacao(sistema=True) as con:
         con.execute(
-            f"UPDATE {tabela} SET trava_ate = NULL, proxima_em = now() + %s, pendencia = %s WHERE id = %s",
-            (espera, motivo[:500], ident),
+            f"UPDATE {tabela} SET trava_ate = NULL, proxima_em = now() + %s, pendencia = %s"
+            + (", revisao_necessaria = revisao_necessaria OR %s" if tabela == "documento" else "")
+            + " WHERE id = %s AND status = 'PROCESSANDO'",
+            (espera, motivo[:500], *([isinstance(erro, fisco.RequerRevisao)] if tabela == "documento" else []), ident),
         )
 
 
@@ -400,10 +405,32 @@ def _reivindicar(con, tabela: str, ident: UUID) -> dict | None:
 def _decidir(ident: UUID, d: fisco.Decisao) -> None:
     status = "AUTORIZADO" if d.autorizado else "REJEITADO"
     with transacao(sistema=True) as con:
+        atual = con.execute("SELECT * FROM documento WHERE id = %s FOR UPDATE", (ident,)).fetchone()
+        if not atual or atual["status"] != "PROCESSANDO":
+            return
+        if atual["tipo"] == "NFCE":
+            if d.autorizado and not (
+                d.codigo in {"100", "150"}
+                and d.chave == atual["id_envio"]
+                and d.numero == atual["numero_envio"]
+                and re.fullmatch(r"(?:\d{15}|\d{17})", d.protocolo or "")
+                and d.xml
+                and atual["xml_envio"] in d.xml
+                and d.quando
+                and d.quando.tzinfo is not None
+            ):
+                raise fisco.RequerRevisao("Autorização de NFC-e incompleta ou divergente do documento original.")
+            if d.autorizado and assinatura.falhas_leiaute(d.xml, "procnfe"):
+                raise fisco.RequerRevisao("XML autorizado da NFC-e inválido. Requer conciliação.")
+            if not d.autorizado:
+                from .sefaz import REJEICOES_NFCE
+
+                if d.codigo not in REJEICOES_NFCE:
+                    raise fisco.RequerRevisao(f"{d.codigo} {d.motivo}. Requer conciliação antes de nova emissão.")
         r = con.execute(
             """UPDATE documento SET status=%s, versao=versao+1, retorno_codigo=%s, retorno_motivo=%s, protocolo=%s,
                       chave=coalesce(chave, %s), numero=coalesce(numero, %s), xml_autorizado=%s, autorizado_em=%s,
-                      trava_ate=NULL, pendencia=NULL
+                      trava_ate=NULL, pendencia=NULL, revisao_necessaria=false
                WHERE id=%s AND status='PROCESSANDO' RETURNING *""",
             (status, d.codigo, d.motivo, d.protocolo, d.chave, d.numero, d.xml, d.quando, ident),
         ).fetchone()
@@ -427,6 +454,7 @@ def documento_json(r: dict) -> dict:
         "retorno_fisco": {"codigo": codigo, "motivo": r["retorno_motivo"]} if codigo else None,
         "ambiente": config.ambiente,
         "pendencia": r["pendencia"] if r["status"] == "PROCESSANDO" else None,
+        "revisao_necessaria": r.get("revisao_necessaria", False),
         "links": {
             "consulta": base,
             "xml": f"{base}/xml" if pronto else None,
@@ -445,6 +473,35 @@ def _documento(con, ident: UUID, trava: str = "") -> dict:
 def obter(integrador: UUID, ident: UUID) -> dict:
     with transacao(integrador) as con:
         return documento_json(_documento(con, ident))
+
+
+def recuperar_nfce(integrador: UUID, empresa_id: UUID, referencia: str) -> dict:
+    """Recupera a venda sem ID remoto. Ausência não autoriza emissão em outro motor."""
+    with transacao(integrador) as con:
+        _empresa_da_rota(con, empresa_id)
+        doc = con.execute(
+            """SELECT * FROM documento WHERE empresa_id=%s AND tipo='NFCE' AND referencia=%s
+               ORDER BY (status <> 'REJEITADO') DESC, criado_em DESC, id DESC LIMIT 1""",
+            (empresa_id, referencia),
+        ).fetchone()
+    if not doc:
+        raise ErroApi(
+            404,
+            "NAO_ENCONTRADO",
+            "NFC-e não localizada. Isso não libera reemissão: uma requisição anterior pode estar em curso.",
+        )
+    return documento_json(doc)
+
+
+def conciliar_nfce(integrador: UUID, ident: UUID) -> dict:
+    """Consulta a SEFAZ; nunca retransmite nem cria outra nota."""
+    with transacao(integrador) as con:
+        doc = _documento(con, ident)
+    if doc["tipo"] != "NFCE":
+        raise ErroApi(409, "NAO_PERMITIDO", "Esta conciliação é exclusiva da NFC-e.")
+    if doc["status"] == "PROCESSANDO" and doc["proxima_em"] <= datetime.now(UTC):
+        _tentar_agora(lambda numero: processar(numero, somente_consulta=True), ident)
+    return obter(integrador, ident)
 
 
 def listar(integrador: UUID, filtros: dict, limite: int, cursor: str | None) -> dict:

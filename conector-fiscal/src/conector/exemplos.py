@@ -200,6 +200,7 @@ DOCUMENTO = {
         "liquido": None,
     },
     "pendencia": None,
+    "revisao_necessaria": False,
     "ambiente": "simulacao",
     "emitido_em": _QUANDO,
     "autorizado_em": _QUANDO,

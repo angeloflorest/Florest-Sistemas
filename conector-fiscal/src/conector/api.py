@@ -17,6 +17,7 @@ from . import modelos as m
 from .banco import fixar_ambiente, pool, transacao
 from .config import config
 from .erros import ErroApi, ErroCampo, invalido
+from .fiscal.tabelas import regras_rtc
 
 DESCRICAO = """
 Envie os dados da venda ou do serviço e receba o documento fiscal pronto: chave, número, protocolo, XML e PDF.
@@ -262,7 +263,9 @@ def _exemplo(corpo: dict, nome: str = "Exemplo") -> dict:
 
 @v1.get("/capacidades", tags=["Começar"], summary="Ver o que o conector emite", response_model=m.Capacidades)
 def capacidades(_: Integrador):
-    comuns = ["Sem DIFAL, frete, seguro, IPI e cálculo de substituição tributária", "Datas de 01/01/2026 a 28/02/2027"]
+    regras = regras_rtc()
+    periodo = f"Regras de {min(r.inicio for r in regras).isoformat()} a {max(r.fim for r in regras).isoformat()}; lacunas de vigência bloqueiam emissão"
+    comuns = ["Sem DIFAL, frete, seguro, IPI e cálculo de nova substituição tributária", periodo]
     lista = [
         ("NFE", "NF-e, modelo 55", "disponivel", "Venda dentro do estado e venda a contribuinte de outro estado.", comuns),
         ("NFCE", "NFC-e, modelo 65", "disponivel", "Venda presencial. É o cupom fiscal eletrônico atual.",
@@ -423,6 +426,28 @@ _DOC = _erros(404)
 @v1.get("/documentos/{id}", tags=["Documentos"], summary="Consultar", response_model=m.Documento, responses=_DOC)
 def consultar(quem: Integrador, id: UUID):
     return servico.obter(quem, id)
+
+
+@v1.post(
+    "/empresas/{id}/nfce/recuperar",
+    tags=["Documentos"],
+    summary="Recuperar NFC-e pela venda sem reemitir",
+    response_model=m.Documento,
+    responses=_erros(404),
+)
+def recuperar_nfce(quem: Integrador, id: UUID, dados: m.RecuperarNfceEntrada):
+    return servico.recuperar_nfce(quem, id, dados.referencia)
+
+
+@v1.post(
+    "/documentos/{id}/conciliar",
+    tags=["Documentos"],
+    summary="Conciliar NFC-e pendente sem retransmitir",
+    response_model=m.Documento,
+    responses=_erros(404, 409),
+)
+def conciliar_nfce(quem: Integrador, id: UUID):
+    return servico.conciliar_nfce(quem, id)
 
 
 def _baixar(quem, id, formato, midia):

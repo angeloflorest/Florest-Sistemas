@@ -40,6 +40,7 @@ def fila(tabela: str) -> int:
                     PARTITION BY e.dados->'endereco'->>'uf' ORDER BY t.proxima_em) AS vez
                   FROM {tabela} t JOIN empresa e ON e.id = {empresa}
                   WHERE t.status = 'PROCESSANDO' AND t.proxima_em <= now()
+                    {"AND NOT t.revisao_necessaria" if tabela == "documento" else ""}
                     AND (t.trava_ate IS NULL OR t.trava_ate < now())
                     -- Dá tempo para a própria requisição que criou o registro terminar.
                     AND (t.tentativas > 0 OR t.{criado} < now() - interval '5 seconds')) x
