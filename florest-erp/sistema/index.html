@@ -3,6 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script data-florest-preview>
+if (location.hostname.replace(/\.$/, '').endsWith('.vercel.app')) {
+  document.documentElement.hidden = true;
+  const policy = document.createElement('meta');
+  policy.httpEquiv = 'Content-Security-Policy';
+  policy.content = "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+  document.head.append(policy);
+  document.addEventListener('DOMContentLoaded', () => {
+    const notice = document.createElement('main');
+    notice.style.cssText = 'max-width:32rem;margin:12vh auto;padding:2rem;color:#004927;font:18px/1.6 system-ui';
+    notice.textContent = 'Florest Sistemas · Prévia protegida. O acesso está desativado até que a homologação tenha um banco isolado.';
+    document.title = 'Florest Sistemas · Prévia protegida';
+    document.body.replaceChildren(notice);
+    document.documentElement.hidden = false;
+    document.body.style.cssText = 'display:block!important;background:white!important;visibility:visible!important';
+  }, {once:true});
+}
+</script>
+
 <title>Florest ERP | Florest Sistemas</title>
 <link rel="icon" href="florest/marca/favicon.svg">
 <link rel="apple-touch-icon" href="florest/marca/app-180.png">
