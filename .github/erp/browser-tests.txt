@@ -11,4 +11,5 @@ interface: quatro relatórios, cinco seletores, Limpar, isolamento e XLSX válid
 navegador: conferência → confirmação produção → pendência → consulta → XML e DANFE, sem novo POST
 navegador: nova aba consulta somente a empresa, mostra a venda, impede transmissão e descarta resposta antiga
 navegador: salva somente NF-e por empresa, troca série e ignora resposta após mudança de sessão
+prévia bloqueia conexões e formulários em todas as páginas
 tela: converter simples, editar grupos, cancelar Excluir e excluir com confirmação

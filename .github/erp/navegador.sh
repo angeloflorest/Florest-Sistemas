@@ -10,6 +10,7 @@ pw="${3:?Informe o caminho do Playwright Core}"
 test -x "$ERP_CHROME" && test -s "$BAR_REL_SHEETJS" || exit 1
 export BAR_COMPOSTO_BROWSER="$pw" BAR_REFRESH_BROWSER="$pw" BAR_REL_BROWSER="$pw"
 export ROTISSERIA_BROWSER="$pw" NFE55_BROWSER="$pw"
+export ERP_PREVIEW_BROWSER="$pw"
 export BAR_COMPOSTO_EXECUTABLE="$ERP_CHROME" BAR_REFRESH_EXECUTABLE="$ERP_CHROME" BAR_REL_EXECUTABLE="$ERP_CHROME"
 export ERP_EVIDENCIAS="$(mktemp -d)"
 report="$ERP_EVIDENCIAS/results.tap"
