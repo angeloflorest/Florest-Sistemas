@@ -19,8 +19,38 @@ for (const project of ['admin', 'florest-erp']) {
       fs.writeFileSync(path.join(cwd, file), 'MARCADOR-' + file);
     }
     const build = (env) => spawnSync(process.execPath, ['build-static.cjs'], { cwd, env }).status;
-    return { build, out: path.join(cwd, config.outputDirectory) };
+    return { cwd, build, out: path.join(cwd, config.outputDirectory) };
   }
+
+  test(project + ' recompõe a versão anterior sem resíduos da próxima versão', t => {
+    function release(version) {
+      const { cwd, build, out } = fixture(t);
+      fs.writeFileSync(path.join(cwd, 'index.html'), '<script src="assets/app.js"></script>' + version);
+      fs.writeFileSync(path.join(cwd, 'assets/app.js'), '/* ' + version + ' */');
+      fs.writeFileSync(path.join(cwd, 'assets', version + '.bin'), Buffer.from([0, 255, 128]));
+      assert.equal(build({ VERCEL_ENV: 'production', VERCEL_TARGET_ENV: 'production' }), 0);
+      return out;
+    }
+
+    function snapshot(dir) {
+      const files = {};
+      for (const name of fs.readdirSync(dir)) {
+        const file = path.join(dir, name);
+        files[name] = fs.statSync(file).isDirectory() ? snapshot(file) : fs.readFileSync(file);
+      }
+      return files;
+    }
+
+    const previous = release('v1');
+    const baseline = snapshot(previous);
+    assert.deepEqual(baseline.assets['v1.bin'], Buffer.from([0, 255, 128]));
+    const next = snapshot(release('v2'));
+    assert.notDeepEqual(next['index.html'], baseline['index.html']);
+    assert.notDeepEqual(next.assets['app.js'], baseline.assets['app.js']);
+    assert.ok(next.assets['v2.bin']);
+    assert.deepEqual(snapshot(previous), baseline);
+    assert.deepEqual(snapshot(release('v1')), baseline);
+  });
 
   test(project + ' publica somente aviso em prévia e ambiente personalizado', t => {
     for (const target of ['preview', 'staging']) {
