@@ -4661,6 +4661,16 @@
         <p class="modal-section-hint" id="cf-motor-atual" role="status" style="margin:10px 0 0;">Carregando o emissor desta empresa…</p>
         <p class="modal-section-hint" style="margin:6px 0 0;">Ao escolher o conector, emitir o cupom de uma venda passa automaticamente a usar esse emissor. Os dados da empresa, a série, a numeração, os produtos e os pagamentos vêm do cadastro já existente no ERP. O conector está liberado para homologação; documentos desse teste não têm valor fiscal. Cupons já iniciados continuam no emissor original.</p>
         <div id="cf-motor-msg" role="status" aria-live="polite"></div>
+        <div id="cf-conector-certificado" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:10px;">
+          <h3>Certificado A1 do conector</h3>
+          <p class="modal-section-hint" id="cf-conector-cert-status">Envie o certificado desta empresa para testar o cupom pelo conector.</p>
+          <div class="field-row">
+            <div class="field"><label for="cf-conector-cert-arquivo">Arquivo do certificado do conector (.pfx/.p12)</label><input type="file" id="cf-conector-cert-arquivo" accept=".pfx,.p12"></div>
+            <div class="field"><label for="cf-conector-cert-senha">Senha do certificado</label><input type="password" id="cf-conector-cert-senha" autocomplete="off"></div>
+          </div>
+          <button type="button" class="btn-accent" id="cf-conector-cert-enviar">Enviar certificado para o conector</button>
+          <div id="cf-conector-cert-msg" role="status" aria-live="polite" style="margin-top:10px;"></div>
+        </div>
         <div id="cf-conector-rt" class="hidden" style="margin-top:16px;">
           <div class="modal-section-label">Responsável técnico do conector</div>
           <p class="modal-section-hint" id="cf-rt-situacao"></p>
@@ -20244,6 +20254,7 @@ async function atualizarEmissorNfceNaTela(config){
   }
   $('cf-motor-atual').textContent=!config?'Salve o cadastro fiscal da empresa para escolher o emissor.':nativo?'Emissor selecionado: Conector Florest — homologação.':'Emissor selecionado: Dados Jah.';
   $('cf-conector-rt').classList.toggle('hidden',!nativo);
+  $('cf-conector-certificado').classList.toggle('hidden',!nativo);
   $('btn-registrar-emitente').classList.toggle('hidden',nativo);
   $('btn-conferir-qrcode').classList.toggle('hidden',nativo);
   if(!nativo)return;
@@ -20252,6 +20263,7 @@ async function atualizarEmissorNfceNaTela(config){
     const rt=d.responsavel_tecnico;for(const [id,campo]of [['cf-rt-cnpj','cnpj'],['cf-rt-contato','contato'],['cf-rt-email','email'],['cf-rt-fone','telefone']])$(id).value=rt?.[campo]||'';
     $('cf-rt-situacao').textContent=d.responsavel_tecnico_configurado?'Usando o responsável técnico já configurado no ERP. Não é necessário cadastrar novamente.':'Cadastre os dados reais do responsável técnico antes de emitir.';
     const cert=d.certificado,certOk=!!cert&&Date.parse(cert.validade)>Date.now();
+    $('cf-conector-cert-status').textContent=certOk?`Certificado instalado no conector. Validade: ${cert.validade}.`:'Envie aqui o A1 desta empresa para emitir o cupom da venda pelo conector em homologação.';
     $('status-certificado').textContent=certOk?'Instalado no conector':'Envie o A1 para o conector';
     $('status-usuario-dadosjah').textContent='Não exigido pelo conector';$('status-emitente').textContent='Cadastro fiscal do ERP';$('status-csc').textContent='QR Code do conector';
     $('cert-info').classList.toggle('hidden',!cert);
@@ -20269,6 +20281,21 @@ async function selecionarMotorNfce(motor){
 }
 $('cf-motor-dadosjah').addEventListener('click',()=>selecionarMotorNfce('dadosjah'));
 $('cf-motor-conector').addEventListener('click',()=>selecionarMotorNfce('conector_supabase'));
+$('cf-conector-cert-enviar').addEventListener('click',async()=>{
+  const arquivoInput=$('cf-conector-cert-arquivo'),senhaInput=$('cf-conector-cert-senha'),btn=$('cf-conector-cert-enviar'),msg=$('cf-conector-cert-msg');
+  const arquivo=arquivoInput.files[0],senha=senhaInput.value;
+  if(motorNfceAtual!=='conector_supabase'){msg.textContent='Selecione Emitir pelo conector nesta empresa.';return;}
+  if(!arquivo||!senha){msg.textContent='Selecione o arquivo A1 e informe a senha do certificado.';return;}
+  if(!/\.(pfx|p12)$/i.test(arquivo.name)||arquivo.size>100000){msg.textContent='Envie um arquivo .pfx ou .p12 de até 100 KB.';return;}
+  btn.disabled=true;btn.textContent='Enviando certificado…';msg.textContent='Validando e instalando o A1 no conector…';
+  try{
+    const arquivoBase64=await arquivoParaBase64(arquivo);
+    await chamarConectorNativo('certificado',{arquivo:arquivoBase64,senha});
+    arquivoInput.value='';senhaInput.value='';await carregarConfiguracoesFiscais();
+    msg.textContent='Certificado instalado no conector. Confira as pendências acima e emita o cupom da venda em homologação.';
+  }catch(e){msg.textContent=e.message||'Não foi possível enviar o certificado ao conector.';}
+  finally{senhaInput.value='';btn.disabled=false;btn.textContent='Enviar certificado para o conector';}
+});
 $('cf-rt-salvar').addEventListener('click',async()=>{
   const btn=$('cf-rt-salvar');btn.disabled=true;
   try{await chamarConectorNativo('responsavel_tecnico',{responsavel_tecnico:{cnpj:$('cf-rt-cnpj').value.replace(/\D/g,''),contato:$('cf-rt-contato').value.trim(),email:$('cf-rt-email').value.trim(),telefone:$('cf-rt-fone').value.replace(/\D/g,'')}});await carregarConfiguracoesFiscais();$('cf-motor-msg').textContent='Responsável técnico salvo.';}
