@@ -1,5 +1,5 @@
 const fs=require('node:fs'), assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const fn=name=>html.split('function '+name+'(')[1].split(/\r?\n}/)[0];
 const resumir=Function(['escapeHtml','formatarReais','formatarQuantidade','resumirVendasProduto'].map(n=>'function '+n+'('+fn(n)+'\n}').join('\n')+'\nreturn resumirVendasProduto')();
 const item=(v,p,q,s,t)=>({venda_id:v,produto_id:p,quantidade:q,subtotal:s,vendas:{total:t},produtos:{nome:'Café <'+p+'>',codigo:'P'+p,unidade_comercial:'UN'}});

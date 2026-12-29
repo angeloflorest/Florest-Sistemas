@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // Executa as funções reais da tela com DOM e transporte controlados, sem emissão ou acesso à rede.
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./erp-fonte.cjs').lerFonteErp();
 const source = html.slice(html.indexOf('const FPQ ='), html.indexOf('// Gerador de QR Code'));
 function setup(){
   const nodes = new Map();

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const source=html.slice(html.indexOf('let gsLeituraFalhas=0,'),html.indexOf('\nfunction gsPrep('));
 function setup(){
  let resolve,reject,calls=0,renders=0,clock=1000,timer,params;

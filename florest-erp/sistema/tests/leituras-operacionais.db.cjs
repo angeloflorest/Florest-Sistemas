@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {PGlite}=require(process.env.PGLITE_PATH||'/tmp/erp-perf-pg/node_modules/@electric-sql/pglite');
 const root=path.resolve(__dirname,'../../..');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const calcSource=html.slice(html.indexOf('const barNovoDia ='),html.indexOf('// ---------- Fim dos cálculos puros'));
 const testSource=fs.readFileSync(path.join(__dirname,'bar-relatorios-novos.test.cjs'),'utf8');
 const fixtureSource=testSource.slice(testSource.indexOf('function dados()'),testSource.indexOf('\n\ntest('));

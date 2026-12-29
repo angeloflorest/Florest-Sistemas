@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(__dirname+'/../index.html','utf8');
+const html = require('./erp-fonte.cjs').lerFonteErp();
 
 function ambiente(permissoes) {
   const state = { aberta:null, efeitos:0, acesso:{papel:'operador',permissoes}, MODULOS_ACESSO:[

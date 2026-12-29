@@ -2,7 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.BAR_BROWSER||'C:/Users/angelo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root=path.resolve(__dirname,'../src/renderer');
-const reference=fs.readFileSync(path.resolve(__dirname,'../../florest-erp/sistema/index.html'),'utf8').replace('<script src="./gastronomia-fotos.js" defer></script>','').replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','./vendor/supabase.js').replace('  irParaTelaInicial();','  abrirView("bar");').replace(/href="https:\/\/fonts.googleapis.com[^"]+"/g,'href="fonts/fonts.css"');
+const reference=require('../../florest-erp/sistema/erp-fonte.cjs').montarFonteErp(path.resolve(__dirname,'../../florest-erp/sistema')).replace('<script src="./gastronomia-fotos.js" defer></script>','').replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','./vendor/supabase.js').replace('  irParaTelaInicial();','  abrirView("bar");').replace(/href="https:\/\/fonts.googleapis.com[^"]+"/g,'href="fonts/fonts.css"');
 async function captureScreens(page){
  await page.locator('#modal-bar-mesa').getByRole('button',{name:'Fechar',exact:true}).click();
  const shots={};for(const tab of ['mesas','caixa','historico','produtos','garcons','relatorios','configuracoes']){

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html = require('./erp-fonte.cjs').lerFonteErp();
 const source = html.slice(html.indexOf('const barNovoDia ='),html.indexOf('// ---------- Fim dos cálculos puros'));
 const ctx=vm.createContext({Intl,Date,Map,Set,Number,JSON,Error}); vm.runInContext(source,ctx);
 const calc=(tipo,f,d)=>JSON.parse(JSON.stringify(ctx.barNovoCalcular(tipo,f,d)));

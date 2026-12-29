@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const read=html.slice(html.indexOf('// Prazo apenas para leituras;'),html.indexOf('async function resolverNomesFuncionariosBar(){'));
 const send=html.slice(html.indexOf('// Cada tentativa é guardada antes do envio'),html.indexOf("$('btn-bar-mesa-lancar').addEventListener"));
 function setup(storage=new Map()){

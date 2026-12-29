@@ -8,7 +8,7 @@ const path=require('node:path');
 test('interface: quatro relatórios, cinco seletores, Limpar, isolamento e XLSX válido',
   {skip:!process.env.BAR_REL_BROWSER || !process.env.BAR_REL_SNAPSHOT}, async()=>{
   const {chromium}=require(process.env.BAR_REL_BROWSER);
-  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const html=require('./erp-fonte.cjs').lerFonteErp();
   const snapshot=JSON.parse(fs.readFileSync(process.env.BAR_REL_SNAPSHOT,'utf8'));
   const library=fs.readFileSync(path.join(__dirname,'.sheetjs-test.tmp.mjs'),'utf8');
   const ui=html.slice(html.indexOf('<div id="bar-sub-relatorios"'),html.indexOf('<!-- ---- SUBVIEW: GARÇONS'));
