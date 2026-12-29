@@ -4659,7 +4659,7 @@
           <button type="button" class="btn-secondary" id="cf-motor-conector" aria-pressed="false" disabled>Emitir pelo conector</button>
         </div>
         <p class="modal-section-hint" id="cf-motor-atual" role="status" style="margin:10px 0 0;">Carregando o emissor desta empresa…</p>
-        <p class="modal-section-hint" style="margin:6px 0 0;">A escolha é aplicada na hora e vale somente para esta empresa. O conector está liberado para homologação; documentos desse teste não têm valor fiscal. Cupons já iniciados continuam no emissor original.</p>
+        <p class="modal-section-hint" style="margin:6px 0 0;">Ao escolher o conector, emitir o cupom de uma venda passa automaticamente a usar esse emissor. Os dados da empresa, a série, a numeração, os produtos e os pagamentos vêm do cadastro já existente no ERP. O conector está liberado para homologação; documentos desse teste não têm valor fiscal. Cupons já iniciados continuam no emissor original.</p>
         <div id="cf-motor-msg" role="status" aria-live="polite"></div>
         <div id="cf-conector-rt" class="hidden" style="margin-top:16px;">
           <div class="modal-section-label">Responsável técnico do conector</div>
@@ -20250,18 +20250,20 @@ async function atualizarEmissorNfceNaTela(config){
   try{
     const d=await chamarConectorNativo('diagnostico');
     const rt=d.responsavel_tecnico;for(const [id,campo]of [['cf-rt-cnpj','cnpj'],['cf-rt-contato','contato'],['cf-rt-email','email'],['cf-rt-fone','telefone']])$(id).value=rt?.[campo]||'';
-    $('cf-rt-situacao').textContent=d.responsavel_tecnico_configurado?'Responsável técnico configurado.':'Cadastre os dados reais do responsável técnico antes de emitir.';
+    $('cf-rt-situacao').textContent=d.responsavel_tecnico_configurado?'Usando o responsável técnico já configurado no ERP. Não é necessário cadastrar novamente.':'Cadastre os dados reais do responsável técnico antes de emitir.';
     const cert=d.certificado,certOk=!!cert&&Date.parse(cert.validade)>Date.now();
     $('status-certificado').textContent=certOk?'Instalado no conector':'Envie o A1 para o conector';
     $('status-usuario-dadosjah').textContent='Não exigido pelo conector';$('status-emitente').textContent='Cadastro fiscal do ERP';$('status-csc').textContent='QR Code do conector';
     $('cert-info').classList.toggle('hidden',!cert);
     if(cert){$('cert-info-razao').textContent=cert.titular||'A1 do conector';$('cert-info-detalhes').textContent=`Conector Florest · Validade: ${cert.validade}`;}
-    integracaoFiscalPronta=!!(certOk&&d.responsavel_tecnico_configurado&&config.cnpj&&config.inscricao_estadual&&config.codigo_ibge&&config.nfce_serie);renderIntegracaoGeral();
+    integracaoFiscalPronta=d.pronto_para_emitir===true;renderIntegracaoGeral();
+    $('cf-motor-atual').textContent=integracaoFiscalPronta?'Conector selecionado — cadastro pronto para emitir em homologação. O cupom solicitado na venda será enviado automaticamente ao conector.':'Conector selecionado — complete as pendências abaixo para emitir em homologação.';
+    $('cf-motor-msg').textContent=(d.pendencias||[]).map(p=>p.mensagem).join('\n');
   }catch(e){$('cf-motor-msg').textContent=e.message;integracaoFiscalPronta=false;renderIntegracaoGeral();}
 }
 async function selecionarMotorNfce(motor){
   $('cf-motor-msg').textContent='Alterando o emissor desta empresa…';$('cf-motor-dadosjah').disabled=true;$('cf-motor-conector').disabled=true;
-  try{await chamarConectorNativo('definir_motor',{motor});await carregarConfiguracoesFiscais();$('cf-motor-msg').textContent='Emissor atualizado somente para esta empresa.';}
+  try{await chamarConectorNativo('definir_motor',{motor});await carregarConfiguracoesFiscais();if(motor==='dadosjah')$('cf-motor-msg').textContent='Dados Jah selecionada para os próximos cupons desta empresa.';}
   catch(e){$('cf-motor-msg').textContent=e.message;}
   finally{$('cf-motor-dadosjah').disabled=!configuracaoFiscalId;$('cf-motor-conector').disabled=!configuracaoFiscalId;}
 }

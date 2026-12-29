@@ -4,6 +4,7 @@ import { abrirPfx } from "../_shared/nfce-direta/certificado.ts";
 import { calcular, EmpresaSchema } from "../_shared/nfce-direta/modelo.ts";
 import { montarVenda } from "../_shared/nfce-direta/erp.ts";
 import { gerarDanfe } from "../_shared/nfce-direta/danfe.ts";
+import { diagnosticarCadastroConector } from "../_shared/nfce-direta/cadastro.ts";
 import {
   cancelar,
   consultar,
@@ -145,6 +146,7 @@ export async function handler(req: Request): Promise<Response> {
           : null,
         responsavel_tecnico: c.config.nfce_responsavel_tecnico ?? null,
         responsavel_tecnico_configurado: !!c.config.nfce_responsavel_tecnico || ["RESPTEC_CNPJ","RESPTEC_CONTATO","RESPTEC_EMAIL","RESPTEC_FONE"].every(k=>!!Deno.env.get(k)),
+        ...diagnosticarCadastroConector(c.config, cert.data),
       });
     }
     if (acao === "definir_motor") {

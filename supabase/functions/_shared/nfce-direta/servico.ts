@@ -37,7 +37,7 @@ async function material(c: Contexto): Promise<Material> {
     p_empresa: c.empresaId,
   });
   if (r.error || !r.data) {
-    throw new Error("Envie o A1 desta empresa pelo painel seguro do conector.");
+    throw new Error("Envie o certificado A1 desta empresa em Configurações → Certificado digital A1, com o conector selecionado.");
   }
   conferirMaterial(r.data);
   return r.data;
