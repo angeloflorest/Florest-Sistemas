@@ -16100,7 +16100,16 @@ function pdvhRender(){
  const actions=pdvhEl('div');actions.style.cssText='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px';panel.append(actions);
  if(!edit){
  if(d.editavel){const b=pdvhEl('button','Editar venda');b.className='btn-accent';b.onclick=()=>{pdvhModo='edicao';pdvhRender()};actions.append(b)}
- else actions.append(pdvhEl('span','Somente consulta: venda protegida pelas regras de caixa, fiscal ou vínculos.'));
+ else if(d.cancelavel!==true) actions.append(pdvhEl('span','Somente consulta: venda protegida pelas regras de caixa, fiscal ou vínculos.'));
+ if(d.cancelavel===true){
+   const cancelarVenda=pdvhEl('button','Cancelar venda');cancelarVenda.className='btn-secondary';cancelarVenda.style.color='#b42318';
+   cancelarVenda.onclick=async()=>{
+     if(!confirm('Confirma cancelar a venda #'+d.venda.numero_venda+'? O estoque será devolvido e o histórico da venda e do cupom será mantido.'))return;
+     cancelarVenda.disabled=true;feedback.textContent='Cancelando venda…';
+     try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:null,p_pagamentos:null,p_cliente:null,p_excluir:true});if(error)throw error;pdvhFechar();await pdvhListar(true);pdvhAviso('Venda cancelada. Estoque devolvido e histórico preservado.');}
+     catch(e){feedback.textContent='Não foi possível cancelar: '+(e.message||e);cancelarVenda.disabled=false;}
+   };actions.append(cancelarVenda);
+ }
  actions.append(close.cloneNode(true));actions.lastChild.onclick=pdvhFechar;return;
  }
  const addPayment=pdvhEl('button','+ Pagamento');addPayment.className='btn-secondary';addPayment.onclick=()=>{pdvhPag.push({forma_pagamento:'Dinheiro',valor:0});pdvhRender()};payments.append(addPayment);
