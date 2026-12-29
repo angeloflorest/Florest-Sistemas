@@ -9,8 +9,7 @@ Esta pasta contém o código principal da interface do Florest ERP.
 | `index.html` | Casca: login, menu, views e hosts dos módulos |
 | `erp.css` | Estilo principal do ERP |
 | `erp-app.js` | Núcleo: sessão, permissões, navegação e módulos ainda no monólito |
-| `blocos/clientes.js` | Cadastro de clientes: lista, busca e modal |
-| `blocos/fornecedores.js` | Cadastro de fornecedores: lista, busca e modal |
+| `blocos/clientes.js` | Cadastro de pessoas: lista, busca, filtro por papel e modal |
 | `blocos/produtos.js` | Cadastro de produtos, importação e inativar/reativar |
 | `blocos/estoque.js` | Consulta e ajuste de estoque |
 | `blocos/usuarios.js` | Usuários e acessos: lista, permissões e modal |

@@ -2767,7 +2767,7 @@ function abrirModalGarcom(g){
 }
 function fecharModalGarcom(){ $('modal-garcom').classList.add('hidden'); }
 
-$('btn-novo-garcom').addEventListener('click', () => abrirModalGarcom(null));
+$('btn-novo-garcom').addEventListener('click', () => abrirModalPessoa(null, 'garcom'));
 $('btn-garcom-cancelar').addEventListener('click', fecharModalGarcom);
 $('btn-garcom-gerar-senha').addEventListener('click', () => { $('garcom-senha').value = gerarSenhaAleatoria(); });
 
@@ -2778,7 +2778,8 @@ $('bar-garcons-tabela-body').addEventListener('click', async (e) => {
   const garcom = barGarcons.find(g => g.id === id);
   if(!garcom) return;
   if(btn.dataset.acao === 'editar'){
-    abrirModalGarcom(garcom);
+    if(garcom.pessoa_id) abrirModalPessoa(garcom.pessoa_id, 'garcom');
+    else abrirModalGarcom(garcom);
     return;
   }
   // Excluir = desativação lógica (bar_garcom_excluir). O histórico de pedidos dele permanece
@@ -2834,9 +2835,11 @@ $('form-garcom').addEventListener('submit', async (e) => {
   const btn = $('btn-garcom-salvar');
   btn.disabled = true; btn.textContent = 'Salvando...';
   try {
+    let criado = null;
     if(!id){
       const { data, error } = await supabase.functions.invoke('distgestor-usuarios', { body: { acao: 'criar_garcom', nome, usuario, senha } });
       if(error || !data || data.ok !== true){ $('garcom-msg').innerHTML = `<div class="msg error">${escapeHtml(await mensagemErroFuncao(error, data))}</div>`; return; }
+      criado = data;
     } else {
       const { error } = await supabase.rpc('bar_garcom_atualizar', { p_id: id, p_nome: nome, p_usuario: usuario });
       if(error){ $('garcom-msg').innerHTML = `<div class="msg error">${escapeHtml(mensagemBancoAcesso(error))}</div>`; return; }
@@ -2847,6 +2850,15 @@ $('form-garcom').addEventListener('submit', async (e) => {
           await carregarBarGarcons();
           return;
         }
+      }
+    }
+    if(!id && criado && criado.usuario_id){
+      const empresaId = await obterEmpresaId();
+      const { data: pessoa } = await supabase.from('pessoas').insert({
+        empresa_id: empresaId, nome, eh_garcom: true
+      }).select('id').single();
+      if(pessoa && pessoa.id){
+        await supabase.rpc('pessoas_vincular_garcom', { p_pessoa_id: pessoa.id, p_perfil_id: criado.usuario_id });
       }
     }
     fecharModalGarcom();

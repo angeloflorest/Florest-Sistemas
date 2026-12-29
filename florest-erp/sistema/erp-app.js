@@ -56,11 +56,10 @@ const MODULOS_ACESSO = [
  { k:'express_visualizar',view:'express',rotulo:'Express',moduloComercial:'express' },
  { k:'rotisseria_visualizar', view:'rotisseria', rotulo:'Módulo Rotisseria', moduloComercial:'rotisseria' },
  { k: 'gastronomia_visualizar', view: 'gastronomia', rotulo: 'Módulo Gastronomia', moduloComercial: 'gastronomia' },
-  { k: 'clientes',      view: 'clientes',      rotulo: 'Clientes' },
+  { k: 'clientes',      view: 'clientes',      rotulo: 'Pessoas' },
   { k: 'produtos',      view: 'produtos',      rotulo: 'Produtos' },
   { k: 'estoque',       view: 'estoque',       rotulo: 'Estoque' },
   { k: 'pdv',           view: 'pdv',           rotulo: 'PDV' },
-  { k: 'fornecedores',  view: 'fornecedores',  rotulo: 'Fornecedores' },
   { k: 'notas_entrada', view: 'notas-entrada', rotulo: 'Notas de Entrada' },
   { k: 'financeiro',    view: 'financeiro',    rotulo: 'Financeiro' },
   { k: 'fiscal',        view: 'fiscal',        rotulo: 'Fiscal' },
@@ -82,6 +81,12 @@ const MODULOS_ACESSO = [
   // cancelar pedido/corrigir pessoas/estornar pagamento) não abrem view própria — são atribuídas
   // à parte, ver PERMISSOES_BAR_DETALHE.
   { k: 'bar_visualizar', view: 'bar',          rotulo: 'Módulo Bar', moduloComercial: 'bar' },
+];
+
+// A permissão de fornecedores não abre mais um menu próprio: o cadastro ficou em Pessoas.
+// Continua na tela de Usuários para liberar quem pode marcar e editar o papel de fornecedor.
+const PERMISSOES_ERP_DETALHE = [
+  { k: 'fornecedores', rotulo: 'Fornecedores' },
 ];
 
 // Permissões granulares do Módulo Bar que NÃO abrem uma view própria (por isso não entram em
@@ -693,6 +698,7 @@ function aplicarAcessoNaTela(){
   $('nav-meu-site').classList.toggle('hidden', acesso.papel!=='proprietario');
   $('nav-inicio').classList.toggle('hidden',!podeAcessar('relatorios'));
   MODULOS_ACESSO.forEach(m => $('nav-' + m.view).classList.toggle('hidden', !podeAcessar(m.k)));
+  $('nav-clientes').classList.toggle('hidden', !(podeAcessar('clientes') || podeAcessar('fornecedores')));
   // Seção inteira de cada módulo comercial (rótulo "MÓDULO PET" + itens): some junto quando a
   // empresa não tem o módulo contratado, nunca deixando um título "órfão" sem nenhum item visível
   // (os itens dentro dela já são individualmente controlados pela permissão do usuário, acima).
@@ -703,9 +709,11 @@ function aplicarAcessoNaTela(){
 }
 
 function primeiroModuloPermitido(exceto){
-  const ordem = ['pdv', 'clientes', 'produtos', 'estoque', 'fornecedores', 'notas_entrada', 'financeiro', 'fiscal', 'relatorios', 'configuracoes', 'usuarios', 'maria_acessar', 'rotisseria_visualizar', 'express_visualizar'];
+  const ordem = ['pdv', 'clientes', 'fornecedores', 'produtos', 'estoque', 'notas_entrada', 'financeiro', 'fiscal', 'relatorios', 'configuracoes', 'usuarios', 'maria_acessar', 'rotisseria_visualizar', 'express_visualizar'];
   const k = ordem.find(m => m !== exceto && podeAcessar(m));
-  return k ? MODULOS_ACESSO.find(m => m.k === k).view : null;
+  if(!k) return null;
+  if(k === 'clientes' || k === 'fornecedores') return 'clientes';
+  return MODULOS_ACESSO.find(m => m.k === k).view;
 }
 
 // Depois do login: abre o primeiro módulo permitido (quem só tem PDV cai direto na tela do caixa).
@@ -853,7 +861,6 @@ const CARREGADORES_VIEW = {
   'produtos': () => carregarProdutos(1),
   'estoque': () => carregarEstoque(1),
   'pdv': () => { cmdFecharTudo(); prepararPdv(); ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); },
-  'fornecedores': () => carregarFornecedores(1),
   'notas-entrada': () => carregarNotasEntrada(),
   'financeiro': () => finAbrir(),
   'fiscal': (filaNfe55) => { fpqResetar(); if(typeof FCP !== 'undefined' && FCP.aba === 'nfce') fcpTrocarAba('nfce'); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
@@ -875,7 +882,7 @@ function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
   const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : MODULOS_ACESSO.find(m => m.view === view);
-  if(view==='meu-site' ? acesso.papel!=='proprietario' : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
+  if(view==='meu-site' ? acesso.papel!=='proprietario' : view==='clientes' ? !(podeAcessar('clientes') || podeAcessar('fornecedores')) : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
   if(view !== 'bar') barPedidosApp?.stop();
@@ -1634,8 +1641,6 @@ function pdvMovelRotuloVenda(v){
 
 /* [[bloco:relatorios]] */
 
-/* [[bloco:fornecedores]] */
-
 /* [[bloco:fiscal]] */
 
 // Formata quantidade decimal sem arredondar (mantém até 4 casas, removendo zeros à direita desnecessários)
@@ -1774,7 +1779,7 @@ async function nfe55Abrir(filaNfe55 = null){
 $('fiscal-aba-btn-nfe55').addEventListener('click',()=>fcpTrocarAba('nfe55'));
 
 // Ponte para blocos clássicos carregados depois deste módulo.
-for (const [nome, ler, gravar] of [["$", () => $], ["supabase", () => supabase], ["buscarTodos", () => buscarTodos], ["escapeHtml", () => escapeHtml], ["somenteDigitos", () => somenteDigitos], ["termoSeguro", () => termoSeguro], ["debounce", () => debounce], ["renderPaginacao", () => renderPaginacao], ["obterEmpresaId", () => obterEmpresaId], ["recursos", () => recursos], ["podeAcessar", () => podeAcessar], ["formatarReais", () => formatarReais], ["formatarQuantidade", () => formatarQuantidade], ["situacaoEstoque", () => situacaoEstoque], ["aplicarFiltroSituacao", () => aplicarFiltroSituacao], ["podeGerenciarSituacaoProduto", () => podeGerenciarSituacaoProduto], ["abrirImportador", () => abrirImportador], ["chaveGtin", () => chaveGtin], ["variantesGtin", () => variantesGtin], ["mensagemBancoAcesso", () => mensagemBancoAcesso], ["pdvCache", () => pdvCache], ["pdvCarrinho", () => pdvCarrinho, v => { pdvCarrinho = v; }], ["loading", () => loading], ["valorFiltro", () => valorFiltro], ["primeiroModuloPermitido", () => primeiroModuloPermitido], ["abrirModalVendaConcluida", () => abrirModalVendaConcluida], ["acesso", () => acesso], ["modulosComerciais", () => modulosComerciais], ["MODULOS_ACESSO", () => MODULOS_ACESSO], ["MODULOS_COMERCIAIS", () => MODULOS_COMERCIAIS], ["PERMISSOES_BAR_DETALHE", () => PERMISSOES_BAR_DETALHE], ["PERMISSOES_GASTRONOMIA", () => PERMISSOES_GASTRONOMIA], ["PERMISSOES_ROTISSERIA", () => PERMISSOES_ROTISSERIA], ["PERMISSOES_EXPRESS", () => PERMISSOES_EXPRESS], ["senhaValida", () => senhaValida], ["MSG_SENHA", () => MSG_SENHA], ["gerarSenhaAleatoria", () => gerarSenhaAleatoria], ["mensagemErroFuncao", () => mensagemErroFuncao], ["CARREGADORES_VIEW", () => CARREGADORES_VIEW], ["florestDialog", () => florestDialog], ["florestMensagemEdge", () => florestMensagemEdge], ["pdvPermitirSemEstoque", () => pdvPermitirSemEstoque, v => { pdvPermitirSemEstoque = v; }], ["dataLocalISO", () => dataLocalISO], ["formatarDataBR", () => formatarDataBR], ["pdvMovelRotuloVenda", () => pdvMovelRotuloVenda], ["FCP", () => FCP], ["fcpTrocarAba", () => fcpTrocarAba], ["nfe55ConfiguracaoAbrir", () => nfe55ConfiguracaoAbrir], ["agruparDespesasTaxas", () => agruparDespesasTaxas], ["viewAtual", () => viewAtual], ["abrirView", () => abrirView], ["perguntarCupomGastronomia", () => perguntarCupomGastronomia], ["prepararTaxasRecebimentoMesa", () => prepararTaxasRecebimentoMesa], ["criarPedidosBar", () => criarPedidosBar], ["perguntarCupomVenda", () => perguntarCupomVenda], ["empresaCache", () => empresaCache], ["barPedidosApp", () => barPedidosApp, v => { barPedidosApp = v; }], ["florestCancelarComAutorizacao", () => florestCancelarComAutorizacao]]) {
+for (const [nome, ler, gravar] of [["$", () => $], ["supabase", () => supabase], ["buscarTodos", () => buscarTodos], ["escapeHtml", () => escapeHtml], ["somenteDigitos", () => somenteDigitos], ["termoSeguro", () => termoSeguro], ["debounce", () => debounce], ["renderPaginacao", () => renderPaginacao], ["obterEmpresaId", () => obterEmpresaId], ["recursos", () => recursos], ["podeAcessar", () => podeAcessar], ["formatarReais", () => formatarReais], ["formatarQuantidade", () => formatarQuantidade], ["situacaoEstoque", () => situacaoEstoque], ["aplicarFiltroSituacao", () => aplicarFiltroSituacao], ["podeGerenciarSituacaoProduto", () => podeGerenciarSituacaoProduto], ["abrirImportador", () => abrirImportador], ["chaveGtin", () => chaveGtin], ["variantesGtin", () => variantesGtin], ["mensagemBancoAcesso", () => mensagemBancoAcesso], ["pdvCache", () => pdvCache], ["pdvCarrinho", () => pdvCarrinho, v => { pdvCarrinho = v; }], ["loading", () => loading], ["valorFiltro", () => valorFiltro], ["primeiroModuloPermitido", () => primeiroModuloPermitido], ["abrirModalVendaConcluida", () => abrirModalVendaConcluida], ["acesso", () => acesso], ["modulosComerciais", () => modulosComerciais], ["MODULOS_ACESSO", () => MODULOS_ACESSO], ["MODULOS_COMERCIAIS", () => MODULOS_COMERCIAIS], ["PERMISSOES_ERP_DETALHE", () => PERMISSOES_ERP_DETALHE], ["PERMISSOES_BAR_DETALHE", () => PERMISSOES_BAR_DETALHE], ["PERMISSOES_GASTRONOMIA", () => PERMISSOES_GASTRONOMIA], ["PERMISSOES_ROTISSERIA", () => PERMISSOES_ROTISSERIA], ["PERMISSOES_EXPRESS", () => PERMISSOES_EXPRESS], ["senhaValida", () => senhaValida], ["MSG_SENHA", () => MSG_SENHA], ["gerarSenhaAleatoria", () => gerarSenhaAleatoria], ["mensagemErroFuncao", () => mensagemErroFuncao], ["CARREGADORES_VIEW", () => CARREGADORES_VIEW], ["florestDialog", () => florestDialog], ["florestMensagemEdge", () => florestMensagemEdge], ["pdvPermitirSemEstoque", () => pdvPermitirSemEstoque, v => { pdvPermitirSemEstoque = v; }], ["dataLocalISO", () => dataLocalISO], ["formatarDataBR", () => formatarDataBR], ["pdvMovelRotuloVenda", () => pdvMovelRotuloVenda], ["FCP", () => FCP], ["fcpTrocarAba", () => fcpTrocarAba], ["nfe55ConfiguracaoAbrir", () => nfe55ConfiguracaoAbrir], ["agruparDespesasTaxas", () => agruparDespesasTaxas], ["viewAtual", () => viewAtual], ["abrirView", () => abrirView], ["perguntarCupomGastronomia", () => perguntarCupomGastronomia], ["prepararTaxasRecebimentoMesa", () => prepararTaxasRecebimentoMesa], ["criarPedidosBar", () => criarPedidosBar], ["perguntarCupomVenda", () => perguntarCupomVenda], ["empresaCache", () => empresaCache], ["barPedidosApp", () => barPedidosApp, v => { barPedidosApp = v; }], ["florestCancelarComAutorizacao", () => florestCancelarComAutorizacao]]) {
   if (typeof globalThis[nome] === 'undefined') {
     const desc = { configurable: true, get: ler };
     if (gravar) desc.set = gravar;
@@ -1787,14 +1792,6 @@ await new Promise((resolve, reject) => {
   s.src = './blocos/clientes.js?v=20261229-blocos';
   s.onload = resolve;
   s.onerror = () => reject(new Error('Não foi possível carregar o bloco de clientes.'));
-  document.body.appendChild(s);
-});
-// [[carregar-bloco:fornecedores]]
-await new Promise((resolve, reject) => {
-  const s = document.createElement('script');
-  s.src = './blocos/fornecedores.js?v=20261229-blocos';
-  s.onload = resolve;
-  s.onerror = () => reject(new Error('Não foi possível carregar o bloco de fornecedores.'));
   document.body.appendChild(s);
 });
 // [[carregar-bloco:produtos]]

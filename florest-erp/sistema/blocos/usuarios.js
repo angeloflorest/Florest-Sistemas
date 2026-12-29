@@ -1,6 +1,6 @@
 // ---------- Usuários e Acessos ----------
 const ROTULO_MODULO = Object.fromEntries(
-  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]),PERMISSOES_EXPRESS.map(p=>[p.k,p.rotulo]))
+  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_ERP_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]),PERMISSOES_EXPRESS.map(p=>[p.k,p.rotulo]))
 );
 let usuariosLista = [];
 
@@ -56,7 +56,7 @@ const DETALHES_PERMISSOES_USUARIO = {
 };
 
 function secoesPermissoesUsuario(){
-  const secoes = [{ titulo: 'ERP', permissoes: MODULOS_ACESSO.filter(m => !m.moduloComercial) }];
+  const secoes = [{ titulo: 'ERP', permissoes: MODULOS_ACESSO.filter(m => !m.moduloComercial).concat(PERMISSOES_ERP_DETALHE) }];
   for(const { chave } of MODULOS_COMERCIAIS){
     if(!modulosComerciais[chave]) continue;
     const entradas = MODULOS_ACESSO.filter(m => m.moduloComercial === chave);
