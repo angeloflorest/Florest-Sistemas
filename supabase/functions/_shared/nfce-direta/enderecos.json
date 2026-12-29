@@ -1,0 +1,218 @@
+{
+  "RO": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.nfce.sefin.ro.gov.br/home.jsp",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.nfce.sefin.ro.gov.br/home.jsp",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "AC": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.hml.sefaznet.ac.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.hml.sefaznet.ac.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "AM": {
+    "autorizacao": "https://homnfce.sefaz.am.gov.br/nfce-services/services/NfeAutorizacao4",
+    "consulta": "https://www.sefaz.am.gov.br/nfce/formConsulta.do",
+    "evento": "https://homnfce.sefaz.am.gov.br/nfce-services/services/RecepcaoEvento4",
+    "situacao": "https://homnfce.sefaz.am.gov.br/nfce-services/services/NfeStatusServico4",
+    "qrcode": "https://homnfce.sefaz.am.gov.br/nfceweb/consultarNFCe.jsp?p=",
+    "consulta_soap": "https://homnfce.sefaz.am.gov.br/nfce-services/services/NfeConsulta4"
+  },
+  "RR": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://portalapp.sefaz.rr.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://200.174.88.103:8080/nfce/servlet/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "PA": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://appnfc.sefa.pa.gov.br/portal-homologacao/view/consultas/nfce/nfceForm.seam",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://appnfc.sefa.pa.gov.br/portal-homologacao/view/consultas/nfce/nfceForm.seam?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "AP": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.sefaz.ap.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.sefaz.ap.gov.br/nfcehml/nfce.php?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "TO": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://homologacao.sefaz.to.gov.br/nfce/consulta.jsf",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://homologacao.sefaz.to.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "MA": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.sefaz.ma.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://homologacao.sefaz.ma.gov.br/portal/consultarNFCe.jsp?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "PI": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.sefaz.pi.gov.br/nfce/qrcode",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.sefaz.pi.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "CE": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://nfceh.sefaz.ce.gov.br/pages/ShowNFCe.html",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://nfceh.sefaz.ce.gov.br/pages/ShowNFCe.html?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "RN": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.set.rn.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://hom.nfce.set.rn.gov.br/consultarNFCe.aspx?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "PB": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www7.sefaz.pb.gov.br/atf/seg/SEGf_AcessarFuncao.jsp",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www7.sefaz.pb.gov.br/atf/seg/SEGf_AcessarFuncao.jsp?cdFuncao=FIS_1410&chNFe=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "PE": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://nfce.sefaz.pe.gov.br:444/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://nfcehomolog.sefaz.pe.gov.br/nfce/consulta?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "AL": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://nfce.sefaz.al.gov.br/QRCode/consultarNFCe.jsp",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://nfce.sefaz.al.gov.br/QRCode/consultarNFCe.jsp?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "SE": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.hom.nfe.se.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.hom.nfe.se.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "BA": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://hinternet.sefaz.ba.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://hnfe.sefaz.ba.gov.br/servicos/nfce/qrcode.aspx?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "MG": {
+    "autorizacao": "https://hnfce.fazenda.mg.gov.br/nfce/services/NFeAutorizacao4",
+    "consulta": "https://hportalsped.fazenda.mg.gov.br/portalnfce",
+    "evento": "https://hnfce.fazenda.mg.gov.br/nfce/services/NFeRecepcaoEvento4",
+    "situacao": "https://hnfce.fazenda.mg.gov.br/nfce/services/NFeStatusServico4",
+    "qrcode": "https://portalsped.fazenda.mg.gov.br/portalnfce/sistema/qrcode.xhtml?p=",
+    "consulta_soap": "https://hnfce.fazenda.mg.gov.br/nfce/services/NFeConsultaProtocolo4"
+  },
+  "ES": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://homologacao.sefaz.es.gov.br/ConsultaNFCe",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://homologacao.sefaz.es.gov.br/ConsultaNFCe?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "RJ": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://portal.fazenda.rj.gov.br/dfe/consultaNFCe",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "SP": {
+    "autorizacao": "https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeAutorizacao4.asmx",
+    "consulta": "https://www.homologacao.nfce.fazenda.sp.gov.br/consulta",
+    "evento": "https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeRecepcaoEvento4.asmx",
+    "situacao": "https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeStatusServico4.asmx",
+    "qrcode": "https://www.homologacao.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaQRCode.aspx?p=",
+    "consulta_soap": "https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeConsultaProtocolo4.asmx"
+  },
+  "PR": {
+    "autorizacao": "https://homologacao.nfce.sefa.pr.gov.br/nfce/NFeAutorizacao4",
+    "consulta": "https://www.fazenda.pr.gov.br/nfce/consulta",
+    "evento": "https://homologacao.nfce.sefa.pr.gov.br/nfce/NFeRecepcaoEvento4",
+    "situacao": "https://homologacao.nfce.sefa.pr.gov.br/nfce/NFeStatusServico4",
+    "qrcode": "https://www.fazenda.pr.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://homologacao.nfce.sefa.pr.gov.br/nfce/NFeConsultaProtocolo4"
+  },
+  "SC": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://hom.sat.sef.sc.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://hom.sat.sef.sc.gov.br/nfce/consulta?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "RS": {
+    "autorizacao": "https://nfce-homologacao.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://www.sefaz.rs.gov.br/nfce/consulta",
+    "evento": "https://nfce-homologacao.sefazrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.sefazrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=",
+    "consulta_soap": "https://nfce-homologacao.sefazrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  },
+  "MS": {
+    "autorizacao": "https://hom.nfce.sefaz.ms.gov.br/ws/NFeAutorizacao4",
+    "consulta": "https://www.dfe.ms.gov.br/nfce/qrcode",
+    "evento": "https://hom.nfce.sefaz.ms.gov.br/ws/NFeRecepcaoEvento4",
+    "situacao": "https://hom.nfce.sefaz.ms.gov.br/ws/NFeStatusServico4",
+    "qrcode": "https://www.dfe.ms.gov.br/nfce/qrcode?p=",
+    "consulta_soap": "https://hom.nfce.sefaz.ms.gov.br/ws/NFeConsultaProtocolo4"
+  },
+  "MT": {
+    "autorizacao": "https://homologacao.sefaz.mt.gov.br/nfcews/services/NfeAutorizacao4",
+    "consulta": "https://homologacao.sefaz.mt.gov.br/nfce/consultanfce",
+    "evento": "https://homologacao.sefaz.mt.gov.br/nfcews/services/RecepcaoEvento4",
+    "situacao": "https://homologacao.sefaz.mt.gov.br/nfcews/services/NfeStatusServico4",
+    "qrcode": "https://homologacao.sefaz.mt.gov.br/nfce/consultanfce?p=",
+    "consulta_soap": "https://homologacao.sefaz.mt.gov.br/nfcews/services/NfeConsulta4"
+  },
+  "GO": {
+    "autorizacao": "https://homolog.sefaz.go.gov.br/nfe/services/NFeAutorizacao4",
+    "consulta": "https://homolog.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe",
+    "evento": "https://homolog.sefaz.go.gov.br/nfe/services/NFeRecepcaoEvento4",
+    "situacao": "https://homolog.sefaz.go.gov.br/nfe/services/NFeStatusServico4",
+    "qrcode": "https://homolog.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe?p=",
+    "consulta_soap": "https://homolog.sefaz.go.gov.br/nfe/services/NFeConsultaProtocolo4"
+  },
+  "DF": {
+    "autorizacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "consulta": "https://ww1.receita.fazenda.df.gov.br/documentosfiscais/consultar",
+    "evento": "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
+    "situacao": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx",
+    "qrcode": "https://ww1.receita.fazenda.df.gov.br/DecVisualizador/Nfce/qrcode?p=",
+    "consulta_soap": "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx"
+  }
+}

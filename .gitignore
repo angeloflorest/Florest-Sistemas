@@ -29,6 +29,7 @@
 *.zip
 *.tar.gz
 /work/
+supabase/functions/_shared/nfce-direta/tests/gerados/
 /generated_images/
 /shared/
 /downloads/

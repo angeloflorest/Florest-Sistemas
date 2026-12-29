@@ -192,6 +192,8 @@ interface ContextoRpc {
   envios?: Array<{ chave_prevista?: string | null; modo?: string | null }>;
 }
 
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
+import { consultar as consultarNativo } from "../_shared/nfce-direta/servico.ts";
 Deno.serve(async (req: Request) => {
   const cors = decideCors(req, origensPermitidasEnv());
   if (cors.tipo === "negada") return jsonResponse({ error: "Origem não permitida." }, 403);
@@ -246,6 +248,16 @@ Deno.serve(async (req: Request) => {
   if (!UUID_RE.test(documentoFiscalId)) return responder({ error: "Informe documento_fiscal_id." }, 400);
   const acao = body?.acao === "recuperar_xml" && !modoServidor ? "recuperar_xml" : "consultar";
 
+  const leitorMotor=modoServidor&&adminServidor?adminServidor:supabaseUser;
+  if(leitorMotor){
+    const r=await leitorMotor.from("documentos_fiscais").select("retorno_provedor").eq("id",documentoFiscalId).eq("empresa_id",empresaId).maybeSingle();
+    if(r.error)return responder({error:"Não foi possível conferir o emissor deste documento."},503);
+    if(r.data?.retorno_provedor?.motor==="conector_supabase"){
+      if(!modoServidor)return encaminharConector(req,"consultar",{documento_fiscal_id:documentoFiscalId});
+      try{const admin=adminServidor??criarClienteAdmin();return responder(await consultarNativo({admin,user:admin,empresaId,config:{}},documentoFiscalId));}
+      catch{return responder({status:"situacao_desconhecida",mensagem:"A consulta do conector permanece pendente. Nenhum reenvio foi realizado."},202);}
+    }
+  }
   // 4. Contrato de integração. Sem contrato confirmado: NÃO chama a Dados Jah.
   const lido = lerContrato(Deno.env.get("DADOSJAH_CONSULTA_CONTRATO"));
   if (!lido.ok) {
@@ -415,4 +427,3 @@ Deno.serve(async (req: Request) => {
     elegibilidade,
   });
 });
-
