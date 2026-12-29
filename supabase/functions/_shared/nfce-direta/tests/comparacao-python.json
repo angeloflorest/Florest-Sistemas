@@ -1,0 +1,2907 @@
+[
+  {
+    "nome": "normal-00-rtc",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "21.69",
+      "ibs": "0.02",
+      "cbs": "0.20"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.69",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.20"
+      }
+    ]
+  },
+  {
+    "nome": "crt1-csosn102",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_NACIONAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "102"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt1-csosn103",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_NACIONAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "103"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt1-csosn300",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_NACIONAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "300"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt1-csosn400",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_NACIONAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "400"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt1-csosn500",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_NACIONAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "500"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          },
+          "cest": "1700100"
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt4-csosn102",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "MEI",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "102"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt4-csosn103",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "MEI",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "103"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt4-csosn300",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "MEI",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "300"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt4-csosn400",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "MEI",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "400"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "crt4-csosn500",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "MEI",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "csosn": "500"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "99"
+            }
+          },
+          "cest": "1700100"
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "cst20",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "20",
+              "aliquota": "18.00",
+              "reducao_base": "33.33",
+              "aliquota_fcp": "2.00",
+              "base_fcp": "29.80"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "19.87",
+      "icms": "3.58",
+      "fcp": "0.60",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "22.87",
+      "ibs": "0.02",
+      "cbs": "0.21"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "19.87",
+        "icms": "3.58",
+        "fcp": "0.60",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "22.87",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.21"
+      }
+    ]
+  },
+  {
+    "nome": "cst40",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "40"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "27.05",
+      "ibs": "0.03",
+      "cbs": "0.24"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "27.05",
+        "ibs_uf": "0.03",
+        "ibs_mun": "0.00",
+        "cbs": "0.24"
+      }
+    ]
+  },
+  {
+    "nome": "cst41",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "41"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "27.05",
+      "ibs": "0.03",
+      "cbs": "0.24"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "27.05",
+        "ibs_uf": "0.03",
+        "ibs_mun": "0.00",
+        "cbs": "0.24"
+      }
+    ]
+  },
+  {
+    "nome": "cst50",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "50"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "27.05",
+      "ibs": "0.03",
+      "cbs": "0.24"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "27.05",
+        "ibs_uf": "0.03",
+        "ibs_mun": "0.00",
+        "cbs": "0.24"
+      }
+    ]
+  },
+  {
+    "nome": "cst60",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "60",
+              "st_retido": {
+                "base": "29.80",
+                "aliquota": "18.00",
+                "icms_substituto": "1.00",
+                "icms_retido": "5.36",
+                "fcp": {
+                  "base": "29.80",
+                  "aliquota": "2.00",
+                  "valor": "0.60"
+                }
+              }
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          },
+          "cest": "1700100"
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.00",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "27.05",
+      "ibs": "0.03",
+      "cbs": "0.24"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "0.00",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.00",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "27.05",
+        "ibs_uf": "0.03",
+        "ibs_mun": "0.00",
+        "cbs": "0.24"
+      }
+    ]
+  },
+  {
+    "nome": "crt2-cst00",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "SIMPLES_EXCESSO_SUBLIMITE",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "21.69",
+      "ibs": "0.02",
+      "cbs": "0.20"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.69",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.20"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-04",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "04"
+            },
+            "cofins": {
+              "cst": "04"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-05",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "05"
+            },
+            "cofins": {
+              "cst": "05"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-06",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "06"
+            },
+            "cofins": {
+              "cst": "06"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-07",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "07"
+            },
+            "cofins": {
+              "cst": "07"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-08",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "08"
+            },
+            "cofins": {
+              "cst": "08"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-09",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "09"
+            },
+            "cofins": {
+              "cst": "09"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-49",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "49"
+            },
+            "cofins": {
+              "cst": "49"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "pis-cofins-99",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "99"
+            },
+            "cofins": {
+              "cst": "99"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "24.44",
+      "ibs": "0.02",
+      "cbs": "0.22"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "0.00",
+        "pis": "0.00",
+        "base_cofins": "0.00",
+        "cofins": "0.00",
+        "base_rtc": "24.44",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.22"
+      }
+    ]
+  },
+  {
+    "nome": "rtc410",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "410",
+              "classificacao": "410001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.00",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "0.00",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "0.00",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "arredondamento-meio-centavo",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "0.0010",
+          "valor_unitario": "5.0000000000",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "PIX",
+          "valor": "0.01"
+        }
+      ],
+      "troco": "0.00",
+      "valor_total": "0.01"
+    },
+    "totais": {
+      "total": "0.01",
+      "produtos": "0.01",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "0.01",
+      "icms": "0.00",
+      "fcp": "0.00",
+      "pis": "0.00",
+      "cofins": "0.00",
+      "base_ibs_cbs": "0.01",
+      "ibs": "0.00",
+      "cbs": "0.00"
+    },
+    "itens": [
+      {
+        "bruto": "0.01",
+        "liquido": "0.01",
+        "base_icms": "0.01",
+        "icms": "0.00",
+        "fcp": "0.00",
+        "base_fcp": "0.01",
+        "base_pis": "0.01",
+        "pis": "0.00",
+        "base_cofins": "0.01",
+        "cofins": "0.00",
+        "base_rtc": "0.01",
+        "ibs_uf": "0.00",
+        "ibs_mun": "0.00",
+        "cbs": "0.00"
+      }
+    ]
+  },
+  {
+    "nome": "fcp-cbenef-tribaprox",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00",
+              "aliquota_fcp": "2.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          },
+          "beneficio_fiscal": "MG123456",
+          "tributos_aproximados": "3.14"
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "DINHEIRO",
+          "valor": "30.00"
+        }
+      ],
+      "troco": "0.20",
+      "valor_total": "29.80"
+    },
+    "totais": {
+      "total": "29.80",
+      "produtos": "29.80",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "29.80",
+      "icms": "5.36",
+      "fcp": "0.60",
+      "pis": "0.49",
+      "cofins": "2.26",
+      "base_ibs_cbs": "21.09",
+      "ibs": "0.02",
+      "cbs": "0.19"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.60",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.09",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.19"
+      }
+    ]
+  },
+  {
+    "nome": "multiplos-itens-pagamentos",
+    "empresa": {
+      "cnpj": "12345678000195",
+      "razao_social": "Empresa Exemplo Ltda",
+      "nome_fantasia": "Loja Exemplo",
+      "inscricao_estadual": "0010000000000",
+      "inscricao_municipal": "152422",
+      "regime_tributario": "REGIME_NORMAL",
+      "endereco": {
+        "logradouro": "Avenida Rondon Pacheco",
+        "numero": "1000",
+        "bairro": "Centro",
+        "codigo_municipio": "3170206",
+        "municipio": "Uberlândia",
+        "uf": "MG",
+        "cep": "38400000"
+      }
+    },
+    "nota": {
+      "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+      "referencia": "venda-pdv03-815",
+      "serie": 1,
+      "data_emissao": "2026-12-28T12:00:00-03:00",
+      "natureza_operacao": "VENDA",
+      "itens": [
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        },
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        },
+        {
+          "codigo": "P001",
+          "descricao": "Caneca de cerâmica",
+          "ncm": "69120000",
+          "cfop": "5102",
+          "unidade": "UN",
+          "quantidade": "2",
+          "valor_unitario": "14.90",
+          "desconto": "0",
+          "outros": "0",
+          "impostos": {
+            "icms": {
+              "origem": "0",
+              "cst": "00",
+              "aliquota": "18.00"
+            },
+            "pis": {
+              "cst": "01",
+              "aliquota": "1.65"
+            },
+            "cofins": {
+              "cst": "01",
+              "aliquota": "7.60"
+            },
+            "ibs_cbs": {
+              "cst": "000",
+              "classificacao": "000001"
+            }
+          }
+        }
+      ],
+      "pagamentos": [
+        {
+          "meio": "CARTAO_CREDITO",
+          "valor": "30.00"
+        },
+        {
+          "meio": "CARTAO_DEBITO",
+          "valor": "30.00"
+        },
+        {
+          "meio": "PIX",
+          "valor": "29.40"
+        }
+      ],
+      "troco": "0.00",
+      "valor_total": "89.40",
+      "consumidor": {
+        "cpf": "12345678909",
+        "nome": "Maria Exemplo"
+      }
+    },
+    "totais": {
+      "total": "89.40",
+      "produtos": "89.40",
+      "desconto": "0.00",
+      "outros": "0.00",
+      "base_icms": "89.40",
+      "icms": "16.08",
+      "fcp": "0.00",
+      "pis": "1.47",
+      "cofins": "6.78",
+      "base_ibs_cbs": "65.07",
+      "ibs": "0.06",
+      "cbs": "0.60"
+    },
+    "itens": [
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.69",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.20"
+      },
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.69",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.20"
+      },
+      {
+        "bruto": "29.80",
+        "liquido": "29.80",
+        "base_icms": "29.80",
+        "icms": "5.36",
+        "fcp": "0.00",
+        "base_fcp": "29.80",
+        "base_pis": "29.80",
+        "pis": "0.49",
+        "base_cofins": "29.80",
+        "cofins": "2.26",
+        "base_rtc": "21.69",
+        "ibs_uf": "0.02",
+        "ibs_mun": "0.00",
+        "cbs": "0.20"
+      }
+    ]
+  }
+]

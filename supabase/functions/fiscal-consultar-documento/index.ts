@@ -193,6 +193,9 @@ interface ContextoRpc {
   envios?: Array<{ chave_prevista?: string | null; modo?: string | null }>;
 }
 
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
+import { consultar as consultarNativo } from "../_shared/nfce-direta/servico.ts";
+
 Deno.serve(async (req: Request) => {
   const cors = decideCors(req, origensPermitidasEnv());
   if (cors.tipo === "negada") return jsonResponse({ error: "Origem não permitida." }, 403);
@@ -254,6 +257,13 @@ Deno.serve(async (req: Request) => {
         .select("id, tipo_documento, provedor_id, id_dfe, retorno_provedor")
         .eq("id", documentoFiscalId).eq("empresa_id", empresaId).maybeSingle();
       const documentoConectorId = docMotor ? documentoDoConector(docMotor) : null;
+      if(docMotor?.retorno_provedor?.motor==="conector_supabase"){
+        if(!modoServidor)return encaminharConector(req,"consultar",{documento_fiscal_id:documentoFiscalId});
+        try{
+          const admin=adminServidor??criarClienteAdmin();
+          return responder(await consultarNativo({admin,user:admin,empresaId,config:{}},documentoFiscalId));
+        }catch{return responder({status:"situacao_desconhecida",mensagem:"A consulta do conector permanece pendente. Nenhum reenvio foi realizado."},202);}
+      }
       if (documentoConectorId) {
         return consultarNfceConector({
           admin: criarClienteAdmin(), empresaId, documentoFiscalId, documentoConectorId, acao, responder,

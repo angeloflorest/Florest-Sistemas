@@ -1,6 +1,15 @@
 # Configuração das funções publicadas, conferida em 30/11/2026.
 # Não contém credenciais e não executa publicação automaticamente.
 
+[functions.fiscal-conector-supabase]
+verify_jwt = true
+entrypoint = "./functions/fiscal-conector-supabase/index.ts"
+
+[functions.fiscal-conector-reconciliar]
+# Token próprio do worker; somente consulta, sem autorização de emissão.
+verify_jwt = false
+entrypoint = "./functions/fiscal-conector-reconciliar/index.ts"
+
 [functions.gastronomia-cardapio]
 verify_jwt = false
 entrypoint = "./functions/gastronomia-cardapio/index.ts"

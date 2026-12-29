@@ -46,6 +46,7 @@ import {
   origensPermitidasEnv,
 } from "./dadosjah.ts";
 import { enviarCertificadoConector, motorNfceEhConector } from "./conector-certificado.ts";
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
 
 type ClienteAdmin = ReturnType<typeof criarClienteAdmin>;
 
@@ -146,7 +147,7 @@ Deno.serve(async (req: Request) => {
     if (!config) {
       return responder({ error: "Preencha e salve as Configurações Fiscais da empresa antes de enviar o certificado." }, 422);
     }
-    if (!motorNfceEhConector() && !config.dadosjah_usuario_criado) {
+    if (config.nfce_motor !== "conector_supabase" && !motorNfceEhConector() && !config.dadosjah_usuario_criado) {
       return responder(
         { error: "Cadastre a empresa na Dados Jah antes de enviar o certificado." },
         422
@@ -196,7 +197,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = criarClienteAdmin();
-    if (motorNfceEhConector()) {
+    if(config.nfce_motor==="conector_supabase")return encaminharConector(req,"certificado",{arquivo:fileBase64,senha:senhaCertificado});
+    if (!config.nfce_motor && motorNfceEhConector()) {
       return enviarCertificadoConector({
         admin, empresaId, config, arquivo: fileBase64, senha: senhaCertificado, responder,
       });

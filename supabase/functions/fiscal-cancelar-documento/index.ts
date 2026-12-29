@@ -229,6 +229,8 @@ function interpretarEventoCancelamento(
   return { tipo: "confirmado", cStat, xMotivo, duplicidade: cStat === CSTAT_DUPLICIDADE, nProtCan };
 }
 
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
+
 Deno.serve(async (req: Request) => {
   const cors = decideCors(req, origensPermitidasEnv());
   if (cors.tipo === "negada") {
@@ -333,6 +335,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const documentoConectorId = documentoDoConector(doc);
+  if(doc.retorno_provedor?.motor==="conector_supabase")return encaminharConector(req,"cancelar",{documento_fiscal_id:documentoFiscalId,justificativa});
   if (documentoConectorId) {
     return cancelarNfceConector({
       admin: criarClienteAdmin(), empresaId, documentoFiscalId, documentoConectorId, justificativa, responder,

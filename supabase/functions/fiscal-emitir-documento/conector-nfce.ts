@@ -13,7 +13,7 @@ import { ratearAjustesBar } from "./bar-financeiro.mjs";
 
 type Admin = {
   from: (t: string) => any;
-  rpc: (n: string, a?: Record<string, unknown>) => Promise<{ data: any; error: any }>;
+  rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: any; error: any }>;
 };
 type Responder = (body: unknown, status?: number) => Response;
 
@@ -397,7 +397,7 @@ export async function emitirNfcePeloConector(opts: {
 
     const serie = Number(config.nfce_serie || 1);
     const serieOk = Number.isFinite(serie) && serie >= 1 ? serie : 1;
-    const falhaSerie = await alinharSerie(admin, empresaId, empresa.id!, serieOk, ambiente === "producao" ? "1" : "2");
+    const falhaSerie = await alinharSerie(admin, empresaId, empresa.id!, serieOk, "2");
     if (falhaSerie) {
       await reverter(admin, documentoFiscalId, empresaId, falhaSerie);
       return responder({ error: falhaSerie }, 422);

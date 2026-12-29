@@ -139,6 +139,7 @@ import {
 import { montarChave } from "./chave.ts";
 import { validarSaldoBar, conferirTotaisBar, ratearAjustesBar } from "./bar-financeiro.mjs";
 import { emitirNfcePeloConector, motorNfceEhConector } from "./conector-nfce.ts";
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
 // Migration 42: teste de homologação da contingência (tpEmis=9). Inerte sem o secret FISCAL_CTG_TESTE_HOMOLOG e fora de tpAmb=2.
 import {
   anexoPreliminarTesteCtg,
@@ -215,7 +216,7 @@ function hojeSaoPaulo(agora = new Date()): string {
 function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: string): string[] {
   const p: string[] = [];
   const falta = (nome: string, ok: boolean) => { if (!ok) p.push(nome); };
-  const motorConector = motorNfceEhConector();
+  const motorConector = false; // O motor nativo é selecionado por empresa e bloqueado em produção.
 
   const dados: string[] = [];
   const preenchido = (v: unknown) => typeof v === "string" ? v.trim() !== "" : v !== null && v !== undefined;
@@ -661,7 +662,16 @@ Deno.serve(async (req: Request) => {
 
   // Modelo 65 pelo Conector Fiscal: a venda já está gravada; o PDV continua chamando esta função.
   // O teste de contingência em homologação permanece no caminho da Dados Jah.
-  if (motorNfceEhConector() && body?.teste_contingencia_homologacao !== true) {
+  const { data: motorEmpresa, error: erroMotorEmpresa } = await admin.from("configuracoes_fiscais")
+    .select("nfce_motor").eq("empresa_id",empresaId).maybeSingle();
+  if(erroMotorEmpresa)return responder({error:"Não foi possível conferir o emissor desta empresa."},503);
+  if(motorEmpresa?.nfce_motor==="conector_supabase"){
+    if(body?.teste_contingencia_homologacao===true)return responder({error:"O teste de contingência da Dados Jah exige selecionar a Dados Jah nesta empresa."},422);
+    return encaminharConector(req,"emitir",{documento_fiscal_id:documentoFiscalId});
+  }
+  // Compatibilidade com a instalação legada anterior à migração. O padrão explícito
+  // dadosjah sempre prevalece sobre qualquer secret global antigo.
+  if (!motorEmpresa?.nfce_motor && motorNfceEhConector() && body?.teste_contingencia_homologacao !== true) {
     const ajuste = gastronomiaFiscal
       ? gastronomiaFiscal
       : barFiscal
