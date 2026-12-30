@@ -32,10 +32,6 @@ function montarFonteErp(dir) {
       js = inserirBloco(js, '/* [[bloco:clientes-lista]] */', clientes.slice(0, corte));
       js = inserirBloco(js, '/* [[bloco:clientes-resto]] */', clientes.slice(corte));
     }
-    const fornecedoresPath = path.join(root, 'blocos', 'fornecedores.js');
-    if (fs.existsSync(fornecedoresPath) && js.includes('/* [[bloco:fornecedores]] */')) {
-      js = inserirBloco(js, '/* [[bloco:fornecedores]] */', lerBloco(root, 'fornecedores.js'));
-    }
     const produtosPath = path.join(root, 'blocos', 'produtos.js');
     if (fs.existsSync(produtosPath) && js.includes('/* [[bloco:produtos]] */')) {
       const produtos = lerBloco(root, 'produtos.js');

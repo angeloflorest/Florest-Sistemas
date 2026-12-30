@@ -212,11 +212,10 @@
     <div class="sidebar-nav">
       <div class="nav-group-label">ERP</div>
     <div class="nav-item enabled hidden" data-view="inicio" id="nav-inicio"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span class="nav-label">Visão geral</span></div>
-    <div class="nav-item enabled" data-view="clientes" id="nav-clientes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15 20c.3-2.2 2-3.8 4.2-4"/></svg></span><span class="nav-label">Clientes</span></div>
+    <div class="nav-item enabled" data-view="clientes" id="nav-clientes"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15 20c.3-2.2 2-3.8 4.2-4"/></svg></span><span class="nav-label">Pessoas</span></div>
     <div class="nav-item enabled" data-view="produtos" id="nav-produtos"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M3.5 7.2 12 3l8.5 4.2L12 11.4 3.5 7.2Z"/><path d="M3.5 7.2v9.5L12 21l8.5-4.3V7.2"/><path d="M12 11.4V21"/></svg></span><span class="nav-label">Produtos</span></div>
     <div class="nav-item enabled" data-view="estoque" id="nav-estoque"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8l9.5 5 9.5-5L12 3Z"/><path d="M2.5 12.3 12 17.3l9.5-5"/><path d="M2.5 16.3 12 21.3l9.5-5"/></svg></span><span class="nav-label">Estoque</span></div>
     <div class="nav-item enabled" data-view="pdv" id="nav-pdv"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2 3h2.6l2.2 12a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H5.6"/></svg></span><span class="nav-label">PDV / Vendas</span></div>
-    <div class="nav-item enabled" data-view="fornecedores" id="nav-fornecedores"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M2.5 7.5h11v9h-11z"/><path d="M13.5 10.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg></span><span class="nav-label">Fornecedores</span></div>
     <div class="nav-item enabled" data-view="notas-entrada" id="nav-notas-entrada"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg></span><span class="nav-label">Notas de Entrada</span></div>
     <div class="nav-item enabled" data-view="financeiro" id="nav-financeiro"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 2.5v19"/><path d="M16.8 6.8c0-1.8-2.1-2.8-4.8-2.8s-4.8 1.2-4.8 2.8 1.9 2.4 4.8 2.9 4.8 1.3 4.8 3-2.1 3-4.8 3-4.8-.9-4.8-2.6"/></svg></span><span class="nav-label">Financeiro</span></div>
     <div class="nav-item enabled" data-view="fiscal" id="nav-fiscal"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg></span><span class="nav-label">Fiscal</span></div>
@@ -297,14 +296,20 @@
     <div id="view-clientes" class="hidden">
       <div class="view-header">
         <div>
-          <h2>Clientes</h2>
-          <p>Clientes da sua distribuidora.</p>
+          <h2>Pessoas</h2>
+          <p>Cadastro único. Marque se a pessoa é cliente, fornecedor ou garçom.</p>
         </div>
-        <button class="btn-accent" id="btn-novo-cliente">+ Novo cliente</button>
+        <button class="btn-accent" id="btn-novo-cliente">+ Nova pessoa</button>
       </div>
 
-      <div class="search-row">
-        <input type="text" id="busca-cliente" placeholder="Buscar por nome...">
+      <div class="search-row" style="align-items:center;">
+        <input type="text" id="busca-cliente" placeholder="Buscar por nome, nome fantasia, documento ou telefone...">
+        <select id="filtro-pessoa-papel" title="Papel">
+          <option value="">Todos os papéis</option>
+          <option value="cliente">Cliente</option>
+          <option value="fornecedor">Fornecedor</option>
+          <option value="garcom">Garçom</option>
+        </select>
       </div>
 
       <div class="table-card">
@@ -312,6 +317,7 @@
           <thead>
             <tr>
               <th>Nome</th>
+              <th>Papéis</th>
               <th>Telefone</th>
               <th>E-mail</th>
               <th>Cidade</th>
@@ -321,7 +327,7 @@
           <tbody id="tabela-clientes-body">
           </tbody>
         </table>
-        <div id="clientes-empty" class="empty-state hidden">Nenhum cliente cadastrado ainda. Clique em "+ Novo cliente" para começar.</div>
+        <div id="clientes-empty" class="empty-state hidden">Nenhuma pessoa cadastrada ainda. Clique em "+ Nova pessoa" para começar.</div>
       </div>
     </div>
 
@@ -1228,39 +1234,6 @@
       </div>
     </div>
 
-    <!-- ===== VIEW: FORNECEDORES ===== -->
-    <div id="view-fornecedores" class="hidden">
-      <div class="view-header">
-        <div>
-          <h2>Fornecedores</h2>
-          <p>Fornecedores da sua distribuidora. Os mesmos cadastros são usados e vinculados nas Notas de Entrada.</p>
-        </div>
-        <button class="btn-accent" id="btn-novo-fornecedor">+ Novo fornecedor</button>
-      </div>
-
-      <div class="search-row">
-        <input type="text" id="busca-fornecedor" placeholder="Buscar por razão social, nome fantasia ou CNPJ..." autocomplete="off">
-      </div>
-
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>Fornecedor</th>
-              <th>CNPJ / CPF</th>
-              <th>Cidade / UF</th>
-              <th>Telefone</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="tabela-fornecedores-body">
-          </tbody>
-        </table>
-        <div id="fornecedores-empty" class="empty-state hidden">Nenhum fornecedor encontrado. Clique em "+ Novo fornecedor" ou importe uma nota de entrada por XML.</div>
-        <div id="fornecedores-paginacao" class="paginacao hidden"></div>
-      </div>
-    </div>
-
     <!-- ===== VIEW: NOTAS DE ENTRADA ===== -->
     <div id="view-notas-entrada" class="hidden">
       <div class="view-header">
@@ -1684,12 +1657,9 @@
         </div>
       </div>
 
-      <!-- ---- SUBVIEW: GARÇONS (Fase 4; coluna Usuário na Fase 5 — Migration 022) ----
-           Tela simples: nome + usuário (login) + ações (Editar/Excluir). Sem Ativo/Inativo, sem
-           filtro, sem e-mail — por trás, é só public.perfis (papel='funcionario', permissões fixas
-           do garçom); "Excluir" é desativação lógica (bar_garcom_excluir), nunca apaga o perfil nem
-           o histórico. Um garçom antigo (de antes da Fase 5) pode aparecer sem usuário ainda — a
-           coluna mostra "—" até que alguém o edite e defina um. -->
+      <!-- ---- SUBVIEW: GARÇONS ----
+           Lista de consulta das pessoas com login de garçom ativo. Cadastro, usuário e senha
+           ficam no cadastro único de pessoas. "Excluir" continua sendo desativação lógica. -->
       <div id="bar-sub-garcons" class="bar-subview hidden">
         <div class="view-header" style="padding:0 0 12px;">
           <div></div>
@@ -2600,79 +2570,6 @@
   </div>
 </div>
 
-<!-- ===== MODAL: NOVO / EDITAR FORNECEDOR ===== -->
-<div id="modal-fornecedor" class="modal-overlay hidden">
-  <div class="modal-card">
-    <h3 id="modal-fornecedor-titulo">Novo fornecedor</h3>
-    <div id="fornecedor-msg"></div>
-    <form id="form-fornecedor">
-      <input type="hidden" id="forn-id">
-      <div class="field-row">
-        <div class="field">
-          <label>CNPJ / CPF</label>
-          <input type="text" id="forn-cnpj" required placeholder="Somente números ou com pontuação">
-        </div>
-        <div class="field">
-          <label>Inscrição estadual</label>
-          <input type="text" id="forn-ie" placeholder="Opcional">
-        </div>
-      </div>
-      <div class="field">
-        <label>Razão social</label>
-        <input type="text" id="forn-razao" required>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>Nome fantasia</label>
-          <input type="text" id="forn-fantasia" placeholder="Opcional">
-        </div>
-        <div class="field">
-          <label>Telefone</label>
-          <input type="text" id="forn-telefone" placeholder="(00) 00000-0000">
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>CEP</label>
-          <input type="text" id="forn-cep">
-        </div>
-        <div class="field">
-          <label>Número</label>
-          <input type="text" id="forn-numero">
-        </div>
-      </div>
-      <div class="field">
-        <label>Endereço</label>
-        <input type="text" id="forn-endereco" placeholder="Rua, avenida...">
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>Bairro</label>
-          <input type="text" id="forn-bairro">
-        </div>
-        <div class="field">
-          <label>Complemento</label>
-          <input type="text" id="forn-complemento">
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>Município</label>
-          <input type="text" id="forn-municipio">
-        </div>
-        <div class="field">
-          <label>UF</label>
-          <input type="text" id="forn-uf" maxlength="2" placeholder="Ex: SP">
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary" id="btn-cancelar-fornecedor">Cancelar</button>
-        <button type="submit" class="btn-primary" id="btn-salvar-fornecedor" style="width:auto; padding:10px 20px;">Salvar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <!-- ===== MODAL: NOVO / EDITAR CLIENTE ===== -->
 <!-- ===== MODAL: USUÁRIO (FUNCIONÁRIO) ===== -->
 <div id="modal-ambiente" class="modal-overlay hidden">
@@ -2743,11 +2640,18 @@
 </div>
 
 <div id="modal-cliente" class="modal-overlay hidden">
-  <div class="modal-card">
-    <h3 id="modal-cliente-titulo">Novo cliente</h3>
+  <div class="modal-card modal-card-wide">
+    <h3 id="modal-cliente-titulo">Nova pessoa</h3>
     <div id="cliente-msg"></div>
-    <form id="form-cliente">
+    <form id="form-cliente" autocomplete="off">
       <input type="hidden" id="cliente-id">
+      <input type="hidden" id="pessoa-perfil-id">
+      <div class="modal-section-label" style="margin-top:0; padding-top:0; border-top:0;">Papéis desta pessoa</div>
+      <div class="field-row">
+        <label class="cfg-check"><input type="checkbox" id="pessoa-eh-cliente"><span>Cliente<em>Aparece no PDV, contas a receber e demais telas de cliente.</em></span></label>
+        <label class="cfg-check"><input type="checkbox" id="pessoa-eh-fornecedor"><span>Fornecedor<em>Usado nas notas de entrada. CNPJ ou CPF passa a ser obrigatório.</em></span></label>
+        <label class="cfg-check" id="pessoa-garcom-opcao"><input type="checkbox" id="pessoa-eh-garcom"><span>Garçom<em>Libera o acesso ao app do garçom. Só o proprietário altera este papel.</em></span></label>
+      </div>
       <div class="field-row">
         <div class="field">
           <label>Nome completo</label>
@@ -2755,7 +2659,17 @@
         </div>
         <div class="field">
           <label>Telefone</label>
-          <input type="text" id="cliente-telefone" required placeholder="(00) 00000-0000">
+          <input type="text" id="cliente-telefone" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nome fantasia</label>
+          <input type="text" id="pessoa-nome-fantasia" placeholder="Opcional">
+        </div>
+        <div class="field">
+          <label>CPF / CNPJ</label>
+          <input type="text" id="cliente-cpf" placeholder="CPF ou CNPJ">
         </div>
       </div>
       <div class="field-row">
@@ -2764,8 +2678,8 @@
           <input type="email" id="cliente-email">
         </div>
         <div class="field">
-          <label>CPF / CNPJ</label>
-          <input type="text" id="cliente-cpf" placeholder="CPF ou CNPJ">
+          <label>Inscrição Estadual (opcional)</label>
+          <input type="text" id="cliente-inscricao-estadual" maxlength="14" inputmode="numeric" placeholder="Somente números">
         </div>
       </div>
       <div class="field-row">
@@ -2802,15 +2716,31 @@
           <input type="text" id="cliente-uf" maxlength="2" placeholder="Ex: SP">
         </div>
       </div>
-      <div class="field-row">
+      <div class="field">
+        <label>Código IBGE do município (opcional)</label>
+        <input type="text" id="cliente-codigo-ibge" maxlength="7" inputmode="numeric" placeholder="7 dígitos">
+      </div>
+      <div id="pessoa-garcom-card" class="hidden">
+        <div class="modal-section-label">Acesso do garçom</div>
+        <div class="modal-section-hint">O nome do login é o nome da pessoa. O garçom entra com o e-mail da empresa, este usuário e a senha.</div>
         <div class="field">
-          <label>Inscrição Estadual (opcional)</label>
-          <input type="text" id="cliente-inscricao-estadual" maxlength="14" inputmode="numeric" placeholder="Somente números">
+          <label>Usuário</label>
+          <input type="text" id="pessoa-garcom-usuario" maxlength="60" autocomplete="off" placeholder="sem espaços, de 2 a 60 caracteres">
         </div>
-        <div class="field">
-          <label>Código IBGE do município (opcional)</label>
-          <input type="text" id="cliente-codigo-ibge" maxlength="7" inputmode="numeric" placeholder="7 dígitos">
+        <div class="field-row">
+          <div class="field">
+            <label id="pessoa-garcom-senha-rotulo">Senha</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="pessoa-garcom-senha" maxlength="18" autocomplete="new-password" placeholder="de 6 a 18 caracteres" style="flex:1;">
+              <button type="button" class="btn-secondary" id="btn-pessoa-garcom-gerar-senha" style="white-space:nowrap;">Gerar</button>
+            </div>
+          </div>
+          <div class="field">
+            <label id="pessoa-garcom-senha-confirmar-rotulo">Confirmar senha</label>
+            <input type="text" id="pessoa-garcom-senha-confirmar" maxlength="18" autocomplete="new-password">
+          </div>
         </div>
+        <div class="modal-section-hint" id="pessoa-garcom-senha-dica">Entregue esta senha ao garçom.</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="btn-cancelar-cliente">Cancelar</button>

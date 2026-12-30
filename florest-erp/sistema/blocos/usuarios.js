@@ -1,9 +1,9 @@
 // ---------- Usuários e Acessos ----------
 const ROTULO_MODULO = Object.fromEntries(
-  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]),PERMISSOES_EXPRESS.map(p=>[p.k,p.rotulo]))
+  MODULOS_ACESSO.map(m => [m.k, m.rotulo]).concat(PERMISSOES_ERP_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_BAR_DETALHE.map(p => [p.k, p.rotulo]), PERMISSOES_GASTRONOMIA.map(p => [p.k,p.rotulo]),PERMISSOES_ROTISSERIA.map(p=>[p.k,p.rotulo]),PERMISSOES_EXPRESS.map(p=>[p.k,p.rotulo]))
 );
-let usuariosLista = [];
-
+let usuariosLista = [];
+
 async function carregarUsuarios(){
   $('usuarios-msg').innerHTML = '';
   const { data, error } = await supabase.rpc(acesso.papel === 'proprietario' ? 'florest_usuarios_listar' : 'usuarios_listar');
@@ -56,7 +56,7 @@ const DETALHES_PERMISSOES_USUARIO = {
 };
 
 function secoesPermissoesUsuario(){
-  const secoes = [{ titulo: 'ERP', permissoes: MODULOS_ACESSO.filter(m => !m.moduloComercial) }];
+  const secoes = [{ titulo: 'ERP', permissoes: MODULOS_ACESSO.filter(m => !m.moduloComercial).concat(PERMISSOES_ERP_DETALHE) }];
   for(const { chave } of MODULOS_COMERCIAIS){
     if(!modulosComerciais[chave]) continue;
     const entradas = MODULOS_ACESSO.filter(m => m.moduloComercial === chave);
@@ -158,8 +158,8 @@ function abrirModalUsuario(u){
   $('modal-usuario').classList.remove('hidden');
   setTimeout(() => (novo ? $('usr-nome') : $('usr-status')).focus(), 0);
 }
-function fecharModalUsuario(){ $('modal-usuario').classList.add('hidden'); }
-
+function fecharModalUsuario(){ $('modal-usuario').classList.add('hidden'); }
+
 $('btn-novo-usuario').addEventListener('click', () => abrirModalUsuario(null));
 $('btn-usr-cancelar').addEventListener('click', fecharModalUsuario);
 $('btn-usr-gerar-senha').addEventListener('click', () => { $('usr-senha').value = gerarSenhaAleatoria(); });
@@ -249,8 +249,8 @@ $('form-usuario').addEventListener('submit', async (e) => {
   } finally {
     btn.disabled = false; btn.textContent = 'Salvar';
   }
-});
-
+});
+
 // Lista proprietários, funcionários e garçons; a autorização real é aplicada no banco.
 carregarUsuarios=async function(){
   $('usuarios-msg').innerHTML='';
