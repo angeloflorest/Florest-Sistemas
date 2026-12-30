@@ -9,7 +9,8 @@ start_cluster() {
   export PGDATA="$work/$1"
   initdb --no-locale -E UTF8 --auth-local=trust --auth-host=reject > /dev/null
   pg_ctl -o "-k $work -h ''" -l "$work/$1.log" -w start
-  psql -X -v ON_ERROR_STOP=1 -c 'CREATE ROLE leitor_a; CREATE ROLE leitor_b;'
+  sql -c 'CREATE ROLE leitor_a;'
+  if [ "$1" = origem ]; then sql -c 'CREATE ROLE leitor_b;'; fi
 }
 sql() { psql -X -qAt -v ON_ERROR_STOP=1 "$@"; }
 snapshot() {
@@ -57,7 +58,23 @@ sql -f "$work/evento.sql"
 snapshot > "$work/confirmado"
 pg_ctl -w stop
 start_cluster destino
-pg_restore --exit-on-error --single-transaction -d postgres "$work/base.dump"
+restore_dump() {
+  pg_restore --exit-on-error --single-transaction -d postgres "$work/base.dump"
+}
+# Simular um destino sem um dos papéis utilizados pelas permissões do dump.
+# Exigir falha na aplicação das permissões e ausência de tabelas parciais.
+if LC_ALL=C restore_dump 2>"$work/falha.log"; then
+  echo "Restauração aceita sem papel obrigatório"
+  exit 1
+fi
+grep -F 'role "leitor_b" does not exist' "$work/falha.log" >/dev/null
+[ "$(sql -c "SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace")" = 0 ] || {
+  echo "Objetos parciais após falha de restauração"
+  exit 1
+}
+echo "Falha por papel ausente revertida sem objetos parciais."
+sql -c 'CREATE ROLE leitor_b;'
+restore_dump
 snapshot > "$work/depois"
 cmp "$work/antes" "$work/depois"
 check() {
