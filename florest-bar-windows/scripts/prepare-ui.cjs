@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
 const root=path.resolve(__dirname,'../..'),out=path.resolve(__dirname,'../src/renderer');
-const raw=fs.readFileSync(path.join(root,'florest-erp/sistema/index.html'),'utf8');
+const raw=require('../../florest-erp/sistema/erp-fonte.cjs').montarFonteErp(path.join(root,'florest-erp/sistema'));
 // A main inclui um script da Gastronomia dentro do template DANFE; seu fechamento encerra o módulo HTML prematuramente. Não pertence ao Bar.
 let html=raw.replace(/\r\n/g,'\n').replace('<script src="./gastronomia-fotos.js" defer></script>','');const m=html.match(/<script type="module">([\s\S]*?)<\/script>/);if(!m)throw Error('Módulo original não localizado');let code=m[1];
 function patch(a,b){if(!code.includes(a))throw Error('Referência mudou: '+a.slice(0,80));code=code.replace(a,b);}

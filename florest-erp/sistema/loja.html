@@ -3,7 +3,8 @@
 import {vitrine} from './meu-site.js'
 const host=document.querySelector('#site'),loja=new URLSearchParams(location.search).get('loja')
 async function request(pedido=null){
-const r=await fetch('https://etulhyboogqhyyevpnlo.supabase.co/rest/v1/rpc/vitrine_publica',{method:'POST',headers:{apikey:'sb_publishable_UCNen-tR3sZvlMvNBCzh3w_6Wer5Pin','Content-Type':'application/json'},body:JSON.stringify({loja,pedido})})
+const testes=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+const r=await fetch((testes?'https://rvgglfsotqpkehekoksn':'https://etulhyboogqhyyevpnlo')+'.supabase.co/rest/v1/rpc/vitrine_publica',{method:'POST',headers:{apikey:testes?'sb_publishable_75sa1pUdHJYM7c_lGRMphg_2wYd0z9F':'sb_publishable_UCNen-tR3sZvlMvNBCzh3w_6Wer5Pin','Content-Type':'application/json'},body:JSON.stringify({loja,pedido})})
 const data=await r.json()
 if(!r.ok)throw Error(data.code==='P0001'?data.message:'Não foi possível confirmar. Tente novamente.')
 return data

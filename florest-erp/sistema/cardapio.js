@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),token=new URLSearchParams(location.hash.slice(1)).get('loja')||'',endpoint='https://etulhyboogqhyyevpnlo.supabase.co/functions/v1/gastronomia-cardapio',key='florest-cardapio:'+token;
+const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),token=new URLSearchParams(location.hash.slice(1)).get('loja')||'',endpoint=(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)?'https://rvgglfsotqpkehekoksn':'https://etulhyboogqhyyevpnlo')+'.supabase.co/functions/v1/gastronomia-cardapio',key='florest-cardapio:'+token;
 let catalog,cart=[],pending=null,receipt=null,busy=false,category='',polling=false,tableIdentity=null;try{const saved=JSON.parse(localStorage.getItem(key)||'{}');cart=saved.cart||[];pending=saved.pending||null;receipt=saved.receipt||null}catch{}
 const confirmationProtocol='cardapio-confirmacao-v2';
 // Tentativas recuperadas sem prova v2 de recusa são incertas, inclusive as gravadas pela versão antiga.

@@ -1,12 +1,14 @@
 """Valida a aba NFC-e e navegação da pesquisa, sem consultar ou emitir nota real."""
-import re
+import re, subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=(Path(__file__).resolve().parents[1]/'index.html').read_text()
+base=Path(__file__).resolve().parents[1]
+html=(base/'index.html').read_text(encoding='utf-8')
+fonte=subprocess.check_output(['node','-e',"process.stdout.write(require('./erp-fonte.cjs').lerFonteErp())"], cwd=base, text=True)
 a=html.index('    <div id="view-fiscal"');b=html.index('    <div id="view-',a+10)
 pane=html[a:b].replace('id="view-fiscal" class="hidden"','id="view-fiscal"')
 def source(name):
- start=re.search(r'(?:async )?function '+name+r'\(',html).start();end=re.search(r'^}\s*$',html[start:],re.M).end();return html[start:start+end]
+ start=re.search(r'(?:async )?function '+name+r'\(',fonte).start();end=re.search(r'^}\s*$',fonte[start:],re.M).end();return fonte[start:start+end]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1366,'height':768});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const pure=html.slice(html.indexOf('const barNovoDia ='),html.indexOf('// ---------- Fim dos cálculos puros'));
 const loader=html.slice(html.indexOf('async function barNovoGerar('),html.indexOf("$('btn-bar-rel-exportar-xlsx').onclick"));
 function setup(){let allowed=true,company='A',calls=0,reply,request;const c=vm.createContext({Intl,Date,Map,Set,Number,JSON,Error,

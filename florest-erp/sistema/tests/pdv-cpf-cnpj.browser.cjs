@@ -1,6 +1,6 @@
 'use strict';
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 function source(name){const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);const tail=html.slice(start),end=tail.search(/^}\r?$/m);assert.ok(end>0,name+' fim');return tail.slice(0,end+1)}
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  const field=html.match(/<div class="pdx-cpf-nota">[\s\S]*?<\/div>/)[0];

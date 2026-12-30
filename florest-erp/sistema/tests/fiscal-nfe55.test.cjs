@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const modelo='data:text/javascript;base64,'+Buffer.from(fs.readFileSync(path.join(__dirname,'../fiscal-nfe55-modelo.js'),'utf8')).toString('base64');
 const source=fs.readFileSync(path.join(__dirname,'../fiscal-nfe55.js'),'utf8').replace("'./fiscal-nfe55-modelo.js'",JSON.stringify(modelo));
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 const moduleUrl='data:text/javascript;base64,'+Buffer.from(source).toString('base64');
 test('NF-e é modelo 55 e usa a série do cadastro, sem constante fixa',async()=>{const m=await import(moduleUrl);assert.equal(m.NFE55_MODELO,'55');assert.equal(m.NFE55_SERIE,undefined);});
 test('pesquisa exige venda ou período válido, sem interpretar código como SQL',async()=>{

@@ -1,7 +1,7 @@
 // Testa as funções reais da grade com respostas atrasadas e fora de ordem.
 const {chromium}=require('playwright'),acorn=require('acorn'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
- const page=await browser.newPage(),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(s=>s.includes('function gsRender('));
+ const page=await browser.newPage(),html=require('./erp-fonte.cjs').lerFonteErp(),script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(s=>s.includes('function gsRender('));
  const names=['gsRender','gsOrders','gsOrderChannelHeader','gsOrderChannel','gsTime'],functions=acorn.parse(script,{ecmaVersion:'latest',sourceType:'module'}).body.filter(n=>n.type==='FunctionDeclaration'&&names.includes(n.id.name)).map(n=>script.slice(n.start,n.end)).join('\n');
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('http://localhost/**',route=>{const p=new URL(route.request().url()).pathname;if(p==='/')return route.fulfill({contentType:'text/html',body:'<main id="view-gastronomia"><div id="gs-nav"></div><div><button id="gs-new"></button><button id="gs-refresh"></button></div><div id="gs-body"></div><dialog id="gs-dialog"></dialog></main>'});return route.fulfill({contentType:p.endsWith('.svg')?'image/svg+xml':'text/javascript',body:fs.readFileSync(path.join(__dirname,'..',p),'utf8')})});

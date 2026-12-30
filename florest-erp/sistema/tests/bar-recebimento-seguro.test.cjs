@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const sources=[['navegador','../index.html'],['Windows','../../../florest-bar-windows/src/renderer/erp-bar.js']];
+const sources=[['navegador',null],['Windows','../../../florest-bar-windows/src/renderer/erp-bar.js']];
 for(const [name,file] of sources){
- const code=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const code=file?fs.readFileSync(path.join(__dirname,file),'utf8'):require('./erp-fonte.cjs').lerFonteErp();
  function fixture(){
   const storage=new Map(),calls=[];let fail=false,estornado=false,queryError=null,prepareError=false;
   const ctx=vm.createContext({empresaCache:{empresaId:'empresa'},acesso:{userId:'operador'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},prepararTaxasRecebimentoMesa:async(_s,formas)=>{if(prepareError)throw Error('Cancelado');return formas.map(p=>({...p,taxas:{bandeira:'Visa'}}))},supabase:{from:()=>{const q={select:()=>q,eq:()=>q,then:resolve=>resolve({data:estornado?[{id:'p',estornado:true}]:[],error:queryError})};return q;},rpc:async(_name,args)=>{calls.push(JSON.parse(JSON.stringify(args)));return fail?{error:{code:'FETCH_ERROR',message:'Sem resposta'}}:{data:[{pagamento_id:'p',saldo_restante:0}]};}}});
@@ -18,7 +18,7 @@ for(const [name,file] of sources){
  test(name+': pendências de outro operador ficam isoladas',async()=>{const f=fixture();f.fail(true);await f.pay('a');f.ctx.acesso.userId='outro';f.fail(false);await f.pay('b');assert.equal(f.calls[1].p_idempotencia,'b');assert.equal(f.storage.size,1)});
 }
 for(const [name,file] of sources){
- const code=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const code=file?fs.readFileSync(path.join(__dirname,file),'utf8'):require('./erp-fonte.cjs').lerFonteErp();
  test(name+': lançar R$25 e receber integral libera a mesa sem selecionar produtos',async()=>{
   const nodes=new Map(),storage=new Map();let saldo=25,status='ocupada',writes=0,finished=0;
   const el=id=>{if(!nodes.has(id))nodes.set(id,{value:id==='bar-mesa-pagamento-valor'?'25.00':'',innerHTML:'',classList:{contains:()=>true}});return nodes.get(id)};

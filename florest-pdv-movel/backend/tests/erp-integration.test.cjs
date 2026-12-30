@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
-const html=fs.readFileSync(path.join(__dirname,'../../../florest-erp/sistema/index.html'),'utf8');
+const html=require('../../../florest-erp/sistema/erp-fonte.cjs').montarFonteErp(path.join(__dirname,'../../../florest-erp/sistema'));
 function part(start,end){const i=html.indexOf(start),j=html.indexOf(end,i);assert.ok(i>=0&&j>i);return html.slice(i,j);}
 test('relatórios identificam celular sem mudar o rótulo do PDV Principal',()=>{const c=vm.createContext({});vm.runInContext(part('function pdvMovelRotuloVenda(', '// ---------- Financeiro'),c);assert.equal(c.pdvMovelRotuloVenda({}),'PDV Principal');assert.equal(c.pdvMovelRotuloVenda({pdv_movel_caixa_id:'id',pdv_movel_caixas:{numero:2,aberto_por_nome:'Ana'}}),'PDV Móvel · Caixa 2 · Ana');});
 test('consolidado inclui pagamentos móveis separados uma vez e preserva o fluxo de outros módulos',async()=>{

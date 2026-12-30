@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 function source(name){const start=html.search(new RegExp('^(?:async )?function '+name+'\\(','m'));assert.ok(start>=0,name);const tail=html.slice(start);const first=tail.split('\n')[0];if(first.trimEnd().endsWith('}'))return first;const end=tail.search(/^}\r?$/m);assert.ok(end>=0,name+' end');return tail.slice(0,end+1)}
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('http://localhost/**',route=>{const pathname=new URL(route.request().url()).pathname;return route.fulfill(pathname==='/'?{contentType:'text/html',body:'<div id="root"></div>'}:{contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'..',pathname),'utf8')})});await page.goto('http://localhost/');

@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(process.env.ERP_HTML||path.join(__dirname,'../index.html'),'utf8');
+const html=process.env.ERP_HTML?fs.readFileSync(process.env.ERP_HTML,'utf8'):require('./erp-fonte.cjs').lerFonteErp();
 
 test('XML permite nova operação depois que a anterior terminou',async()=>{
  const a=ambiente();await a.context.xmlcAbrir();a.el('xmlc-mes').value='2026-09';

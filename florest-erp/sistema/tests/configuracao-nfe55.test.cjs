@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../configuracao-nfe55.js'),'utf8');
 const moduleUrl='data:text/javascript;base64,'+Buffer.from(source).toString('base64');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./erp-fonte.cjs').lerFonteErp();
 test('numeração NF-e: série configurável, último 150 implica próximo 151, confirmação obrigatória',async()=>{
  const {validarNumeracaoNfe55:v}=await import(moduleUrl);
  assert.deepEqual(v('1','150',true),{p_serie:'1',p_ultimo_numero:150,p_confirmado:true});assert.equal(v('12','0',true).p_serie,'12');

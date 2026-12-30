@@ -6,7 +6,7 @@ const path=require('node:path');
 test('tela: converter simples, editar grupos, cancelar Excluir e excluir com confirmação',
   {skip:!process.env.BAR_COMPOSTO_BROWSER},async()=>{
   const {chromium}=require(process.env.BAR_COMPOSTO_BROWSER);
-  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const html=require('./erp-fonte.cjs').lerFonteErp();
   const section=html.slice(html.indexOf('<div id="bar-sub-produtos"'),html.indexOf('<div id="bar-sub-relatorios"'));
   const modal=html.slice(html.indexOf('<div id="modal-bar-produto"'),html.indexOf('<!-- ---- MODAL: GARÇOM'));
   const source=html.slice(html.indexOf('// ---------- Produtos Compostos (ex-'),html.indexOf('// ---------- Garçons (Fase 4'));

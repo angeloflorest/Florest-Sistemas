@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const html = fs.readFileSync(process.env.BAR_MESA_HTML || path.join(__dirname, '../index.html'), 'utf8');
+const html = process.env.BAR_MESA_HTML ? fs.readFileSync(process.env.BAR_MESA_HTML, 'utf8') : require('./erp-fonte.cjs').lerFonteErp();
 function trecho(inicio, fim){
   const i=html.indexOf(inicio), j=html.indexOf(fim,i+inicio.length);
   assert.ok(i>=0 && j>i, 'Marcadores do código real encontrados');
