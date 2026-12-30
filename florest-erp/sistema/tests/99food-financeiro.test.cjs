@@ -49,3 +49,30 @@ test('valores monetários inválidos e quantidade zero são recusados',async()=>
 module.exports={sample};
 
 test('modelo 1 da entrega 99Food não exige real_price e não incorpora frete/serviço da plataforma',async()=>{const {normalizeOrder}=await mod,d=sample();d.delivery_type=1;delete d.price.real_price;delete d.price.real_pay_price;d.price.service_price=699;d.price.meal_top_up_price=100;d.promotions=[{promo_type:2,promo_discount:900,shop_subside_price:200}];const n=normalizeOrder(d);assert.equal(n.total,18400);assert.equal(n.precos.total_cliente,null);assert.equal(n.precos.subsidio_loja,200);assert.deepEqual(n.avisos,[])});
+
+test('ERP e função conciliam pagamento parcial e limites de centavos da entrega própria',async()=>{
+ const erp=await import('../99food/normalize.mjs');
+ const backend=await mod;
+ for(const [cobranca,loja,online,taxa] of [
+  [0,0,18399,0],
+  [1,1,18398,0],
+  [7500,7500,10899,0],
+  [18398,18398,1,0],
+  [18399,18399,0,0],
+  [18400,18399,0,1]
+ ]){
+  const pedido=sample();
+  pedido.order_id='1000000000000000001';
+  pedido.price.customer_need_paying_money=cobranca;
+  const entrada=JSON.stringify(pedido);
+  const resultado=backend.normalizeOrder(JSON.parse(entrada));
+  assert.deepEqual(erp.normalizeOrder(JSON.parse(entrada)),resultado);
+  assert.equal(resultado.aguardando_valor_presencial,false);
+  assert.equal(resultado.a_cobrar,cobranca);
+  assert.equal(resultado.valor_presencial_loja,loja);
+  assert.equal(resultado.pago_online,online);
+  assert.equal(resultado.taxa_presencial_plataforma,taxa);
+  assert.equal(resultado.total,loja+online);
+  assert.equal(resultado.a_cobrar,loja+taxa);
+ }
+});
