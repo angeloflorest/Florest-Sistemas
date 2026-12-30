@@ -2867,6 +2867,7 @@
 <link rel="stylesheet" href="florest/tema.css">
 <link rel="stylesheet" href="florest/acesso.css">
 <link rel="stylesheet" href="florest/interface.css">
+<link rel="stylesheet" href="./lancamentos.css?v=20261230-bolinha2">
 <script defer src="florest/interface.js"></script>
 </head>
 <body>
@@ -3071,6 +3072,7 @@
     <div class="nav-item enabled" data-view="pdv" id="nav-pdv"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2 3h2.6l2.2 12a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H5.6"/></svg></span><span class="nav-label">PDV / Vendas</span></div>
     <div class="nav-item enabled" data-view="fornecedores" id="nav-fornecedores"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M2.5 7.5h11v9h-11z"/><path d="M13.5 10.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg></span><span class="nav-label">Fornecedores</span></div>
     <div class="nav-item enabled" data-view="notas-entrada" id="nav-notas-entrada"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg></span><span class="nav-label">Notas de Entrada</span></div>
+    <div class="nav-item enabled hidden" data-view="lancamentos" id="nav-lancamentos"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="nav-label">Lançamentos</span></div>
     <div class="nav-item enabled" data-view="financeiro" id="nav-financeiro"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 2.5v19"/><path d="M16.8 6.8c0-1.8-2.1-2.8-4.8-2.8s-4.8 1.2-4.8 2.8 1.9 2.4 4.8 2.9 4.8 1.3 4.8 3-2.1 3-4.8 3-4.8-.9-4.8-2.6"/></svg></span><span class="nav-label">Financeiro</span></div>
     <div class="nav-item enabled" data-view="fiscal" id="nav-fiscal"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg></span><span class="nav-label">Fiscal</span></div>
     <div class="nav-item enabled" data-view="relatorios" id="nav-relatorios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V10.2M12 20.5V4.5M19.5 20.5v-7.3"/></svg></span><span class="nav-label">Relatórios</span></div>
@@ -3675,7 +3677,7 @@
       <div class="fin-abas" role="tablist" aria-label="Seções do Financeiro">
         <button type="button" class="fin-aba active" id="fin-aba-resumo" data-fin-aba="resumo" role="tab" aria-selected="true">Resumo</button>
         <button type="button" class="fin-aba" id="fin-aba-receber" data-fin-aba="receber" role="tab" aria-selected="false">Contas a Receber</button>
-        <button type="button" class="fin-aba" id="fin-aba-pagar" data-fin-aba="pagar" role="tab" aria-selected="false">Contas a Pagar</button><button type="button" class="fin-aba" id="fin-aba-historico" data-fin-aba="historico" role="tab" aria-selected="false">Histórico de Vendas — PDV Principal</button>
+        <button type="button" class="fin-aba" id="fin-aba-pagar" data-fin-aba="pagar" role="tab" aria-selected="false">Contas a Pagar</button><button type="button" class="fin-aba hidden" id="fin-aba-historico" data-fin-aba="historico" role="tab" aria-selected="false">Histórico de Vendas — PDV Principal</button>
       </div>
 
       <div id="fin-pane-historico" class="hidden"><h3>Histórico de Vendas — PDV Principal</h3><p>As vendas sem caixa aberto, com nota fiscal ou vínculos especiais ficam disponíveis somente para consulta.</p><input id="pdvh-busca" placeholder="Número, data, cliente, valor ou pagamento" type="search" style="width:70%"><button class="btn-secondary" id="pdvh-buscar" type="button">Pesquisar</button><div id="pdvh-msg"></div><div id="pdvh-detalhe"></div><div id="pdvh-lista"></div><button class="btn-secondary" id="pdvh-mais" type="button">Mais vendas</button></div><div id="fin-pane-resumo">
@@ -3832,7 +3834,7 @@
 
       <div class="fcp-tabs" role="tablist">
         <button type="button" class="fcp-tab active" id="fiscal-aba-btn-nfce" role="tab" aria-controls="fiscal-aba-nfce" aria-selected="true">Emitir cupom fiscal (NFC-e)</button>
-        <button type="button" class="fcp-tab" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
+        <button type="button" class="fcp-tab hidden" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-corrigir" role="tab">Corrigir Produtos <span class="fcp-tab-badge hidden" id="fcp-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-contingencia" role="tab">Notas em contingência <span class="fcp-tab-badge hidden" id="ctg-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-nfe55" role="tab" aria-controls="fiscal-aba-nfe55">Emitir NF-e (55)</button>
@@ -4134,7 +4136,7 @@
       </div>
       <div id="nem-status" role="status"></div>
 
-      <div class="table-card">
+      <div class="table-card hidden">
         <table>
           <thead>
             <tr>
@@ -4151,6 +4153,102 @@
           <tbody id="tabela-notas-entrada-body"></tbody>
         </table>
         <div id="notas-entrada-empty" class="empty-state hidden">Nenhuma nota de entrada lançada ainda.</div>
+      </div>
+      <p class="modal-section-hint">As notas já lançadas aparecem em Lançamentos.</p>
+    </div>
+
+    <!-- ===== VIEW: LANÇAMENTOS ===== -->
+    <div id="view-lancamentos" class="hidden">
+      <div class="view-header">
+        <div>
+          <h2>Lançamentos</h2>
+          <p>Entradas e saídas da empresa, com filtro por modelo de documento.</p>
+        </div>
+      </div>
+      <div class="lc-topo">
+        <div class="lc-periodos" role="group" aria-label="Período">
+          <button type="button" data-periodo="hoje" class="active">Hoje</button>
+          <button type="button" data-periodo="semana">Semana</button>
+          <button type="button" data-periodo="mes">Mês</button>
+        </div>
+        <label class="lc-data">De<input id="lc-inicio" type="date"></label>
+        <label class="lc-data">Até<input id="lc-fim" type="date"></label>
+        <div class="lc-busca">
+          <input id="lc-busca" type="search" placeholder="Número, cliente, fornecedor ou valor" autocomplete="off">
+        </div>
+        <button type="button" class="btn-accent" id="lc-buscar">Buscar</button>
+        <button type="button" class="lc-limpar" id="lc-limpar">Limpar</button>
+      </div>
+      <div class="lc-resumo">
+        <div><small>Entradas</small><strong id="lc-resumo-entradas">0</strong></div>
+        <div><small>Saídas</small><strong id="lc-resumo-saidas">0</strong></div>
+        <div><small>Total de saídas</small><strong id="lc-resumo-total">R$ 0,00</strong></div>
+        <div><small>Canceladas</small><strong id="lc-resumo-canceladas">0</strong></div>
+      </div>
+      <div class="lc-filtros" id="lc-filtros">
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Lançamento</span>
+          <div class="lc-opcoes" data-filtro="movimento" data-modo="unico" role="radiogroup" aria-label="Lançamento">
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="" checked> Todos</label>
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="entrada"> Entrada</label>
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="saida"> Saída</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Documento</span>
+          <div class="lc-opcoes" data-filtro="modelo" data-modo="varios" role="group" aria-label="Documento">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todos</label>
+            <label class="lc-opcao"><input type="checkbox" value="55"> 55 NF-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="65"> 65 NFC-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="nfse"> NFS-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_manual"> Entrada manual</label>
+            <label class="lc-opcao"><input type="checkbox" value="sem_documento"> Sem documento</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Origem</span>
+          <div class="lc-opcoes" data-filtro="origem" data-modo="varios" role="group" aria-label="Origem">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todas</label>
+            <label class="lc-opcao"><input type="checkbox" value="pdv"> PDV</label>
+            <label class="lc-opcao"><input type="checkbox" value="pdv_movel"> PDV Móvel</label>
+            <label class="lc-opcao"><input type="checkbox" value="bar"> Bar</label>
+            <label class="lc-opcao"><input type="checkbox" value="gastronomia"> Gastronomia</label>
+            <label class="lc-opcao"><input type="checkbox" value="rotisseria"> Rotisseria</label>
+            <label class="lc-opcao"><input type="checkbox" value="express"> Express</label>
+            <label class="lc-opcao"><input type="checkbox" value="pacote"> Pacotes Pet</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_xml"> Nota XML</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_manual"> Entrada manual</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Situação</span>
+          <div class="lc-opcoes" data-filtro="situacao" data-modo="varios" role="group" aria-label="Situação">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todas</label>
+            <label class="lc-opcao"><input type="checkbox" value="Concluída"> Concluída</label>
+            <label class="lc-opcao"><input type="checkbox" value="Cancelada"> Cancelada</label>
+            <label class="lc-opcao"><input type="checkbox" value="Entrada confirmada"> Entrada confirmada</label>
+            <label class="lc-opcao"><input type="checkbox" value="Em conferência"> Em conferência</label>
+          </div>
+        </div>
+        <div class="lc-valores">
+          <label>Valor mínimo<input id="lc-valor-min" inputmode="decimal" placeholder="0,00"></label>
+          <label>Valor máximo<input id="lc-valor-max" inputmode="decimal" placeholder="0,00"></label>
+          <button type="button" class="btn-accent" id="lc-aplicar">Aplicar valor</button>
+        </div>
+      </div>
+      <div class="lc-tags" id="lc-tags"></div>
+      <div class="lc-msg" id="lc-msg" role="status"></div>
+      <div class="table-card lc-tabela">
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Origem</th><th>Número</th><th>Pessoa</th><th>Valor</th><th>Modelo</th><th>Situação</th></tr></thead>
+          <tbody id="lc-body"></tbody>
+        </table>
+      </div>
+      <div class="lc-cards" id="lc-cards"></div>
+      <div id="lc-vazio" class="empty-state hidden">Nenhuma movimentação neste filtro.</div>
+      <div class="lc-paginacao">
+        <button type="button" class="btn-secondary" id="lc-anterior">Anterior</button>
+        <button type="button" class="btn-secondary" id="lc-proxima">Próxima</button>
       </div>
     </div>
 
@@ -4446,7 +4544,7 @@
         <button type="button" class="bar-subnav-item" data-barview="caixa">Caixa</button>
         <button type="button" class="bar-subnav-item" data-barview="garcons">Garçons</button>
         <button type="button" class="bar-subnav-item" data-barview="produtos">Produtos Compostos</button>
-        <button type="button" class="bar-subnav-item" data-barview="historico">Histórico de Vendas</button>
+        <button type="button" class="bar-subnav-item hidden" data-barview="historico">Histórico de Vendas</button>
         <button type="button" class="bar-subnav-item" data-barview="relatorios">Relatórios</button>
         <button type="button" class="bar-subnav-item" data-barview="configuracoes">Configurações</button>
       </div>
@@ -7364,6 +7462,10 @@ const MODULOS_COMERCIAIS = [
 let modulosComerciais = {};
 
 let acesso = { userId: null, papel: 'proprietario', permissoes: [], ativo: true };
+function podeVerLancamentos(){
+  if(acesso.papel === 'proprietario') return true;
+  return ['notas_entrada','pdv','financeiro','fiscal','relatorios','bar_historico_consultar','gastronomia_caixa','rotisseria_caixa','express_caixa','pacotes'].some(k => acesso.permissoes.includes(k));
+}
 function podeAcessar(modulo){
   const temPermissaoFuncional = acesso.papel === 'proprietario' || acesso.permissoes.includes(modulo);
   if(!temPermissaoFuncional) return false;
@@ -7930,6 +8032,7 @@ function aplicarAcessoNaTela(){
   $('nav-meu-site').classList.toggle('hidden', acesso.papel!=='proprietario');
   $('nav-inicio').classList.toggle('hidden',!podeAcessar('relatorios'));
   MODULOS_ACESSO.forEach(m => $('nav-' + m.view).classList.toggle('hidden', !podeAcessar(m.k)));
+  $('nav-lancamentos').classList.toggle('hidden', !podeVerLancamentos());
   // Seção inteira de cada módulo comercial (rótulo "MÓDULO PET" + itens): some junto quando a
   // empresa não tem o módulo contratado, nunca deixando um título "órfão" sem nenhum item visível
   // (os itens dentro dela já são individualmente controlados pela permissão do usuário, acima).
@@ -10292,6 +10395,7 @@ const CARREGADORES_VIEW = {
   'pdv': () => { cmdFecharTudo(); prepararPdv(); ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); },
   'fornecedores': () => carregarFornecedores(1),
   'notas-entrada': () => carregarNotasEntrada(),
+  'lancamentos': async () => { const tela = await import('./lancamentos.js?v=20261230-bolinha'); await tela.abrirLancamentos(); },
   'financeiro': () => finAbrir(),
   'fiscal': (filaNfe55) => { fpqResetar(); if(typeof FCP !== 'undefined' && FCP.aba === 'nfce') fcpTrocarAba('nfce'); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
   'relatorios': () => prepararCentralRelatorios(),
@@ -10311,8 +10415,8 @@ const CARREGADORES_VIEW = {
 function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
-  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : view==='nfce' ? {k:'fiscal'} : MODULOS_ACESSO.find(m => m.view === view);
-  if(view==='meu-site' ? acesso.papel!=='proprietario' : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
+  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : view==='nfce' ? {k:'fiscal'} : view==='lancamentos' ? {k:'lancamentos'} : MODULOS_ACESSO.find(m => m.view === view);
+  if(view==='meu-site' ? acesso.papel!=='proprietario' : view==='lancamentos' ? !podeVerLancamentos() : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
   if(view !== 'bar') barPedidosApp?.stop();
@@ -10504,7 +10608,7 @@ function gsSelect(parent,label,options,value){const e=gsField(parent,label,'sele
 function gsSubmit(form,fn,label='Salvar'){const b=gsBtn(label,()=>{});b.type='submit';form.append(b);form.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await fn()}catch(err){gsNotice(err)}finally{b.disabled=false}};return b}
 function gsNextLabel(a){if(a.estado==='em_ajuste')return 'Revisar ajuste financeiro';const pronto=gsPrep(a)==='Pronto';if(!pronto&&gsHas('producao'))return 'Acompanhar preparo';if(pronto&&gsHas('expedicao')&&!['entregue_mesa','entregue','retirado'].includes(a.expedicao))return a.tipo==='mesa'?'Entregar na mesa':a.tipo==='retirada'?'Conferir retirada':'Conferir despacho / entrega';if(gsHas('caixa')&&Number(a.pago)<Number(a.total))return 'Receber pagamento';if(gsHas('caixa')&&['entregue_mesa','entregue','retirado'].includes(a.expedicao)&&Number(a.pago)===Number(a.total))return 'Encerrar atendimento';return 'Abrir atendimento'}
 function gsRender(){
- if(!GS.ctx)return;const tabs=[['mesas','Mesas','visualizar'],['pedidos','Pedidos','visualizar'],['caixa','Caixa','caixa'],['garcons','Garçons','configurar'],['compostos','Produto Composto','configurar'],['historico','Histórico de Vendas','caixa'],['configuracao','Configurações','configurar']].filter(t=>gsHas(t[2]));if(!tabs.some(t=>t[0]===GS.area))GS.area=tabs[0]?.[0]||'mesas';
+ if(!GS.ctx)return;const tabs=[['mesas','Mesas','visualizar'],['pedidos','Pedidos','visualizar'],['caixa','Caixa','caixa'],['garcons','Garçons','configurar'],['compostos','Produto Composto','configurar'],['configuracao','Configurações','configurar']].filter(t=>gsHas(t[2]));if(!tabs.some(t=>t[0]===GS.area))GS.area=tabs[0]?.[0]||'mesas';
  $('gs-nav').replaceChildren(...tabs.map(([id,label])=>{const b=gsBtn(label,()=>{GS.formDirty=false;GS.area=id;gsRender()});b.className='bar-subnav-item'+(GS.area===id?' active':'');return b}));
  $('gs-new').parentElement.hidden=GS.area==='caixa';$('gs-new').hidden=GS.area!=='pedidos'||!(gsHas('mesas')||gsHas('pedidos'));
  $('gs-refresh').hidden=true;const body=$('gs-body');
@@ -10939,6 +11043,7 @@ function fcpErroCampo(id, campo){
 
 // ---------- abas ----------
 function fcpTrocarAba(aba, filaNfe55 = null){
+  if(aba === 'docs'){ abrirView('lancamentos'); return; }
   FCP.aba = aba;
   $('fiscal-aba-nfce').classList.toggle('hidden', aba !== 'nfce');
   $('fiscal-aba-btn-nfce').classList.toggle('active', aba === 'nfce');
@@ -16116,11 +16221,13 @@ let crCancelar = null;               // titulo em cancelamento
 let crMsgTimer = null;
 
 function finAbrir(){
-  if(finAbaAtual === 'historico') pdvhListar(true); else if(finAbaAtual === 'pagar') cpCarregar(); else if(finAbaAtual === 'receber') crRecarregar(); else carregarFinanceiro();
+  if(finAbaAtual === 'historico') finAbaAtual = 'resumo';
+  if(finAbaAtual === 'pagar') cpCarregar(); else if(finAbaAtual === 'receber') crRecarregar(); else carregarFinanceiro();
 }
 
 function finSelecionarAba(aba){
-  if(aba !== 'resumo' && aba !== 'receber' && aba !== 'pagar' && aba !== 'historico') return;
+  if(aba === 'historico'){ abrirView('lancamentos'); return; }
+  if(aba !== 'resumo' && aba !== 'receber' && aba !== 'pagar') return;
   finAbaAtual = aba;
   $('fin-aba-resumo').classList.toggle('active', aba === 'resumo');
   $('fin-aba-receber').classList.toggle('active', aba === 'receber');
@@ -16152,7 +16259,7 @@ async function pdvhListar(reset){
  }catch(e){pdvhAviso(e.message||e);}
 }
 async function pdvhAbrir(id){
- try{const {data,error}=await supabase.rpc('pdv_historico_detalhar',{p_venda:id});if(error)throw error;pdvhData=data;pdvhItens=(data.itens||[]).map(i=>({produto_id:i.produto_id,nome:i.nome,quantidade:Number(i.quantidade),preco_unitario:Number(i.preco_unitario)}));pdvhPag=(data.pagamentos||[]).map(p=>({forma_pagamento:p.forma_pagamento,valor:Number(p.valor)}));pdvhModo='consulta';pdvhRender();}catch(e){pdvhAviso(e.message||e);}
+ try{const {data,error}=await supabase.rpc('pdv_historico_detalhar',{p_venda:id});if(error)throw error;pdvhData=data;pdvhItens=(data.itens||[]).map(i=>({produto_id:i.produto_id,nome:i.nome,quantidade:Number(i.quantidade),preco_unitario:Number(i.preco_unitario)}));pdvhPag=(data.pagamentos||[]).map(p=>({forma_pagamento:p.forma_pagamento,valor:Number(p.valor)}));pdvhModo='consulta';pdvhRender();}catch(e){pdvhAviso(e.message||e); if(viewAtual==='lancamentos') alert(e.message||e);}
 }
 let pdvhModo='consulta',pdvhModal=null;
 function pdvhFechar(){if(pdvhModal){pdvhModal.remove();pdvhModal=null;}}
@@ -16209,7 +16316,7 @@ function pdvhRender(){
  if(!del&&(pdvhItens.some(i=>!i.produto_id||!(i.quantidade>0)||i.preco_unitario<0)||pdvhPag.some(p=>!(p.valor>0)))){feedback.textContent='Confira quantidades, preços e valores dos pagamentos.';return}
  if(!confirm(del?'Confirma excluir esta venda?':'Confirma salvar as alterações?'))return;
  b.disabled=true;feedback.textContent='';
- try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:pdvhItens.map(({produto_id,quantidade,preco_unitario})=>({produto_id,quantidade,preco_unitario})),p_pagamentos:pdvhPag,p_cliente:customerSelect.value||null,p_excluir:del});if(error)throw error;pdvhFechar();await pdvhListar(true);pdvhAviso(del?'Venda excluída.':'Alterações salvas com sucesso.')}catch(e){feedback.textContent='Não foi possível salvar: '+(e.message||e)}finally{b.disabled=false}
+ try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:pdvhItens.map(({produto_id,quantidade,preco_unitario})=>({produto_id,quantidade,preco_unitario})),p_pagamentos:pdvhPag,p_cliente:customerSelect.value||null,p_excluir:del});if(error)throw error;pdvhFechar();if(viewAtual==='lancamentos') window.lancamentosRecarregar?.(); else await pdvhListar(true);pdvhAviso(del?'Venda excluída.':'Alterações salvas com sucesso.')}catch(e){feedback.textContent='Não foi possível salvar: '+(e.message||e)}finally{b.disabled=false}
  };actions.append(b)}
 }
 $('pdvh-buscar').onclick=()=>pdvhListar(true);$('pdvh-mais').onclick=()=>pdvhListar(false);$('pdvh-busca').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pdvhListar(true)}};
@@ -20799,6 +20906,7 @@ function camposTituloEntrada(container,obrigatorio){
 async function carregarNotasEntrada(){
   const empresaId = await obterEmpresaId();
   if(!empresaId) return;
+  if($('tabela-notas-entrada-body')?.closest('.table-card')?.classList.contains('hidden')) return;
   const { data, error } = await supabase
     .from('notas_entrada')
     .select('id, data_entrada, numero, origem, fornecedor_manual_nome, valor_total, status, fornecedores(razao_social, cnpj)')
@@ -21455,7 +21563,7 @@ function podeAcessarBar(permissao){
 // quem está logado.
 const BAR_SUBVIEW_PERMISSOES = {
   pedidos: ['bar_pedidos','bar_caixa'],
-  historico: ['bar_historico_consultar'],
+  historico: [],
   mesas: ['bar_visualizar','bar_mesas','bar_pedidos','bar_caixa','bar_portaria','bar_configurar','bar_estornar_pagamento'],
   // Caixa do Bar: proprietário ou bar_caixa; funcionário acessa somente o próprio caixa.
   caixa: ['bar_caixa'],
@@ -24761,6 +24869,24 @@ async function nfe55Abrir(filaNfe55 = null){
   }
 }
 $('fiscal-aba-btn-nfe55').addEventListener('click',()=>fcpTrocarAba('nfe55'));
+
+window.florestApp = {
+  get supabase(){ return supabase; },
+  obterEmpresaId,
+  podeAcessar,
+  formatarReais,
+  escapeHtml,
+  abrirView,
+  abrirDetalheNotaEntrada,
+  pdvhAbrir,
+  barHistoricoDetalhar,
+  barHistoricoPode,
+  abrirModalCancelarNfce,
+  docPodeCancelarNfce,
+  buscarVendaFiscal,
+  fcpTrocarAba,
+};
+window.lancamentosRecarregar = window.lancamentosRecarregar || (() => {});
 
 </script>
 
