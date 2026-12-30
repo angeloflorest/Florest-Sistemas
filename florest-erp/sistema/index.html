@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="florest/tema.css">
 <link rel="stylesheet" href="florest/acesso.css">
 <link rel="stylesheet" href="florest/interface.css">
+<link rel="stylesheet" href="./lancamentos.css?v=20261230-bolinha2">
 <script defer src="florest/interface.js"></script>
 </head>
 <body>
@@ -217,6 +218,7 @@
     <div class="nav-item enabled" data-view="estoque" id="nav-estoque"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8l9.5 5 9.5-5L12 3Z"/><path d="M2.5 12.3 12 17.3l9.5-5"/><path d="M2.5 16.3 12 21.3l9.5-5"/></svg></span><span class="nav-label">Estoque</span></div>
     <div class="nav-item enabled" data-view="pdv" id="nav-pdv"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2 3h2.6l2.2 12a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H5.6"/></svg></span><span class="nav-label">PDV / Vendas</span></div>
     <div class="nav-item enabled" data-view="notas-entrada" id="nav-notas-entrada"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg></span><span class="nav-label">Notas de Entrada</span></div>
+    <div class="nav-item enabled hidden" data-view="lancamentos" id="nav-lancamentos"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="nav-label">Lançamentos</span></div>
     <div class="nav-item enabled" data-view="financeiro" id="nav-financeiro"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M12 2.5v19"/><path d="M16.8 6.8c0-1.8-2.1-2.8-4.8-2.8s-4.8 1.2-4.8 2.8 1.9 2.4 4.8 2.9 4.8 1.3 4.8 3-2.1 3-4.8 3-4.8-.9-4.8-2.6"/></svg></span><span class="nav-label">Financeiro</span></div>
     <div class="nav-item enabled" data-view="fiscal" id="nav-fiscal"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg></span><span class="nav-label">Fiscal</span></div>
     <div class="nav-item enabled" data-view="relatorios" id="nav-relatorios"><span class="nav-icon-badge"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V10.2M12 20.5V4.5M19.5 20.5v-7.3"/></svg></span><span class="nav-label">Relatórios</span></div>
@@ -822,7 +824,7 @@
       <div class="fin-abas" role="tablist" aria-label="Seções do Financeiro">
         <button type="button" class="fin-aba active" id="fin-aba-resumo" data-fin-aba="resumo" role="tab" aria-selected="true">Resumo</button>
         <button type="button" class="fin-aba" id="fin-aba-receber" data-fin-aba="receber" role="tab" aria-selected="false">Contas a Receber</button>
-        <button type="button" class="fin-aba" id="fin-aba-pagar" data-fin-aba="pagar" role="tab" aria-selected="false">Contas a Pagar</button><button type="button" class="fin-aba" id="fin-aba-historico" data-fin-aba="historico" role="tab" aria-selected="false">Histórico de Vendas — PDV Principal</button>
+        <button type="button" class="fin-aba" id="fin-aba-pagar" data-fin-aba="pagar" role="tab" aria-selected="false">Contas a Pagar</button><button type="button" class="fin-aba hidden" id="fin-aba-historico" data-fin-aba="historico" role="tab" aria-selected="false">Histórico de Vendas — PDV Principal</button>
       </div>
 
       <div id="fin-pane-historico" class="hidden"><h3>Histórico de Vendas — PDV Principal</h3><p>As vendas sem caixa aberto, com nota fiscal ou vínculos especiais ficam disponíveis somente para consulta.</p><input id="pdvh-busca" placeholder="Número, data, cliente, valor ou pagamento" type="search" style="width:70%"><button class="btn-secondary" id="pdvh-buscar" type="button">Pesquisar</button><div id="pdvh-msg"></div><div id="pdvh-detalhe"></div><div id="pdvh-lista"></div><button class="btn-secondary" id="pdvh-mais" type="button">Mais vendas</button></div><div id="fin-pane-resumo">
@@ -979,7 +981,7 @@
 
       <div class="fcp-tabs" role="tablist">
         <button type="button" class="fcp-tab active" id="fiscal-aba-btn-nfce" role="tab" aria-controls="fiscal-aba-nfce" aria-selected="true">Emitir cupom fiscal (NFC-e)</button>
-        <button type="button" class="fcp-tab" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
+        <button type="button" class="fcp-tab hidden" id="fiscal-aba-btn-docs" role="tab">Documentos fiscais</button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-corrigir" role="tab">Corrigir Produtos <span class="fcp-tab-badge hidden" id="fcp-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-contingencia" role="tab">Notas em contingência <span class="fcp-tab-badge hidden" id="ctg-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-nfe55" role="tab" aria-controls="fiscal-aba-nfe55">Emitir NF-e (55)</button>
@@ -1248,7 +1250,7 @@
       </div>
       <div id="nem-status" role="status"></div>
 
-      <div class="table-card">
+      <div class="table-card hidden">
         <table>
           <thead>
             <tr>
@@ -1265,6 +1267,102 @@
           <tbody id="tabela-notas-entrada-body"></tbody>
         </table>
         <div id="notas-entrada-empty" class="empty-state hidden">Nenhuma nota de entrada lançada ainda.</div>
+      </div>
+      <p class="modal-section-hint">As notas já lançadas aparecem em Lançamentos.</p>
+    </div>
+
+    <!-- ===== VIEW: LANÇAMENTOS ===== -->
+    <div id="view-lancamentos" class="hidden">
+      <div class="view-header">
+        <div>
+          <h2>Lançamentos</h2>
+          <p>Entradas e saídas da empresa, com filtro por modelo de documento.</p>
+        </div>
+      </div>
+      <div class="lc-topo">
+        <div class="lc-periodos" role="group" aria-label="Período">
+          <button type="button" data-periodo="hoje" class="active">Hoje</button>
+          <button type="button" data-periodo="semana">Semana</button>
+          <button type="button" data-periodo="mes">Mês</button>
+        </div>
+        <label class="lc-data">De<input id="lc-inicio" type="date"></label>
+        <label class="lc-data">Até<input id="lc-fim" type="date"></label>
+        <div class="lc-busca">
+          <input id="lc-busca" type="search" placeholder="Número, cliente, fornecedor ou valor" autocomplete="off">
+        </div>
+        <button type="button" class="btn-accent" id="lc-buscar">Buscar</button>
+        <button type="button" class="lc-limpar" id="lc-limpar">Limpar</button>
+      </div>
+      <div class="lc-resumo">
+        <div><small>Entradas</small><strong id="lc-resumo-entradas">0</strong></div>
+        <div><small>Saídas</small><strong id="lc-resumo-saidas">0</strong></div>
+        <div><small>Total de saídas</small><strong id="lc-resumo-total">R$ 0,00</strong></div>
+        <div><small>Canceladas</small><strong id="lc-resumo-canceladas">0</strong></div>
+      </div>
+      <div class="lc-filtros" id="lc-filtros">
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Lançamento</span>
+          <div class="lc-opcoes" data-filtro="movimento" data-modo="unico" role="radiogroup" aria-label="Lançamento">
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="" checked> Todos</label>
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="entrada"> Entrada</label>
+            <label class="lc-opcao"><input type="radio" name="lc-movimento" value="saida"> Saída</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Documento</span>
+          <div class="lc-opcoes" data-filtro="modelo" data-modo="varios" role="group" aria-label="Documento">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todos</label>
+            <label class="lc-opcao"><input type="checkbox" value="55"> 55 NF-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="65"> 65 NFC-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="nfse"> NFS-e</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_manual"> Entrada manual</label>
+            <label class="lc-opcao"><input type="checkbox" value="sem_documento"> Sem documento</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Origem</span>
+          <div class="lc-opcoes" data-filtro="origem" data-modo="varios" role="group" aria-label="Origem">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todas</label>
+            <label class="lc-opcao"><input type="checkbox" value="pdv"> PDV</label>
+            <label class="lc-opcao"><input type="checkbox" value="pdv_movel"> PDV Móvel</label>
+            <label class="lc-opcao"><input type="checkbox" value="bar"> Bar</label>
+            <label class="lc-opcao"><input type="checkbox" value="gastronomia"> Gastronomia</label>
+            <label class="lc-opcao"><input type="checkbox" value="rotisseria"> Rotisseria</label>
+            <label class="lc-opcao"><input type="checkbox" value="express"> Express</label>
+            <label class="lc-opcao"><input type="checkbox" value="pacote"> Pacotes Pet</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_xml"> Nota XML</label>
+            <label class="lc-opcao"><input type="checkbox" value="entrada_manual"> Entrada manual</label>
+          </div>
+        </div>
+        <div class="lc-grupo">
+          <span class="lc-grupo-titulo">Situação</span>
+          <div class="lc-opcoes" data-filtro="situacao" data-modo="varios" role="group" aria-label="Situação">
+            <label class="lc-opcao"><input type="checkbox" value="" data-todos checked> Todas</label>
+            <label class="lc-opcao"><input type="checkbox" value="Concluída"> Concluída</label>
+            <label class="lc-opcao"><input type="checkbox" value="Cancelada"> Cancelada</label>
+            <label class="lc-opcao"><input type="checkbox" value="Entrada confirmada"> Entrada confirmada</label>
+            <label class="lc-opcao"><input type="checkbox" value="Em conferência"> Em conferência</label>
+          </div>
+        </div>
+        <div class="lc-valores">
+          <label>Valor mínimo<input id="lc-valor-min" inputmode="decimal" placeholder="0,00"></label>
+          <label>Valor máximo<input id="lc-valor-max" inputmode="decimal" placeholder="0,00"></label>
+          <button type="button" class="btn-accent" id="lc-aplicar">Aplicar valor</button>
+        </div>
+      </div>
+      <div class="lc-tags" id="lc-tags"></div>
+      <div class="lc-msg" id="lc-msg" role="status"></div>
+      <div class="table-card lc-tabela">
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Origem</th><th>Número</th><th>Pessoa</th><th>Valor</th><th>Modelo</th><th>Situação</th></tr></thead>
+          <tbody id="lc-body"></tbody>
+        </table>
+      </div>
+      <div class="lc-cards" id="lc-cards"></div>
+      <div id="lc-vazio" class="empty-state hidden">Nenhuma movimentação neste filtro.</div>
+      <div class="lc-paginacao">
+        <button type="button" class="btn-secondary" id="lc-anterior">Anterior</button>
+        <button type="button" class="btn-secondary" id="lc-proxima">Próxima</button>
       </div>
     </div>
 
@@ -1560,7 +1658,7 @@
         <button type="button" class="bar-subnav-item" data-barview="caixa">Caixa</button>
         <button type="button" class="bar-subnav-item" data-barview="garcons">Garçons</button>
         <button type="button" class="bar-subnav-item" data-barview="produtos">Produtos Compostos</button>
-        <button type="button" class="bar-subnav-item" data-barview="historico">Histórico de Vendas</button>
+        <button type="button" class="bar-subnav-item hidden" data-barview="historico">Histórico de Vendas</button>
         <button type="button" class="bar-subnav-item" data-barview="relatorios">Relatórios</button>
         <button type="button" class="bar-subnav-item" data-barview="configuracoes">Configurações</button>
       </div>

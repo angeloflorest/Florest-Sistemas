@@ -59,7 +59,7 @@ function podeAcessarBar(permissao){
 // quem está logado.
 const BAR_SUBVIEW_PERMISSOES = {
   pedidos: ['bar_pedidos','bar_caixa'],
-  historico: ['bar_historico_consultar'],
+  historico: [],
   mesas: ['bar_visualizar','bar_mesas','bar_pedidos','bar_caixa','bar_portaria','bar_configurar','bar_estornar_pagamento'],
   // Caixa do Bar: proprietário ou bar_caixa; funcionário acessa somente o próprio caixa.
   caixa: ['bar_caixa'],

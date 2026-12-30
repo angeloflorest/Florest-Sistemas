@@ -1501,11 +1501,13 @@ let crCancelar = null;               // titulo em cancelamento
 let crMsgTimer = null;
 
 function finAbrir(){
-  if(finAbaAtual === 'historico') pdvhListar(true); else if(finAbaAtual === 'pagar') cpCarregar(); else if(finAbaAtual === 'receber') crRecarregar(); else carregarFinanceiro();
+  if(finAbaAtual === 'historico') finAbaAtual = 'resumo';
+  if(finAbaAtual === 'pagar') cpCarregar(); else if(finAbaAtual === 'receber') crRecarregar(); else carregarFinanceiro();
 }
 
 function finSelecionarAba(aba){
-  if(aba !== 'resumo' && aba !== 'receber' && aba !== 'pagar' && aba !== 'historico') return;
+  if(aba === 'historico'){ abrirView('lancamentos'); return; }
+  if(aba !== 'resumo' && aba !== 'receber' && aba !== 'pagar') return;
   finAbaAtual = aba;
   $('fin-aba-resumo').classList.toggle('active', aba === 'resumo');
   $('fin-aba-receber').classList.toggle('active', aba === 'receber');
@@ -1537,7 +1539,7 @@ async function pdvhListar(reset){
  }catch(e){pdvhAviso(e.message||e);}
 }
 async function pdvhAbrir(id){
- try{const {data,error}=await supabase.rpc('pdv_historico_detalhar',{p_venda:id});if(error)throw error;pdvhData=data;pdvhItens=(data.itens||[]).map(i=>({produto_id:i.produto_id,nome:i.nome,quantidade:Number(i.quantidade),preco_unitario:Number(i.preco_unitario)}));pdvhPag=(data.pagamentos||[]).map(p=>({forma_pagamento:p.forma_pagamento,valor:Number(p.valor)}));pdvhModo='consulta';pdvhRender();}catch(e){pdvhAviso(e.message||e);}
+ try{const {data,error}=await supabase.rpc('pdv_historico_detalhar',{p_venda:id});if(error)throw error;pdvhData=data;pdvhItens=(data.itens||[]).map(i=>({produto_id:i.produto_id,nome:i.nome,quantidade:Number(i.quantidade),preco_unitario:Number(i.preco_unitario)}));pdvhPag=(data.pagamentos||[]).map(p=>({forma_pagamento:p.forma_pagamento,valor:Number(p.valor)}));pdvhModo='consulta';pdvhRender();}catch(e){pdvhAviso(e.message||e); if(viewAtual==='lancamentos') alert(e.message||e);}
 }
 let pdvhModo='consulta',pdvhModal=null;
 function pdvhFechar(){if(pdvhModal){pdvhModal.remove();pdvhModal=null;}}
@@ -1581,7 +1583,7 @@ function pdvhRender(){
    cancelarVenda.onclick=async()=>{
      if(!confirm('Confirma cancelar a venda #'+d.venda.numero_venda+'? O estoque será devolvido e o histórico da venda e do cupom será mantido.'))return;
      cancelarVenda.disabled=true;feedback.textContent='Cancelando venda…';
-     try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:null,p_pagamentos:null,p_cliente:null,p_excluir:true});if(error)throw error;pdvhFechar();await pdvhListar(true);pdvhAviso('Venda cancelada. Estoque devolvido e histórico preservado.');}
+     try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:null,p_pagamentos:null,p_cliente:null,p_excluir:true});if(error)throw error;pdvhFechar();if(viewAtual==='lancamentos') window.lancamentosRecarregar?.(); else await pdvhListar(true);pdvhAviso('Venda cancelada. Estoque devolvido e histórico preservado.');}
      catch(e){feedback.textContent='Não foi possível cancelar: '+(e.message||e);cancelarVenda.disabled=false;}
    };actions.append(cancelarVenda);
  }
@@ -1603,7 +1605,7 @@ function pdvhRender(){
  if(!del&&(pdvhItens.some(i=>!i.produto_id||!(i.quantidade>0)||i.preco_unitario<0)||pdvhPag.some(p=>!(p.valor>0)))){feedback.textContent='Confira quantidades, preços e valores dos pagamentos.';return}
  if(!confirm(del?'Confirma excluir esta venda?':'Confirma salvar as alterações?'))return;
  b.disabled=true;feedback.textContent='';
- try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:pdvhItens.map(({produto_id,quantidade,preco_unitario})=>({produto_id,quantidade,preco_unitario})),p_pagamentos:pdvhPag,p_cliente:customerSelect.value||null,p_excluir:del});if(error)throw error;pdvhFechar();await pdvhListar(true);pdvhAviso(del?'Venda excluída.':'Alterações salvas com sucesso.')}catch(e){feedback.textContent='Não foi possível salvar: '+(e.message||e)}finally{b.disabled=false}
+ try{const {error}=await supabase.rpc('pdv_historico_alterar',{p_venda:d.venda.id,p_itens:pdvhItens.map(({produto_id,quantidade,preco_unitario})=>({produto_id,quantidade,preco_unitario})),p_pagamentos:pdvhPag,p_cliente:customerSelect.value||null,p_excluir:del});if(error)throw error;pdvhFechar();if(viewAtual==='lancamentos') window.lancamentosRecarregar?.(); else await pdvhListar(true);pdvhAviso(del?'Venda excluída.':'Alterações salvas com sucesso.')}catch(e){feedback.textContent='Não foi possível salvar: '+(e.message||e)}finally{b.disabled=false}
  };actions.append(b)}
 }
 $('pdvh-buscar').onclick=()=>pdvhListar(true);$('pdvh-mais').onclick=()=>pdvhListar(false);$('pdvh-busca').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pdvhListar(true)}};
