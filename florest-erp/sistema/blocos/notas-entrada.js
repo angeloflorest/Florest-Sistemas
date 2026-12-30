@@ -68,6 +68,7 @@ function camposTituloEntrada(container,obrigatorio){
 async function carregarNotasEntrada(){
   const empresaId = await obterEmpresaId();
   if(!empresaId) return;
+  if($('tabela-notas-entrada-body')?.closest('.table-card')?.classList.contains('hidden')) return;
   const { data, error } = await supabase
     .from('notas_entrada')
     .select('id, data_entrada, numero, origem, fornecedor_manual_nome, valor_total, status, fornecedores(razao_social, cnpj)')

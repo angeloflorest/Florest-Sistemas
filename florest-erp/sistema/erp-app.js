@@ -132,6 +132,10 @@ const MODULOS_COMERCIAIS = [
 let modulosComerciais = {};
 
 let acesso = { userId: null, papel: 'proprietario', permissoes: [], ativo: true };
+function podeVerLancamentos(){
+  if(acesso.papel === 'proprietario') return true;
+  return ['notas_entrada','pdv','financeiro','fiscal','relatorios','bar_historico_consultar','gastronomia_caixa','rotisseria_caixa','express_caixa','pacotes'].some(k => acesso.permissoes.includes(k));
+}
 function podeAcessar(modulo){
   const temPermissaoFuncional = acesso.papel === 'proprietario' || acesso.permissoes.includes(modulo);
   if(!temPermissaoFuncional) return false;
@@ -699,6 +703,7 @@ function aplicarAcessoNaTela(){
   $('nav-inicio').classList.toggle('hidden',!podeAcessar('relatorios'));
   MODULOS_ACESSO.forEach(m => $('nav-' + m.view).classList.toggle('hidden', !podeAcessar(m.k)));
   $('nav-clientes').classList.toggle('hidden', !(podeAcessar('clientes') || podeAcessar('fornecedores')));
+  $('nav-lancamentos').classList.toggle('hidden', !podeVerLancamentos());
   // Seção inteira de cada módulo comercial (rótulo "MÓDULO PET" + itens): some junto quando a
   // empresa não tem o módulo contratado, nunca deixando um título "órfão" sem nenhum item visível
   // (os itens dentro dela já são individualmente controlados pela permissão do usuário, acima).
@@ -865,6 +870,7 @@ const CARREGADORES_VIEW = {
   'estoque': () => carregarEstoque(1),
   'pdv': () => { cmdFecharTudo(); prepararPdv(); ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); },
   'notas-entrada': () => carregarNotasEntrada(),
+  'lancamentos': async () => { const tela = await import('./lancamentos.js?v=20261230-bolinha'); await tela.abrirLancamentos(); },
   'financeiro': () => finAbrir(),
   'fiscal': (filaNfe55) => { fpqResetar(); if(typeof FCP !== 'undefined' && FCP.aba === 'nfce') fcpTrocarAba('nfce'); if(filaNfe55){ fcpTrocarAba('nfe55',filaNfe55); return; } ctgCarregarStatus(true); ctgRegularizarAutomatico('abertura'); if(typeof FCP !== 'undefined' && FCP.aba === 'corrigir') fcpAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'contingencia') ctgAbrirAba(); else if(typeof FCP !== 'undefined' && FCP.aba === 'xml-contador') xmlcAbrir(); else if(typeof FCP !== 'undefined' && FCP.aba === 'nfe55') nfe55Abrir(); },
   'relatorios': () => prepararCentralRelatorios(),
@@ -884,8 +890,8 @@ const CARREGADORES_VIEW = {
 function abrirView(view, filaNfe55 = null){
   // Use a chave de permissão definida em MODULOS_ACESSO, não o nome da view.
   // Ex.: view 'bar' exige 'bar_visualizar' e também módulo comercial 'bar' ativo.
-  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : MODULOS_ACESSO.find(m => m.view === view);
-  if(view==='meu-site' ? acesso.papel!=='proprietario' : view==='clientes' ? !(podeAcessar('clientes') || podeAcessar('fornecedores')) : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
+  const cfgAcessoView = view==='inicio' ? {k:'relatorios'} : view==='lancamentos' ? {k:'lancamentos'} : MODULOS_ACESSO.find(m => m.view === view);
+  if(view==='meu-site' ? acesso.papel!=='proprietario' : view==='clientes' ? !(podeAcessar('clientes') || podeAcessar('fornecedores')) : view==='lancamentos' ? !podeVerLancamentos() : (!cfgAcessoView || !podeAcessar(cfgAcessoView.k))) return;
   if(view !== 'rotisseria') rotisseriaApp?.stop();
   if(view !== 'express') expressApp?.stop();
   if(view !== 'bar') barPedidosApp?.stop();
@@ -983,6 +989,7 @@ function fcpErroCampo(id, campo){
 
 // ---------- abas ----------
 function fcpTrocarAba(aba, filaNfe55 = null){
+  if(aba === 'docs'){ abrirView('lancamentos'); return; }
   FCP.aba = aba;
   $('fiscal-aba-nfce').classList.toggle('hidden', aba !== 'nfce');
   $('fiscal-aba-btn-nfce').classList.toggle('active', aba === 'nfce');
@@ -1807,6 +1814,23 @@ await new Promise((resolve, reject) => {
   document.body.appendChild(s);
 });
 
+globalThis.florestApp = {
+  get supabase(){ return supabase; },
+  obterEmpresaId,
+  podeAcessar,
+  formatarReais,
+  escapeHtml,
+  abrirView,
+  abrirDetalheNotaEntrada,
+  pdvhAbrir,
+  barHistoricoDetalhar,
+  barHistoricoPode,
+  abrirModalCancelarNfce,
+  docPodeCancelarNfce,
+  buscarVendaFiscal,
+  fcpTrocarAba,
+};
+globalThis.lancamentosRecarregar = globalThis.lancamentosRecarregar || (() => {});
 
 // ---------- Verifica sessão ao carregar ----------
 (async () => {

@@ -57,8 +57,8 @@ export function criarExpress({ supabase, acessoAtual, perguntarCupom, prepararTa
   function shell() {
     root.replaceChildren(); header = el('header', null, 'ex-head'); const title = el('div'); title.append(el('h2', 'Express')); header.append(title); root.append(header);
     const nav = el('nav', null, 'ex-nav'); nav.setAttribute('aria-label', 'Express');
-    for (const [id, text] of [['mesas', 'Mesas'], ['pedidos', 'Pedidos'], ['pdv', 'Atendimentos'], ['produtos', 'Produtos'], ['caixa', 'Caixa'], ['historico', 'Histórico'], ['configuracoes', 'Configurações']]) {
-      if (['caixa', 'historico'].includes(id) && !can('caixa') || ['produtos', 'configuracoes'].includes(id) && !can('configurar')) continue;
+    for (const [id, text] of [['mesas', 'Mesas'], ['pedidos', 'Pedidos'], ['pdv', 'Atendimentos'], ['produtos', 'Produtos'], ['caixa', 'Caixa'], ['configuracoes', 'Configurações']]) {
+      if (id === 'caixa' && !can('caixa') || ['produtos', 'configuracoes'].includes(id) && !can('configurar')) continue;
       const b = button(text, () => change(id)); b.dataset.area = id; nav.append(b);
     }
     root.append(nav); feedback = el('div', null, 'ex-feedback'); feedback.dataset.exFeedback = ''; feedback.setAttribute('role', 'alert'); root.append(feedback); body = el('div'); root.append(body); renderStatus();
