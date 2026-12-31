@@ -24,14 +24,19 @@ export async function runWorker({rpc,secret,fetchImpl=fetch,now=Date.now,connect
     else if(cmd.estado==='pendente'){
      const {path,payload}=commandSpec(cmd,order,now());
      await rpc('comando_resultado',{id:cmd.id,estado:'enviando'});
+     let aceito=false;
      try{
       const result=await api.send(path,cmd.order_id,payload);
       // errno:0 significa operação aceita. O estado do pedido ainda vem de consulta/evento.
       if(['confirmar','cancelar','retirada','confirmar_dinheiro'].includes(cmd.acao)&&result.data!==true&&!(cmd.acao==='retirada'&&result.data&&typeof result.data==='object'))throw new FoodError('Resposta da operação não foi conclusiva.',{uncertain:true});
+      aceito=true;
       const oneShot=['responder_cancelamento','responder_reembolso','entregue','confirmar_dinheiro'].includes(cmd.acao);
       await rpc('comando_resultado',{id:cmd.id,estado:oneShot?'confirmado':'enviado',request_id:result.requestId});
       // Sem uma segunda consulta imediata: evento/cron confirma sem ultrapassar 10 consultas/10s.
      }catch(error){
+      // A gravação pode ter sido concluída antes de perdermos a resposta.
+      // Preservar o estado persistido para reconciliação, sem reenfileirar.
+      if(aceito)throw new Error('Resultado local não confirmado.');
       if(error.retryAfter)await rpc('comando_resultado',{id:cmd.id,estado:'pendente',erro:safeError(error)});
       else await rpc('comando_resultado',{id:cmd.id,estado:error.uncertain?'incerto':'falha',erro:safeError(error)});
      }
