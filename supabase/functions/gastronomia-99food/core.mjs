@@ -69,7 +69,7 @@ export function commandSpec(cmd,order,now=Date.now()){
   }
   case 'entregue':if(!self||pickup||![400,500].includes(s))throw new FoodError('Informe entrega somente após o despacho da entrega própria.');return spec('/v1/order/selfdelivery/delivered');
   case 'concluir':if(!self||pickup||![400,500].includes(s)||!/^\d{4}$/.test(String(p.codigo??'')))throw new FoodError('Informe os quatro dígitos do código do cliente para a entrega própria.');return spec('/v1/order/selfdelivery/verifyDeliveryCode',{delivery_code:Number(p.codigo)});
-  case 'confirmar_dinheiro':if(s!==200||d.delivery_type!==1||d.pay_type!==2||!order.recebimento_confirmado||!(d.price?.shop_paid_money>0))throw new FoodError('Confirme o recebimento real do entregador no caixa antes de informar à 99Food.');return spec('/v1/order/order/payConfirm');
+  case 'confirmar_dinheiro':if(s!==200||d.delivery_type!==1||d.pay_type!==2||order.recebimento_confirmado!==true||!Number.isSafeInteger(d.price?.shop_paid_money)||d.price.shop_paid_money<=0)throw new FoodError('Confirme o recebimento real do entregador no caixa antes de informar à 99Food.');return spec('/v1/order/order/payConfirm');
   case 'cancelar':{
    const reason=String(p.motivo??'').trim(),code=Number(p.motivo_id);
    if(!reasons.has(code)||(!self&&[1060,1071,1072].includes(code))||reason.length>500||(code===1080&&reason.length<5))throw new FoodError('Selecione um motivo válido e descreva o cancelamento.');

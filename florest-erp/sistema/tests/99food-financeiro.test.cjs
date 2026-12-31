@@ -25,7 +25,14 @@ test('confirmação de dinheiro exige valor do entregador e recebimento confirma
  assert.throws(()=>confirmar(true),/recebimento real/);
  d.price.shop_paid_money=0;
  assert.throws(()=>confirmar(true),/recebimento real/);
+ for(const invalido of [true,'19000',[19000],0.5,-1,Infinity,Number.MAX_SAFE_INTEGER+1]){
+  d.price.shop_paid_money=invalido;
+  assert.throws(()=>confirmar(true),/recebimento real/);
+ }
  d.price.shop_paid_money=19000;
+ for(const invalido of ['false','true',1,{},[]]){
+  assert.throws(()=>confirmar(invalido),/recebimento real/);
+ }
  assert.throws(()=>confirmar(false),/recebimento real/);
  assert.equal(confirmar(true).path,'/v1/order/order/payConfirm');
 });
