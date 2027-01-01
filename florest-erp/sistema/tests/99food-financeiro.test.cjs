@@ -87,7 +87,7 @@ test('ERP e função conciliam pagamento parcial e limites de centavos da entreg
 test('99Food não repete pagamento aceito quando a gravação local perde a resposta',async()=>{
  const {runWorker}=await import('../../../supabase/functions/gastronomia-99food/worker.mjs');
  const {FoodError}=await import('../../../supabase/functions/gastronomia-99food/core.mjs');
- for(const gravado of [false,true]){
+ for(const gravado of [false,true])for(const status of [200,600,900]){
   const connection={appId:'11',shopId:'22',appShopId:'teste'};
   const detalhe={order_id:'33',shop_id:'22',status:200,delivery_type:1,pay_type:2,price:{shop_paid_money:100}};
   let estado='pendente',envios=0;
@@ -98,7 +98,7 @@ test('99Food não repete pagamento aceito quando a gravação local perde a resp
     case 'liberar':return;
     case 'token':return {token:'teste',expira_em:new Date(60000).toISOString()};
     case 'fila':return {eventos:[],comando:estado==='confirmado'?null:{id:'44',order_id:'33',acao:'confirmar_dinheiro',estado}};
-    case 'detalhe':return {detalhe,status_99food:200};
+    case 'detalhe':return {detalhe,status_99food:detalhe.status};
     case 'pedido':return {recebimento_confirmado:true};
     case 'comando_resultado':
      tentativas.push(args.estado);
@@ -119,6 +119,8 @@ test('99Food não repete pagamento aceito quando a gravação local perde a resp
   const executar=()=>runWorker({connection,rpc,fetchImpl,secret:'teste',now:()=>0});
   await executar();
   assert.deepEqual(tentativas,['enviando','confirmado']);
+  detalhe.status=status;
+  await executar();
   await executar();
   assert.equal(estado,gravado?'confirmado':'incerto');
   assert.equal(envios,1);

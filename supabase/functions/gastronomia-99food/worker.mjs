@@ -41,7 +41,12 @@ export async function runWorker({rpc,secret,fetchImpl=fetch,now=Date.now,connect
       else await rpc('comando_resultado',{id:cmd.id,estado:error.uncertain?'incerto':'falha',erro:safeError(error)});
      }
     }else if(order.status_99food>=900||order.status_99food===600){
-     await rpc('comando_resultado',{id:cmd.id,estado:'falha',erro:'O pedido encerrou sem confirmar esta operação.'});
+     // O encerramento do pedido não comprova o resultado do recebimento.
+     if(cmd.acao==='confirmar_dinheiro'&&['enviando','incerto'].includes(cmd.estado)){
+      await rpc('comando_resultado',{id:cmd.id,estado:'incerto',erro:'Pedido encerrado. Confira o recebimento na 99Food antes de repetir.'});
+     }else{
+      await rpc('comando_resultado',{id:cmd.id,estado:'falha',erro:'O pedido encerrou sem confirmar esta operação.'});
+     }
     }else if(cmd.estado==='enviando'){
      await rpc('comando_resultado',{id:cmd.id,estado:'incerto',erro:'Execução interrompida. Consultando a 99Food antes de qualquer repetição.'});
     }else{
