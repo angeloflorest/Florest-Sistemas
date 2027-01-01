@@ -124,3 +124,23 @@ test('99Food não repete pagamento aceito quando a gravação local perde a resp
   assert.equal(envios,1);
  }
 });
+
+test('99Food distingue código ausente ou inválido de recusa explícita após POST',async()=>{
+ const {createAPI,FoodError}=await import('../../../supabase/functions/gastronomia-99food/core.mjs');
+ const connection={appId:'11',shopId:'22',appShopId:'teste'};
+ const rpc=async nome=>{
+  assert.equal(nome,'token');
+  return {token:'teste',expira_em:new Date(60000).toISOString()};
+ };
+ const apiPara=body=>createAPI({connection,rpc,secret:'teste',now:()=>0,
+  fetchImpl:async()=>({ok:true,text:async()=>JSON.stringify(body)})});
+ for(const errno of [undefined,null,false,'0',{},[],0.5,Number.MAX_SAFE_INTEGER+1]){
+  const api=apiPara({errno,data:true});
+  await assert.rejects(api.send('/v1/order/order/payConfirm','33'),
+   e=>e instanceof FoodError&&e.uncertain===true&&e.code===0);
+  await assert.rejects(api.order('33'),
+   e=>e instanceof FoodError&&e.uncertain===false&&/código válido/.test(e.message));
+ }
+ await assert.rejects(apiPara({errno:12004}).send('/v1/order/order/payConfirm','33'),
+  e=>e instanceof FoodError&&e.uncertain===false&&e.code===12004);
+});
