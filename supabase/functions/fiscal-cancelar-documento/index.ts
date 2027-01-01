@@ -228,6 +228,7 @@ function interpretarEventoCancelamento(
   return { tipo: "confirmado", cStat, xMotivo, duplicidade: cStat === CSTAT_DUPLICIDADE, nProtCan };
 }
 
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
 Deno.serve(async (req: Request) => {
   const cors = decideCors(req, origensPermitidasEnv());
   if (cors.tipo === "negada") {
@@ -304,7 +305,7 @@ Deno.serve(async (req: Request) => {
   // ---------------------------------------------------------
   const { data: doc, error: docError } = await supabaseUser
     .from("documentos_fiscais")
-    .select("id, venda_id, tipo_documento, status, numero, serie, id_dfe, protocolo, chave_acesso, tp_ambiente")
+    .select("id, venda_id, tipo_documento, status, numero, serie, id_dfe, protocolo, chave_acesso, tp_ambiente, retorno_provedor")
     .eq("id", documentoFiscalId)
     .maybeSingle();
   if (docError) {
@@ -331,6 +332,7 @@ Deno.serve(async (req: Request) => {
     return responder({ error: "Somente uma NFC-e autorizada pode ser cancelada." }, 422);
   }
 
+  if(doc.retorno_provedor?.motor==="conector_supabase")return encaminharConector(req,"cancelar",{documento_fiscal_id:documentoFiscalId,justificativa});
   const idDfe = typeof doc.id_dfe === "string" ? doc.id_dfe.trim() : doc.id_dfe != null ? String(doc.id_dfe).trim() : "";
   const protocolo = typeof doc.protocolo === "string" ? doc.protocolo.trim() : doc.protocolo != null ? String(doc.protocolo).trim() : "";
   const chave = somenteDigitos(doc.chave_acesso);
@@ -583,4 +585,3 @@ Deno.serve(async (req: Request) => {
       : "NFC-e cancelada com sucesso.",
   });
 });
-

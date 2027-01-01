@@ -46,6 +46,7 @@ import {
   origensPermitidasEnv,
 } from "./dadosjah.ts";
 
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
 type ClienteAdmin = ReturnType<typeof criarClienteAdmin>;
 
 // Obtém (ou renova) o token da empresa na Dados Jah, usando public.fiscal_credenciais
@@ -135,14 +136,14 @@ Deno.serve(async (req: Request) => {
 
     const { data: config, error: configError } = await supabaseUser
       .from("configuracoes_fiscais")
-      .select("dadosjah_usuario_criado")
+      .select("dadosjah_usuario_criado,nfce_motor")
       .eq("empresa_id", empresaId)
       .maybeSingle();
     if (configError) {
       logFiscal("erro_ler_config", { empresaId, codigo: configError.code });
       return responder({ error: "Não foi possível verificar a configuração fiscal. Tente novamente." }, 500);
     }
-    if (!config?.dadosjah_usuario_criado) {
+    if (config?.nfce_motor!=="conector_supabase" && !config?.dadosjah_usuario_criado) {
       return responder(
         { error: "Cadastre a empresa na Dados Jah antes de enviar o certificado." },
         422
@@ -191,6 +192,7 @@ Deno.serve(async (req: Request) => {
       return responder({ error: "Você não tem permissão para enviar o certificado digital." }, 403);
     }
 
+    if(config?.nfce_motor==="conector_supabase")return encaminharConector(req,"certificado",{arquivo:fileBase64,senha:senhaCertificado});
     const admin = criarClienteAdmin();
     const tokenUsuario = await obterTokenUsuario(admin, empresaId);
 

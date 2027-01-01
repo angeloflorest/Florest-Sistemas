@@ -137,6 +137,7 @@ import {
   montarGrupoCard,
 } from "./dadosjah.ts";
 import { montarChave } from "./chave.ts";
+import { encaminharConector } from "../_shared/nfce-direta/encaminhar.ts";
 import { validarSaldoBar, conferirTotaisBar, ratearAjustesBar } from "./bar-financeiro.mjs";
 // Migration 42: teste de homologação da contingência (tpEmis=9). Inerte sem o secret FISCAL_CTG_TESTE_HOMOLOG e fora de tpAmb=2.
 import {
@@ -666,6 +667,10 @@ Deno.serve(async (req: Request) => {
   }
   if (!config) {
     return responder({ error: "Configurações fiscais não encontradas para esta empresa." }, 422);
+  }
+  if(config.nfce_motor==="conector_supabase"){
+    if(body?.teste_contingencia_homologacao===true)return responder({error:"Selecione a Dados Jah para testar a contingência dela."},422);
+    return encaminharConector(req,"emitir",{documento_fiscal_id:documentoFiscalId});
   }
   if (!config.emitente_registrado) {
     return responder(

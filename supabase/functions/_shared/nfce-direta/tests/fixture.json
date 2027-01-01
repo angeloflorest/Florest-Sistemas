@@ -1,0 +1,77 @@
+{
+  "empresa": {
+    "cnpj": "12345678000195",
+    "razao_social": "Empresa Exemplo Ltda",
+    "nome_fantasia": "Loja Exemplo",
+    "inscricao_estadual": "0010000000000",
+    "inscricao_municipal": "152422",
+    "regime_tributario": "REGIME_NORMAL",
+    "endereco": {
+      "logradouro": "Avenida Rondon Pacheco",
+      "numero": "1000",
+      "bairro": "Centro",
+      "codigo_municipio": "3170206",
+      "municipio": "Uberlândia",
+      "uf": "MG",
+      "cep": "38400000"
+    }
+  },
+  "nota": {
+    "empresa_id": "7f7c1b1e-5a43-4f0e-9d0e-0d6d6f3f2a11",
+    "referencia": "venda-pdv03-815",
+    "serie": 1,
+    "data_emissao": "2026-12-28T12:00:00-03:00",
+    "natureza_operacao": "VENDA",
+    "itens": [
+      {
+        "codigo": "P001",
+        "descricao": "Caneca de cerâmica",
+        "ncm": "69120000",
+        "cfop": "5102",
+        "unidade": "UN",
+        "quantidade": "2",
+        "valor_unitario": "14.90",
+        "desconto": "0",
+        "outros": "0",
+        "impostos": {
+          "icms": {
+            "origem": "0",
+            "cst": "00",
+            "aliquota": "18.00"
+          },
+          "pis": {
+            "cst": "01",
+            "aliquota": "1.65"
+          },
+          "cofins": {
+            "cst": "01",
+            "aliquota": "7.60"
+          },
+          "ibs_cbs": {
+            "cst": "000",
+            "classificacao": "000001"
+          }
+        }
+      }
+    ],
+    "pagamentos": [
+      {
+        "meio": "DINHEIRO",
+        "valor": "30.00"
+      }
+    ],
+    "troco": "0.20",
+    "valor_total": "29.80"
+  },
+  "material": {
+    "key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCoR7/XsBP7vm+U\njgcSiErvbkQbHuc7ydGVjmHC5L2vmBsYVNJbx0IFWPTwL2C8g9MYhuNaFaB3BZ6u\nhQcka8zliiBCpfaxBYTdQV6GvE+St4zuHsI3lTKSjNFWjZEQNBLpOW2mzaL6rtAo\no75nUTcL9fp2LduNzsrb+3QZaYyHRgOJ1drfJvYM7nyfxX8e/vC1jH9vOtH9lvO+\nsE7/hSMVFFqntou2p43JvzwODNvFd3keuJZCY0+i5RxSgJ+UMPd8MU9LtUaj+6Rw\n/60gcoaC5cJxm4OLyFlzXo1PvESsZya1TVFe9iuSldjI/wQEWuqHz9kPgg/I9h+g\n4L/GQhydAgMBAAECggEAMEToZ+dnTAIrglqc97lleTlRStA59qHkvrfpHdy79ja0\nqu2Fq3LD4sHJ/G0ym9BaSEJEy43BifJwOlIJIu7TBpJwv31Yfh19p3N9ODuivYxt\n3c2v2v6uU3AWCfQwhIvTUte4tqxsj+h95/JUBtG6bvFfJu/vdsU21hPSEQoAF7rL\nFDlWLstX0HkeLAgsKoO5lASQU3PvKzImBQx0kMUT+zpjoSWXcfamD+O2+qIA6GM/\nsOZDyq+IBva7jt1Drgo2pZ9m88GprGfHfL+cBzkWCSL3xEYalPBHA1gslPlRjZMz\nVK31wStv1k792e3/ExvzNqC//AqlPF3HJ0//tWSgtwKBgQDp3i/9aHJ/wYKy59YR\nWL2BfvYMNrXf0R5mlA2hta9xu/D8OoQK1xUFbr8BMDS/LX8uSk4QOoohZvkwxkDp\nYnpk2BetiZRDZE9pdoZmzHu224c3KYJ1UDJW/FoBz7RtiQrpHjWwNfwlj6ZHyLom\nTaa6x3EQE9b0ebr2DeJoLguyRwKBgQC4NJl8zPKzwXF8M8KRbJF3fx2lXoYfTyUk\n9wQwFJl/T6QrvU2DgDlTrhvCwAjNfM5zGLKpsnjX3H033MZxHLjpn0IalvHCQWAs\nuggSB6kI3ETQYGouPdW6utjU8Mh5lwkvXiMtt7SXalxhNZl+6OgbpKvo4ubvHlsD\nz1jOlZKn+wKBgQCIRuW2B5/43B05/ShbkVdUV1QvB85xbp0Fby6GVaW3Y6nogHyj\nCHQCZ2c73QhPgsaChd/5SvNkxWldx5jZpn3lt5oMkIfpwVEZBm0JCAzrH/8p4LFZ\nhPLgh0o3lf3wehP2hZkJZlvY0100pT37xfHrEv7KPJVcfna4nJya0oIUTwKBgFhU\nUK15kYAE6KhIIaqeRvroJ40e0G2/A+6/zHBJ0Hkt9WlL8xl1qQepW4J9lzsB9/VV\nCIc7H5tTDXB2G2ot/bV5OreJXhBqTPXllu0eYz3ucckCEqht2kkaQ9OISnmTpUHj\ngDbx+lUJGZc7nokuoe5vfkfEVjyfb8FZ8hnNu291AoGBAKRMQQCZC6lCGKa4RIFE\ng2ZHKlTw+ISXevERFWGf/Q3o+3/zoxnkPLvW8W63XVqLfwOSVVBYrS8qThkjv34u\nlJJGThnISYnfxm1muUTwKBVbN/i8rcc2IS+Q5bZDzg0I1U3E7BDXluay8hBBd1Vo\nIA7vh6VtO/RYzoaZUpagMBh7\n-----END PRIVATE KEY-----\n",
+    "cert": "-----BEGIN CERTIFICATE-----\nMIIDRDCCAiygAwIBAgIUC4wp5PJIOw4KyN5mUDaUlUGEI/AwDQYJKoZIhvcNAQEL\nBQAwXDEnMCUGA1UECgweQ0VSVElGSUNBRE8gREUgVEVTVEUgU0VNIFZBTE9SMTEw\nLwYDVQQDDChGSVhUVVJFIFBVQkxJQ0EgU0VNIFZBTE9SOjEyMzQ1Njc4MDAwMTk1\nMB4XDTI2MTIyODAwMDcyMFoXDTI3MTIyOTAwMDcyMFowXDEnMCUGA1UECgweQ0VS\nVElGSUNBRE8gREUgVEVTVEUgU0VNIFZBTE9SMTEwLwYDVQQDDChGSVhUVVJFIFBV\nQkxJQ0EgU0VNIFZBTE9SOjEyMzQ1Njc4MDAwMTk1MIIBIjANBgkqhkiG9w0BAQEF\nAAOCAQ8AMIIBCgKCAQEAqEe/17AT+75vlI4HEohK725EGx7nO8nRlY5hwuS9r5gb\nGFTSW8dCBVj08C9gvIPTGIbjWhWgdwWeroUHJGvM5YogQqX2sQWE3UFehrxPkreM\n7h7CN5UykozRVo2REDQS6Tltps2i+q7QKKO+Z1E3C/X6di3bjc7K2/t0GWmMh0YD\nidXa3yb2DO58n8V/Hv7wtYx/bzrR/ZbzvrBO/4UjFRRap7aLtqeNyb88DgzbxXd5\nHriWQmNPouUcUoCflDD3fDFPS7VGo/ukcP+tIHKGguXCcZuDi8hZc16NT7xErGcm\ntU1RXvYrkpXYyP8EBFrqh8/ZD4IPyPYfoOC/xkIcnQIDAQABMA0GCSqGSIb3DQEB\nCwUAA4IBAQBx4nxsY1GbYmrEDTuuo2WWQCMvNKCyvkFak1wAUQX/KKFbuqwIff0H\neEZYyhwHcGSIApk6wDtr6QEaocp3hFOTlamJQMAsrcY1oMlUgsd0YM4LBl9LNFAx\n6blzzyZqIjf2lwGQrvMjyVI7uJnvlPUUOLDedjQQnw7q8XpGdtQ7IQkuUFwMsK69\nLkl6qdpSVpAxiFC7ZoUKKbJz9W1p98CyingFZbFcLjktw/ZXiawCHbP/mxN+oIH/\nt31EYRsJUvTOYi/myioYmAeQhU2hncq7UFk482MPtmDQMrGK/p8iUYGNcQGgu3PW\nZlObTjESdz5zSLN74qNwb6uGiVo7o/j1\n-----END CERTIFICATE-----\n",
+    "chain": "",
+    "validade": "2027-12-29T00:07:20+00:00",
+    "inicio": "2026-12-28T00:07:20+00:00",
+    "titular": "FIXTURE PUBLICA SEM VALOR",
+    "cnpj": "12345678000195"
+  },
+  "pfx": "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",
+  "senha": "senha-publica-teste"
+}
