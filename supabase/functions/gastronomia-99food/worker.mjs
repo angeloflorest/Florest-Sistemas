@@ -61,8 +61,9 @@ export async function runWorker({rpc,secret,fetchImpl=fetch,now=Date.now,connect
     else{
      failure=safeError(error);
      // A fila usa atualizado_em. Ceder a vez sem reenviar ou desfazer uma gravação.
-     if(consultando&&cmd.estado==='incerto'){
-      await rpc('comando_resultado',{id:cmd.id,estado:'incerto',erro:failure});
+     if(consultando&&['incerto','enviando','enviado'].includes(cmd.estado)){
+      const estado=cmd.estado==='enviando'?'incerto':cmd.estado;
+      await rpc('comando_resultado',{id:cmd.id,estado,erro:failure});
      }
     }
    }

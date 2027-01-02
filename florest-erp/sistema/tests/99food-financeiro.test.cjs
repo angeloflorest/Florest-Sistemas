@@ -147,9 +147,9 @@ test('99Food distingue código ausente ou inválido de recusa explícita após P
   e=>e instanceof FoodError&&e.uncertain===false&&e.code===12004);
 });
 
-test('consulta indisponível de comando incerto cede a vez sem repetir pagamento',async()=>{
+test('consulta indisponível após envio cede a vez sem repetir pagamento',async()=>{
  const {runWorker}=await import('../../../supabase/functions/gastronomia-99food/worker.mjs');
- const fila=['33','34'].map(id=>({id,order_id:id,acao:'confirmar_dinheiro',estado:'incerto'}));
+ const fila=['incerto','enviando','enviado'].map((estado,i)=>({id:String(33+i),order_id:String(33+i),acao:i===2?'confirmar':'confirmar_dinheiro',estado}));
  const consultas=[],resultados=[];
  let posts=0;
  async function rpc(nome,args){
@@ -172,8 +172,8 @@ test('consulta indisponível de comando incerto cede a vez sem repetir pagamento
   return {ok:false,status:503};
  }
  const connection={appId:'11',shopId:'22',appShopId:'teste'};
- for(let i=0;i<2;i++)await runWorker({connection,rpc,fetchImpl,secret:'teste',now:()=>0});
- assert.deepEqual(consultas,['33','34']);
- assert.deepEqual(resultados,[['33','incerto'],['34','incerto']]);
+ for(let i=0;i<3;i++)await runWorker({connection,rpc,fetchImpl,secret:'teste',now:()=>0});
+ assert.deepEqual(consultas,['33','34','35']);
+ assert.deepEqual(resultados,[['33','incerto'],['34','incerto'],['35','enviado']]);
  assert.equal(posts,0);
 });
