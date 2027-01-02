@@ -146,3 +146,34 @@ test('99Food distingue código ausente ou inválido de recusa explícita após P
  await assert.rejects(apiPara({errno:12004}).send('/v1/order/order/payConfirm','33'),
   e=>e instanceof FoodError&&e.uncertain===false&&e.code===12004);
 });
+
+test('consulta indisponível de comando incerto cede a vez sem repetir pagamento',async()=>{
+ const {runWorker}=await import('../../../supabase/functions/gastronomia-99food/worker.mjs');
+ const fila=['33','34'].map(id=>({id,order_id:id,acao:'confirmar_dinheiro',estado:'incerto'}));
+ const consultas=[],resultados=[];
+ let posts=0;
+ async function rpc(nome,args){
+  switch(nome){
+   case 'reservar':return 'teste';
+   case 'liberar':case 'pedido_erro':return;
+   case 'token':return {token:'teste',expira_em:new Date(60000).toISOString()};
+   case 'fila':return {eventos:[],comando:fila[0]};
+   case 'comando_resultado':
+    resultados.push([args.id,args.estado]);
+    // Simular a ordenação pelo instante da última atualização.
+    fila.push(fila.shift());
+    return;
+   default:throw new Error(nome);
+  }
+ }
+ async function fetchImpl(url,options){
+  if(options.method==='POST')posts++;
+  consultas.push(new URL(url).searchParams.get('order_id'));
+  return {ok:false,status:503};
+ }
+ const connection={appId:'11',shopId:'22',appShopId:'teste'};
+ for(let i=0;i<2;i++)await runWorker({connection,rpc,fetchImpl,secret:'teste',now:()=>0});
+ assert.deepEqual(consultas,['33','34']);
+ assert.deepEqual(resultados,[['33','incerto'],['34','incerto']]);
+ assert.equal(posts,0);
+});

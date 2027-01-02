@@ -16,10 +16,12 @@ export async function runWorker({rpc,secret,fetchImpl=fetch,now=Date.now,connect
   }
   const cmd=queue.comando;
   if(cmd){
+   let consultando=true;
    try{
     // Reconciliar sempre antes de repetir um comando cujo resultado pode ser incerto.
     let order=checked.has(cmd.order_id)?await rpc('pedido',{order_id:cmd.order_id}):await reconcile(cmd.order_id);
     const metadata=await rpc('pedido',{order_id:cmd.order_id});order={...order,solicitacoes:metadata.solicitacoes,recebimento_confirmado:metadata.recebimento_confirmado};
+    consultando=false;
     if(achieved(cmd,order))await rpc('comando_resultado',{id:cmd.id,estado:'confirmado'});
     else if(cmd.estado==='pendente'){
      const {path,payload}=commandSpec(cmd,order,now());
@@ -56,7 +58,13 @@ export async function runWorker({rpc,secret,fetchImpl=fetch,now=Date.now,connect
    }catch(error){
     // Validação falha antes do envio não deixa comando inválido bloquear os seguintes.
     if(error instanceof FoodError&&!error.retryAfter&&cmd.estado==='pendente')await rpc('comando_resultado',{id:cmd.id,estado:'falha',erro:safeError(error)});
-    else failure=safeError(error);
+    else{
+     failure=safeError(error);
+     // A fila usa atualizado_em. Ceder a vez sem reenviar ou desfazer uma gravação.
+     if(consultando&&cmd.estado==='incerto'){
+      await rpc('comando_resultado',{id:cmd.id,estado:'incerto',erro:failure});
+     }
+    }
    }
   }
   for(const id of queue.reconciliar||[]){if(checked.size>=4)break;if(!checked.has(id))try{await reconcile(id);checked.add(id)}catch(error){failure=safeError(error)}}
