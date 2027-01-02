@@ -27,7 +27,7 @@ test('navegador: nova aba consulta somente a empresa, mostra a venda, impede tra
   page.on('pageerror',e=>errors.push(e.message));
   const pane=html.slice(html.indexOf('      <div id="fiscal-aba-nfe55"'),html.indexOf('      <div id="fiscal-aba-xml-contador"'));
   const siblings=['nfce','docs','corrigir','contingencia','xml-contador'];
-  await page.setContent('<style>.hidden{display:none}label{display:block}input,button{padding:8px;margin:5px}table{width:100%}td,th{padding:8px;text-align:left}.lista-item{padding:10px}</style>'+siblings.map(id=>`<button id="fiscal-aba-btn-${id}">${id}</button><div id="fiscal-aba-${id}">${id}</div>`).join('')+'<button id="fiscal-aba-btn-nfe55">Emitir NF-e (55)</button>'+pane);
+  await page.setContent('<style>.hidden{display:none}label{display:block}input,button{padding:8px;margin:5px}table{width:100%}td,th{padding:8px;text-align:left}.lista-item{padding:10px}</style>'+siblings.map(id=>`<button id="fiscal-aba-btn-${id}">${id}</button><div id="fiscal-aba-${id}">${id}</div>`).join('')+'<button id="fiscal-aba-btn-nfe55">Emitir NF-e (55)</button>'+['nfse','inutilizar'].map(id=>`<button id="fiscal-aba-btn-${id}">${id}</button>`).join('')+pane);
   await page.evaluate(async url=>{
    window.state={empresa:'empresa-a',usuario:'user-a',documentos:[],calls:[],writes:0,hold:false};
    const result=(table,filters,columns)=>{
