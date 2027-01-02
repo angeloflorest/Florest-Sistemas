@@ -68,7 +68,7 @@ export const EmpresaSchema = z.object({
 export const NotaSchema = z.object({
   empresa_id: z.string().uuid(),
   referencia: z.string().regex(/^[a-zA-Z0-9._:-]{1,60}$/),
-  serie: z.number().int().min(1).max(889),
+  serie: z.number().int().min(1).max(999),
   data_emissao: z.string().datetime({ offset: true }).optional(),
   natureza_operacao: texto(1, 60).default("VENDA"),
   itens: z.array(
@@ -204,9 +204,9 @@ export function dvChave(base: string): string {
   const r = 11 - soma % 11;
   return String(r >= 10 ? 0 : r);
 }
-export const chaveValida = (s: string) =>
+export const chaveValida = (s: string, modelo?: "55" | "65") =>
   /^\d{44}$/.test(s) && dvChave(s.slice(0, 43)) === s[43] &&
-  s.slice(20, 22) === "65";
+  (modelo ? s.slice(20, 22) === modelo : ["55", "65"].includes(s.slice(20, 22)));
 export type ItemCalculado = Record<
   | "bruto"
   | "liquido"
@@ -238,7 +238,12 @@ export function dataFiscal(uf: string, agora = new Date()): string {
   return new Date(agora.getTime() + h * 3600000).toISOString().slice(0, 19) +
     `-${String(-h).padStart(2, "0")}:00`;
 }
-export function calcular(e: Empresa, n: Nota, agora = new Date()): Calculo {
+export function calcular(
+  e: Empresa,
+  n: Nota,
+  agora = new Date(),
+  opcoes: { nfe?: boolean } = {},
+): Calculo {
   const erros: string[] = [];
   const exigir = (ok: unknown, erro: string) => {
     if (!ok) erros.push(erro);
@@ -304,9 +309,11 @@ export function calcular(e: Empresa, n: Nota, agora = new Date()): Calculo {
     exigir(escalar(i.desconto) <= c.bruto, p + "desconto maior que o item.");
     c.liquido = c.bruto - escalar(i.desconto) + escalar(i.outros);
     exigir(
-      ["5101", "5102", "5103", "5104", "5115", "5405", "5656", "5667", "5933"]
-        .includes(i.cfop),
-      p + "CFOP não suportado na NFC-e.",
+      (opcoes.nfe
+        ? /^(5|6)\d{3}$/.test(i.cfop)
+        : ["5101", "5102", "5103", "5104", "5115", "5405", "5656", "5667", "5933"]
+          .includes(i.cfop)),
+      p + (opcoes.nfe ? "CFOP não suportado na NF-e." : "CFOP não suportado na NFC-e."),
     );
     if (i.gtin) {
       const a = [...i.gtin].map(Number);

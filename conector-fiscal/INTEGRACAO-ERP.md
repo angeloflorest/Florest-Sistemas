@@ -1,8 +1,8 @@
 # Emissor NFC-e por empresa no ERP
 
-No topo de **Configurações** foram adicionados os botões **Emitir pela Dados Jah** e **Emitir pelo conector**. A seleção vale somente para a empresa autenticada, mediante permissão de Configurações. As configurações existentes permanecem na Dados Jah por padrão.
+No topo de **Configurações** ficam os botões **Emitir pela Dados Jah**, **NFCE Conector (Homologação)** e **Conector Florest (homologação e produção)**. A seleção vale somente para a empresa autenticada, mediante permissão de Configurações. As configurações existentes permanecem na Dados Jah por padrão.
 
-O conector está limitado à **homologação** no backend e no banco. Instalar o conector no ERP publicado não habilita emissão fiscal de produção por esse motor. A primeira autorização e o primeiro cancelamento reais na SEFAZ de homologação ainda dependem do A1 e do cadastro fiscal da empresa.
+O Conector Florest (`conector_supabase`) emite em homologação e em produção. Homologação gera documento sem valor fiscal (`tpAmb=2`). Produção envia com valor fiscal (`tpAmb=1`) para NFC-e modelo 65, NF-e modelo 55 e NFS-e nacional. O NFCE Conector externo permanece em homologação. A primeira autorização real depende do A1, do cadastro fiscal e do ambiente escolhido na empresa.
 
 O upload existente de certificado envia o A1 ao motor selecionado. O A1 do conector fica protegido no Vault; a senha não é persistida. A tela mostra o certificado do motor selecionado. O cadastro e o certificado da Dados Jah permanecem independentes.
 
@@ -10,16 +10,24 @@ O upload existente de certificado envia o A1 ao motor selecionado. O A1 do conec
 
 - O número é reservado pelo RPC existente do ERP. Chave e XML assinado são persistidos antes de transmitir.
 - Resposta incerta bloqueia nova emissão e troca de motor, inclusive para Dados Jah. Consulta usa a chave original e não retransmite o XML.
-- Consulta e cancelamento seguem o provedor gravado no documento, mesmo que a empresa selecione outro motor para notas futuras.
+- Consulta e cancelamento seguem o provedor e o ambiente gravados no documento, mesmo que a empresa selecione outro motor ou ambiente para notas futuras.
 - O worker consulta pendências a cada cinco minutos, com token próprio no Vault; não emite notas.
-- O fluxo Dados Jah foi preservado integralmente: removendo apenas a importação e o desvio condicional do endpoint de emissão, o código equivale ao que estava publicado antes desta integração, ignorando finais de linha e espaços finais.
+- O fluxo Dados Jah foi preservado. O NFCE Conector externo de homologação também permanece.
 
-Validação executada: 105 testes do núcleo, seis cenários do seletor, TypeScript dos seis endpoints e sintaxe JavaScript do HTML. A matriz anterior de 31 XMLs também foi validada por XSD e assinatura independente. Os seis endpoints publicados recusaram chamadas sem sessão/token válido com HTTP 401.
+## Fiscal: inutilizar numeração e contingência
+
+- **Fiscal › Inutilizar numeração** envia à SEFAZ a faixa de cupom (65) ou de nota (55) que não será usada.
+- **Fiscal › Notas em contingência** permite ativar a contingência quando o Conector Florest está selecionado. A NFC-e sai com `tpEmis=9`, fica pendente de autorização e pode ser transmitida quando a SEFAZ voltar.
+- **Fiscal › Emitir NFS-e** envia a DPS à Sefin Nacional no ambiente da empresa.
 
 ## Instalação
 
-Migrações de estrutura: `20261228235524` e `20261229001323`. Durante a revisão de publicação foi adicionada a trava temporária `20261229110117`, para impedir selecionar o conector antes de integrar o endpoint compartilhado do ERP. Depois da autorização explícita do usuário e da publicação dos endpoints, a migração `20261229110432` removeu somente essa trava temporária; a restrição de homologação permanece.
+Além das migrações já publicadas do conector, aplicar:
 
-Na conferência após os endpoints, as 12 empresas continuavam na Dados Jah, sem documentos emitidos pelo novo conector. Nenhuma empresa foi automaticamente transferida e nenhuma nota foi emitida durante a instalação.
+- `20270102110000_conector_fiscal_producao_inutilizacao_contingencia.sql`
+- `20270102113000_conector_nfse_emissoes.sql`
+- `20270102120000_fiscal_contingencia_parametros_padrao.sql`
 
-Para testar: Configurações → conferir ambiente **Homologação** → **Emitir pelo conector** → conferir responsável técnico → enviar A1 pela seção existente → emitir uma venda de teste e conferir autorização, XML e DANFE → cancelar e conferir o protocolo do evento.
+Publicar as funções do conector, inclusive a nova `fiscal-nfse` (`verify_jwt = true`), e republicar as funções que importam `_shared/nfce-direta`.
+
+O HTML deste pacote foi montado sobre `origin/main` `d6225cd836cd4f57a3d86cb549c1a0dcebb3983f`. Se a main mudar, reaplicar só as alterações do conector sobre o HTML novo.

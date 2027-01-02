@@ -1,6 +1,8 @@
 import {revisaoDoCadastro,pendenciasContrato} from '../../sistema/fiscal-nfe55-modelo.js';
 import {consultarLista,montarCalculo,aplicarCalculo,assinaturaConferencia} from './automacao.mjs';
 import {BASE,preparar,executar,chamarDadosJah} from './core.mjs';
+import {consultarNfe55Conector,emitirNfe55Conector,xmlNfe55Conector} from '../../../_shared/nfce-direta/nfe55-conector.ts';
+import {gerarDanfe} from '../../../_shared/nfce-direta/danfe.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
 const check=(r:any,message:string)=>{if(r.error)throw Error(message);return r.data;};
@@ -23,6 +25,8 @@ export function criarHandler({createClient,env,fetcher=fetch}:any){return async(
   const admin=createClient(url,key,{auth:{persistSession:false}});
   const respTec={CNPJ:env('RESPTEC_CNPJ'),xContato:env('RESPTEC_CONTATO'),email:env('RESPTEC_EMAIL'),fone:env('RESPTEC_FONE')};
   let registro=check(await admin.from('fiscal_nfe55_emissoes').select('*').eq('empresa_id',empresa).eq('venda_id',venda_id).maybeSingle(),'Não foi possível consultar a tentativa NF-e.');
+  const configMotor=check(await admin.from('configuracoes_fiscais').select('*').eq('empresa_id',empresa).maybeSingle(),'Não foi possível ler o emissor fiscal.');
+  const conector=configMotor?.nfce_motor==='conector_supabase';
   // Credenciais e payload de transmissão nunca saem do servidor; snapshot já contém somente dados autorizados da conferência.
   const resumo=(r:any)=>r?Object.fromEntries(['id','numero','serie','tp_amb','status','c_stat','mensagem','chave_acesso','protocolo','id_dfe'].map(k=>[k,r[k]])):null;
   if(acao==='clientes'){
@@ -50,11 +54,29 @@ export function criarHandler({createClient,env,fetcher=fetch}:any){return async(
   }
   if(acao==='emitir') {
    if(input.confirmar_producao!==true)return json({erro:'Confirmação explícita de emissão em produção necessária.',fase},400);
-   if(env('NFE55_PRODUCAO_HABILITADA')!=='true')return json({erro:'Produção NF-e não liberada. Ativação requer autorização do responsável.',fase},409);
+   if(!conector && env('NFE55_PRODUCAO_HABILITADA')!=='true')return json({erro:'Produção NF-e não liberada. Ativação requer autorização do responsável.',fase},409);
+   if(conector && configMotor.nfce_ambiente==='producao' && input.confirmar_producao!==true)return json({erro:'Confirmação explícita de emissão em produção necessária.',fase},400);
    if(registro)return json({erro:'Já existe tentativa para esta venda. Consulte a situação sem retransmitir.',registro:resumo(registro)},409);
    if(input.conferencia_hash!==conferencia_hash)return json({erro:'Conferência mudou. Recarregue a venda e confirme os dados e a série novamente.',fase},409);
-   infNF=preparar(snapshot,revisao,respTec);
+   if(!conector)infNF=preparar(snapshot,revisao,respTec);
   } else if(['consultar','xml','danfe'].includes(acao)&&!registro)return json({erro:'Nenhuma tentativa NF-e encontrada.'},404);
+  if(conector){
+   if(acao==='lista'||acao==='calcular')return json({erro:'Com o conector, a conferência usa o cadastro do ERP, sem a Dados Jah.',fase},422);
+   if(acao==='emitir'){
+    fase='reserva';registro=check(await user.rpc('fiscal_nfe55_reservar',{p_venda_id:venda_id,p_snapshot:snapshot,p_revisao:revisao}),'Reserva não efetuada. Recarregue a venda, confira documentos anteriores e a sequência da série NF-e configurada.');
+    fase='transmissao';
+    return json({registro:await emitirNfe55Conector({admin,empresaId:empresa,config:configMotor,snapshot,revisao,registro})});
+   }
+   if(acao==='consultar')return json({registro:await consultarNfe55Conector({admin,empresaId:empresa,config:configMotor,registro})});
+   if(['xml','danfe'].includes(acao)){
+    const xml=xmlNfe55Conector(registro);
+    if(!xml)return json({erro:'Documento ainda não autorizado.'},409);
+    if(acao==='xml')return json({tipo:'xml',conteudo:xml,link:null,numero:registro.numero});
+    const pdf=await gerarDanfe(xml,registro.status==='cancelada');
+    let bin='';for(let i=0;i<pdf.length;i+=8192)bin+=String.fromCharCode(...pdf.subarray(i,i+8192));
+    return json({tipo:'danfe',conteudo:btoa(bin),link:null,numero:registro.numero});
+   }
+  }
   const cred=check(await admin.rpc('fiscal_nfe55_credencial',{p_empresa_id:empresa}),'Credencial Dados Já indisponível.');
   let token=cred.token;
   if(!token){
@@ -72,7 +94,7 @@ export function criarHandler({createClient,env,fetcher=fetch}:any){return async(
   if(acao==='retransmitir'){
    fase='consulta';const atual=await chamarDadosJah(fetcher,token,'/nfe?idExternal='+encodeURIComponent(registro.id)+'&tpDanfe=Retrato');
    const situacao= (await import('./core.mjs')).resultado(atual,registro);
-   if(situacao.status!=='rejeitada'||String(situacao.c_stat)!==String(registro.c_stat))return json({erro:'Situação no Dados Já mudou ou não confirma rejeição. Consulte a NF-e antes de retransmitir.',fase},409);
+   if(situacao.status!=='rejeitada'||String((situacao as {c_stat?:string}).c_stat)!==String(registro.c_stat))return json({erro:'Situação no Dados Já mudou ou não confirma rejeição. Consulte a NF-e antes de retransmitir.',fase},409);
    const novoPayload=(await import('./core.mjs')).payload(infNF,registro);
    fase='reserva';const claimed=check(await admin.from('fiscal_nfe55_emissoes').update({revisao,payload:novoPayload,status:'processando',c_stat:null,mensagem:'Retransmissão em andamento',atualizado_em:new Date().toISOString()}).eq('id',registro.id).eq('empresa_id',empresa).eq('status','rejeitada').eq('c_stat',registro.c_stat).select('*'),'Não foi possível reservar a retransmissão.');
    if(claimed.length!==1)return json({erro:'Outra operação atualizou a nota. Consulte a situação.',fase},409);

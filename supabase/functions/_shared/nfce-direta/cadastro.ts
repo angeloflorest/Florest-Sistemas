@@ -34,8 +34,13 @@ export function diagnosticarCadastroConector(
     pendencias.push({ campo: "nfce_serie", mensagem: "Informe uma série de NFC-e entre 1 e 889 no cadastro existente." });
   }
   const cadastroPronto = pendencias.length === 0;
-  if (config.nfce_ambiente !== "homologacao") {
-    pendencias.push({ campo: "nfce_ambiente", mensagem: "Selecione Homologação no ambiente da NFC-e para usar o conector." });
+  const ambiente = config.nfce_ambiente === "producao" ? "producao" : "homologacao";
+  const versaoQr = String(config.nfce_versao_qrcode ?? "").trim();
+  if (ambiente === "producao" && !["2", "3"].includes(versaoQr)) {
+    pendencias.push({ campo: "nfce_versao_qrcode", mensagem: "Informe a versão 2 ou 3 do QR Code da NFC-e para produção." });
+  }
+  if (versaoQr === "2" && (!String(config.nfce_csc ?? "").trim() || !/^\d+$/.test(String(config.nfce_id_csc ?? "").trim()))) {
+    pendencias.push({ campo: "nfce_csc", mensagem: "Informe o CSC e o idCSC do ambiente atual para o QR Code versão 2." });
   }
   if (config.emite_nota_fiscal === false) {
     pendencias.push({ campo: "emite_nota_fiscal", mensagem: "Marque Empresa emite nota fiscal nas Configurações." });

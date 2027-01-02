@@ -34,12 +34,12 @@ const rejeita = (f: () => unknown) => {
 const agora = new Date("2026-12-28T15:00:00Z");
 const e = EmpresaSchema.parse(fixture.empresa),
   n = NotaSchema.parse(fixture.nota);
-const montar = (empresa = e, nota = n) => {
+const montar = async (empresa = e, nota = n) => {
   const c = calcular(empresa, nota, agora);
-  const m = montarNota(empresa, nota, c, 1, "12345678");
+  const m = await montarNota(empresa, nota, c, 1, "12345678");
   return { ...m, xml: assinar(m.xml, fixture.material) };
 };
-const base = montar();
+const base = await montar();
 const digest = lerXml(base.xml).getElementsByTagNameNS(
   "http://www.w3.org/2000/09/xmldsig#",
   "DigestValue",
@@ -81,7 +81,7 @@ function evento(mudancas: Record<string, string> = {}) {
 }
 
 for (const caso of casos) {
-  Deno.test(`paridade Python: ${caso.nome}`, () => {
+  Deno.test(`paridade Python: ${caso.nome}`, async () => {
     const a = EmpresaSchema.parse(caso.empresa),
       b = NotaSchema.parse(caso.nota),
       c = calcular(a, b, agora);
@@ -94,7 +94,7 @@ for (const caso of casos) {
         );
       }
     }
-    const m = montar(a, b);
+    const m = await montar(a, b);
     assert(chaveValida(m.chave));
     assert(m.xml.includes("<tpAmb>2</tpAmb>"));
     assert(!m.xml.includes("<tpAmb>1</tpAmb>"));
@@ -268,13 +268,13 @@ for (
     rejeita(() => calcular(e, NotaSchema.parse(x), agora));
   });
 }
-Deno.test("XML: escapa texto e cancelamento exige justificativa", () => {
+Deno.test("XML: escapa texto e cancelamento exige justificativa", async () => {
   const x = structuredClone(n);
   x.itens.push({ ...x.itens[0], descricao: 'Café & Leite <teste> "x"' });
   x.valor_total = "59.60";
   x.pagamentos = [{ meio: "PIX", valor: "59.60" }];
   x.troco = "0.00";
-  const xml = montar(e, x).xml;
+  const xml = (await montar(e, x)).xml;
   assert(xml.includes("Café &amp; Leite &lt;teste&gt;"));
   igual(
     lerXml(xml).getElementsByTagNameNS(NS, "xProd")[1].textContent,
@@ -296,7 +296,7 @@ Deno.test("exporta matriz para XSD e assinatura independente", async () => {
   for (const caso of casos) {
     const a = EmpresaSchema.parse(caso.empresa),
       b = NotaSchema.parse(caso.nota),
-      m = montar(a, b);
+      m = await montar(a, b);
     await Deno.writeTextFile(new URL(`${caso.nome}.xml`, pasta), m.xml);
   }
   await Deno.writeTextFile(
