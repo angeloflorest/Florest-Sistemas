@@ -35,7 +35,8 @@ function ambiente(){
  const query=t=>{const filters=[];const result=()=>Promise.resolve(t==='fiscal_contadores'?{data:contador}:{data:[]});const q={select(){return q},eq(k,v){filters.push([k,v]);return q},order(){return q},limit(){return result()},maybeSingle(){calls.push({consulta:t,filters});return result()},async upsert(data,opts){calls.push({upsert:t,data,opts});contador={nome:data.nome,email:data.email};return {error:null}}};return q};
  const document={createElement:tag=>({...el('element-'+Math.random()),tag}),body:{appendChild(){}}};
  const context=vm.createContext({document,$:el,Date,Map,Set,String,Error,JSON,Promise,URL:{createObjectURL:()=> 'blob:teste',revokeObjectURL(){}},setTimeout(){},obterEmpresaId:async()=>empresa,confirm:msg=>{calls.push({confirm:msg});return confirmacoes.length?confirmacoes.shift():true},fetch:async(url,options)=>{calls.push({url,options});return responses.shift()||{ok:true,status:200,json:async()=>({quantidade:2,pendentes:[]})}},SUPABASE_URL:'https://teste.supabase.co',SUPABASE_ANON_KEY:'chave-publica',supabase:{from:query,auth:{getSession:async()=>({data:{session:{access_token:'sessao-teste'}}})}},fcpTrocarAba(){}});
- const code=trecho(html,'// ===== Fiscal > XMLs',"\n</script>\n\n</body>");
+ const fim="$('xmlc-atualizar').addEventListener('click',xmlcAbrir);";
+ const code=trecho(html,'// ===== Fiscal > XMLs',fim)+fim;
  vm.runInContext(code,context);
  return {context,el,calls,responses,confirmacoes,setEmpresa:v=>empresa=v,getContador:()=>contador,run:s=>vm.runInContext(s,context)};
 }
