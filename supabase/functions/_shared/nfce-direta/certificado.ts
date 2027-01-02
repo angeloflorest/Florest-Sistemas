@@ -110,7 +110,7 @@ export function assinar(
   m: Pick<Material, "key" | "cert">,
   tag = "infNFe",
 ): string {
-  if (!["infNFe", "infEvento"].includes(tag)) {
+  if (!["infNFe", "infEvento", "infInut", "infDPS"].includes(tag)) {
     throw new Error("Elemento de assinatura inválido.");
   }
   const signer = new SignedXml({
@@ -145,4 +145,10 @@ export function assinar(
     throw new Error("A assinatura local não confere.");
   }
   return resultado;
+}
+export function assinarTextoSha1(texto: string, keyPem: string): string {
+  const md = forge.md.sha1.create();
+  md.update(texto, "utf8");
+  const key = forge.pki.privateKeyFromPem(keyPem);
+  return forge.util.encode64(key.sign(md));
 }

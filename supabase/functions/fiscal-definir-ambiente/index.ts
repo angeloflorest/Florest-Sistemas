@@ -93,7 +93,7 @@ function hojeSaoPaulo(agora = new Date()): string {
 }
 
 // deno-lint-ignore no-explicit-any
-function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: string): string[] {
+function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: string, a1Conector?: { validade?: string; cnpj?: string } | null): string[] {
   const p: string[] = [];
   const falta = (nome: string, ok: boolean) => { if (!ok) p.push(nome); };
 
@@ -119,21 +119,37 @@ function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: 
   falta("Informe o CSC de PRODUÇÃO (o CSC de homologação não vale em produção).", csc !== "");
   falta("Informe o idCSC de PRODUÇÃO.", /^\d+$/.test(idCsc));
 
-  const certAtivo = config.certificado_status === "ativo";
-  falta("Instale o certificado digital A1 da empresa.", certAtivo);
-  if (certAtivo) {
-    const validade = typeof config.certificado_validade === "string" ? config.certificado_validade.slice(0, 10) : "";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(validade)) p.push("Não foi possível confirmar a validade do certificado digital. Reenvie o certificado.");
-    else if (validade < hoje) p.push(`O certificado digital está vencido (validade ${validade.split("-").reverse().join("/")}). Instale um certificado válido.`);
-    const cnpjCert = somenteDigitos(config.certificado_cnpj);
-    const cnpjEmp = somenteDigitos(config.cnpj);
-    if (cnpjCert.length >= 8 && cnpjEmp.length >= 8 && cnpjCert.slice(0, 8) !== cnpjEmp.slice(0, 8)) {
-      p.push("O certificado digital pertence a outro CNPJ (a raiz do CNPJ do certificado é diferente da empresa).");
+  if (config.nfce_motor === "conector_supabase") {
+    falta("Envie o certificado A1 desta empresa no conector.", !!(a1Conector?.validade));
+    if (a1Conector?.validade) {
+      const validade = String(a1Conector.validade).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(validade)) p.push("Não foi possível confirmar a validade do A1 do conector. Reenvie o certificado.");
+      else if (validade < hoje) p.push(`O certificado digital do conector está vencido (validade ${validade.split("-").reverse().join("/")}). Instale um certificado válido.`);
+      const cnpjCert = somenteDigitos(a1Conector.cnpj);
+      const cnpjEmp = somenteDigitos(config.cnpj);
+      if (cnpjCert.length >= 8 && cnpjEmp.length >= 8 && cnpjCert.slice(0, 8) !== cnpjEmp.slice(0, 8)) {
+        p.push("O A1 do conector pertence a outro CNPJ (a raiz do CNPJ do certificado é diferente da empresa).");
+      }
+    }
+  } else {
+    const certAtivo = config.certificado_status === "ativo";
+    falta("Instale o certificado digital A1 da empresa.", certAtivo);
+    if (certAtivo) {
+      const validade = typeof config.certificado_validade === "string" ? config.certificado_validade.slice(0, 10) : "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(validade)) p.push("Não foi possível confirmar a validade do certificado digital. Reenvie o certificado.");
+      else if (validade < hoje) p.push(`O certificado digital está vencido (validade ${validade.split("-").reverse().join("/")}). Instale um certificado válido.`);
+      const cnpjCert = somenteDigitos(config.certificado_cnpj);
+      const cnpjEmp = somenteDigitos(config.cnpj);
+      if (cnpjCert.length >= 8 && cnpjEmp.length >= 8 && cnpjCert.slice(0, 8) !== cnpjEmp.slice(0, 8)) {
+        p.push("O certificado digital pertence a outro CNPJ (a raiz do CNPJ do certificado é diferente da empresa).");
+      }
     }
   }
 
-  falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
-  falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+  if (config.nfce_motor !== "conector_supabase") {
+    falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
+    falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+  }
   falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
   return p;
 }
@@ -193,8 +209,13 @@ Deno.serve(async (req: Request) => {
     if (!gate.data) return responder({ error: "Você não tem permissão para alterar a configuração fiscal." }, 403);
 
     const ambienteAtual: Ambiente = config.nfce_ambiente === "producao" ? "producao" : "homologacao";
-    const pendencias = validarProducao(config, respTecConfigurado(), hojeSaoPaulo());
     const admin = criarClienteAdmin();
+    let a1Conector: { validade?: string; cnpj?: string } | null = null;
+    if (config.nfce_motor === "conector_supabase") {
+      const cert = await admin.rpc("nfce_direta_certificado", { p_empresa: empresaId });
+      if (!cert.error && cert.data) a1Conector = { validade: cert.data.validade, cnpj: cert.data.cnpj };
+    }
+    const pendencias = validarProducao(config, respTecConfigurado(), hojeSaoPaulo(), a1Conector);
 
     // numeração atual da série (só leitura, para o aviso de confirmação)
     const serie = String(config.nfce_serie ?? "").trim();

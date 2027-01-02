@@ -255,8 +255,10 @@ function validarProducao(config: Record<string, any>, respTecOk: boolean, hoje: 
     }
   }
 
-  falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
-  falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+  if (config.nfce_motor !== "conector_supabase") {
+    falta("A empresa ainda não foi criada na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.dadosjah_usuario_criado === true);
+    falta("O emitente ainda não foi registrado na Dados Jah (use \"Registrar empresa na Dados Jah\").", config.emitente_registrado === true);
+  }
   falta("Os dados do responsável técnico não estão configurados no servidor (RESPTEC_*). Contate o suporte.", respTecOk);
   return p;
 }

@@ -3831,6 +3831,8 @@
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-corrigir" role="tab">Corrigir Produtos <span class="fcp-tab-badge hidden" id="fcp-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-contingencia" role="tab">Notas em contingência <span class="fcp-tab-badge hidden" id="ctg-tab-badge">0</span></button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-nfe55" role="tab" aria-controls="fiscal-aba-nfe55">Emitir NF-e (55)</button>
+        <button type="button" class="fcp-tab" id="fiscal-aba-btn-nfse" role="tab" aria-controls="fiscal-aba-nfse">Emitir NFS-e</button>
+        <button type="button" class="fcp-tab" id="fiscal-aba-btn-inutilizar" role="tab" aria-controls="fiscal-aba-inutilizar">Inutilizar numeração</button>
         <button type="button" class="fcp-tab" id="fiscal-aba-btn-xml-contador" role="tab">XMLs para Contadores</button>
       </div>
 
@@ -3968,6 +3970,18 @@
           <p class="ctg-contador" id="ctg-sel-resumo"></p>
         </div>
 
+        <div class="subsection hidden" id="ctg-conector-secao" style="margin-top:18px;">
+          <div class="subsection-header">
+            <div><h3>Pendentes do conector</h3><p>NFC-e emitidas pelo conector enquanto a contingência estava ativa. Transmita quando a SEFAZ voltar. A nota só fica autorizada depois do protocolo.</p></div>
+          </div>
+          <div class="table-card">
+            <table class="ctg-tabela">
+              <thead><tr><th>Número / série</th><th>Data e hora</th><th>Valor</th><th>Situação</th><th>Motivo</th><th>Ações</th></tr></thead>
+              <tbody id="ctg-conector-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="subsection" id="ctg-reconc-secao">
           <div class="subsection-header">
             <div><h3>Reconciliação de numeração</h3><p>Pendências para conferir depois da contingência (notas sem retorno, números descartados e lacunas). Esta versão <strong>não</strong> cancela nem inutiliza na SEFAZ: registre aqui a providência já feita, com o protocolo.</p></div>
@@ -4060,6 +4074,42 @@
         </div>
         <div class="subsection" style="overflow-x:auto;"><div id="nfe55-detalhes" aria-live="polite"></div></div>
         <button id="nfe55-transmitir" type="button" class="btn-accent" disabled title="Selecione a venda e confira os dados fiscais.">Emitir NF-e em Produção</button>
+      </div>
+      <div id="fiscal-aba-nfse" class="hidden" role="tabpanel" aria-labelledby="fiscal-aba-btn-nfse">
+        <div class="subsection">
+          <div class="subsection-header"><div><h3>Emitir NFS-e</h3><p>Informe o número da venda com serviço. O conector envia a DPS à Sefin Nacional no ambiente fiscal da empresa.</p></div></div>
+          <div class="search-row">
+            <input type="number" id="nfse-busca-numero" min="1" placeholder="Número da venda" aria-label="Número da venda para NFS-e">
+            <button type="button" class="btn-accent" id="btn-nfse-emitir">Emitir NFS-e</button>
+            <button type="button" class="btn-secondary" id="btn-nfse-consultar">Consultar NFS-e</button>
+          </div>
+          <div id="nfse-msg" class="msg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="fiscal-aba-inutilizar" class="hidden" role="tabpanel" aria-labelledby="fiscal-aba-btn-inutilizar">
+        <div class="subsection">
+          <div class="subsection-header"><div><h3>Inutilizar numeração</h3><p>Envie à SEFAZ a inutilização de números de cupom (NFC-e 65) ou de nota (NF-e 55) que não serão usados. A justificativa precisa ter pelo menos 15 caracteres.</p></div></div>
+          <div class="fpq-grid">
+            <label>Modelo
+              <select id="inut-modelo">
+                <option value="65">65 — Cupom NFC-e</option>
+                <option value="55">55 — Nota NF-e</option>
+              </select>
+            </label>
+            <label>Série<input type="number" id="inut-serie" min="1" max="889" value="1"></label>
+            <label>Número inicial<input type="number" id="inut-inicio" min="1"></label>
+            <label>Número final<input type="number" id="inut-fim" min="1"></label>
+            <label>Justificativa<input type="text" id="inut-justificativa" maxlength="255" placeholder="Motivo da inutilização"></label>
+            <div class="fpq-botoes"><button type="button" class="btn-accent" id="btn-inutilizar">Inutilizar na SEFAZ</button></div>
+          </div>
+          <div id="inut-msg" class="msg" role="status" aria-live="polite"></div>
+          <div class="table-card" style="margin-top:16px;">
+            <table>
+              <thead><tr><th>Quando</th><th>Modelo</th><th>Série</th><th>Faixa</th><th>Situação</th><th>Protocolo</th><th>Motivo</th></tr></thead>
+              <tbody id="inut-tabela-body"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
       <div id="fiscal-aba-xml-contador" class="hidden">
         <div class="subsection">
@@ -4657,10 +4707,11 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;" role="group" aria-label="Escolher emissor da NFC-e">
           <button type="button" class="btn-accent" id="cf-motor-dadosjah" aria-pressed="true" disabled>Emitir pela Dados Jah</button>
           <button type="button" class="btn-secondary" id="cf-motor-conector" aria-pressed="false" disabled>NFCE Conector (Homologação)</button>
+          <button type="button" class="btn-secondary" id="cf-motor-nativo" aria-pressed="false" disabled>Conector Florest (homologação e produção)</button>
           <span class="btn-secondary hidden" id="cf-motor-legado" aria-live="polite">Conector anterior em uso</span>
         </div>
         <p class="modal-section-hint" id="cf-motor-atual" role="status" style="margin:10px 0 0;">Carregando o emissor desta empresa…</p>
-        <p class="modal-section-hint" style="margin:6px 0 0;">O NFCE Conector utiliza a venda registrada, os dados fiscais e os pagamentos do ERP. Homologação apenas, sem valor fiscal. Para selecionar, configure o emitente, o certificado e uma série exclusiva no conector externo. Os cupons já iniciados continuam no emissor original.</p>
+        <p class="modal-section-hint" style="margin:6px 0 0;">O NFCE Conector externo permanece em homologação. O Conector Florest usa o cadastro do ERP: homologação gera documento sem valor fiscal; produção envia com valor fiscal para a Receita. Para selecionar, configure o emitente, o certificado e uma série exclusiva no conector externo. Os cupons já iniciados continuam no emissor original.</p>
         <div id="cf-motor-msg" role="status" aria-live="polite"></div>
         <div id="cf-conector-certificado" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:10px;">
           <h3>Certificado A1 do conector</h3>
@@ -10913,17 +10964,24 @@ function fcpTrocarAba(aba, filaNfe55 = null){
   $('fiscal-aba-contingencia').classList.toggle('hidden', aba !== 'contingencia');
   $('fiscal-aba-xml-contador').classList.toggle('hidden', aba !== 'xml-contador');
   $('fiscal-aba-nfe55').classList.toggle('hidden', aba !== 'nfe55');
+  $('fiscal-aba-nfse').classList.toggle('hidden', aba !== 'nfse');
+  $('fiscal-aba-inutilizar').classList.toggle('hidden', aba !== 'inutilizar');
   $('fiscal-aba-btn-docs').classList.toggle('active', aba === 'docs');
   $('fiscal-aba-btn-corrigir').classList.toggle('active', aba === 'corrigir');
   $('fiscal-aba-btn-contingencia').classList.toggle('active', aba === 'contingencia');
   $('fiscal-aba-btn-xml-contador').classList.toggle('active', aba === 'xml-contador');
   $('fiscal-aba-btn-nfe55').classList.toggle('active', aba === 'nfe55');
   $('fiscal-aba-btn-nfe55').setAttribute('aria-selected', String(aba === 'nfe55'));
+  $('fiscal-aba-btn-nfse').classList.toggle('active', aba === 'nfse');
+  $('fiscal-aba-btn-nfse').setAttribute('aria-selected', String(aba === 'nfse'));
+  $('fiscal-aba-btn-inutilizar').classList.toggle('active', aba === 'inutilizar');
+  $('fiscal-aba-btn-inutilizar').setAttribute('aria-selected', String(aba === 'inutilizar'));
   if(aba === 'corrigir') fcpAbrir();
   if(aba === 'contingencia') ctgAbrirAba();
   if(aba === 'xml-contador') xmlcAbrir();
   if(aba === 'nfe55') nfe55Abrir(filaNfe55);
   else nfe55Painel?.limpar();
+  if(aba === 'inutilizar' && typeof inutilizarAbrirAba === 'function') inutilizarAbrirAba();
 }
 async function fcpAbrir(){
   let emp = null;
@@ -17973,6 +18031,11 @@ function fiscalStatusInfo(status, doc){
   if(status === 'processando' && tent){
     // Migration 041: NFC-e emitida em CONTINGÊNCIA offline (tpEmis=9) — nunca aparece como "Processando" nem como autorizada.
     if(tent.modo === 'contingencia') return tent.situacao === 'desconhecida' ? { texto: 'Contingência — resultado desconhecido', classe: 'status-baixo' } : { texto: 'Contingência — pendente de autorização', classe: 'status-aviso2' };
+  }
+  if(status === 'processando' && doc && doc.retorno_provedor && doc.retorno_provedor.contingencia === true && doc.retorno_provedor.motor === 'conector_supabase'){
+    return { texto: 'Contingência — pendente de autorização', classe: 'status-aviso2' };
+  }
+  if(status === 'processando' && tent){
     // P2: a consulta já confirmou algo que exige o suporte fiscal (divergência, nota cancelada na SEFAZ, denegada confirmada).
     if(tent.conciliacao && FISCAL_ESTADOS_SUPORTE.includes(tent.conciliacao.estado)) return { texto: 'Precisa de análise do suporte', classe: 'status-baixo' };
     if(tent.situacao === 'denegada') return { texto: 'Denegada — consultar', classe: 'status-baixo' };
@@ -18782,6 +18845,7 @@ function renderDocumentosDaVenda(vendaId, documentos){
     if(docPodeCancelarNfce(doc)) acoesHtml += '<button type="button" class="link-btn link-btn-perigo btn-cancelar-nfce">Cancelar NFC-e</button>';
     // P2: consulta da situação (histórico, XML pendente) e verificação da liberação do reenvio. A emissão NUNCA é chamada daqui.
     if(docPodeConsultar(doc)) acoesHtml += '<button type="button" class="link-btn btn-consultar-nfce" style="margin-right:12px;">Consultar situação na SEFAZ</button>';
+    if(doc.retorno_provedor && doc.retorno_provedor.motor === 'conector_supabase' && doc.retorno_provedor.contingencia === true && doc.status === 'processando') acoesHtml += '<button type="button" class="link-btn btn-transmitir-contingencia" style="margin-right:12px;">Transmitir contingência</button>';
     if(docAguardaXml(doc)) acoesHtml += '<button type="button" class="link-btn btn-recuperar-xml" style="margin-right:12px;">Recuperar XML</button>';
     if(docTemHistoricoConsulta(doc)) acoesHtml += '<button type="button" class="link-btn btn-historico-consultas" style="margin-right:12px;">Histórico de consultas</button>';
     if(docPodeLiberarTentativa(doc)) acoesHtml += '<button type="button" class="link-btn btn-liberar-tentativa">Verificar liberação do reenvio</button>';
@@ -18844,6 +18908,17 @@ function renderDocumentosDaVenda(vendaId, documentos){
     };
     const btnConsultar = div.querySelector('.btn-consultar-nfce');
     if(btnConsultar) btnConsultar.addEventListener('click', () => rodarConsulta(btnConsultar, 'consultar'));
+    const btnTxCtg = div.querySelector('.btn-transmitir-contingencia');
+    if(btnTxCtg) btnTxCtg.addEventListener('click', async () => {
+      btnTxCtg.disabled = true;
+      const box = infoBox(); box.innerHTML = 'Transmitindo a NFC-e de contingência à SEFAZ...';
+      try{
+        const r = await chamarConectorNativo('transmitir_contingencia', { documento_fiscal_id: doc.id });
+        box.innerHTML = mensagemResultadoFiscal(r);
+        await recarregar();
+      }catch(e){ box.innerHTML = '<span style="color:#c0392b;">' + escapeHtml(e.message || 'Não foi possível transmitir a contingência.') + '</span>'; }
+      finally { btnTxCtg.disabled = false; }
+    });
     const btnRecXml = div.querySelector('.btn-recuperar-xml');
     if(btnRecXml) btnRecXml.addEventListener('click', () => rodarConsulta(btnRecXml, 'recuperar_xml'));
 
@@ -19214,6 +19289,9 @@ function mensagemResultadoFiscal(resultado){
   if(resultado.status === 'processando'){
     return '<div class="msg error">Emissão ainda em processamento. Consulte novamente em instantes.</div>';
   }
+  if(resultado.status === 'contingencia'){
+    return `<div class="msg success"><strong>NFC-e emitida em contingência.</strong> ${escapeHtml(resultado.xMotivo || resultado.mensagem || 'Imprima o DANFE e transmita quando a SEFAZ voltar. A nota ainda não está autorizada.')}${resultado.numero ? ' Número: ' + escapeHtml(String(resultado.numero)) : ''}</div>`;
+  }
   if(resultado.status === 'situacao_desconhecida'){
     // P1: a Edge não sabe se a SEFAZ autorizou. Não oferece "tentar de novo": orienta a consulta.
     const titulo = resultado.categoria === 'denegacao' ? 'NFC-e denegada pela SEFAZ.' : 'Situação da NFC-e desconhecida.';
@@ -19511,8 +19589,22 @@ async function ctgAbrirAba(){
   }
   if(!st){ $('ctg-msg').innerHTML = '<div class="msg error">Não foi possível ler a situação da contingência. Verifique a conexão e permissão do usuário (Fiscal ou PDV).</div>'; return; }
   ctgRenderStatus();
-  await Promise.all([ctgCarregarLista(), ctgCarregarReconc()]);
+  await Promise.all([ctgCarregarLista(), ctgCarregarReconc(), ctgCarregarConectorPendentes()]);
   ctgRegularizarAutomatico('aba');
+}
+async function ctgCarregarConectorPendentes(){
+  const secao = $('ctg-conector-secao');
+  const corpo = $('ctg-conector-body');
+  if(!secao || !corpo) return;
+  if(!(await motorFiscalEhConector())){ secao.classList.add('hidden'); corpo.innerHTML = ''; return; }
+  secao.classList.remove('hidden');
+  try{
+    const data = await chamarConectorNativo('listar_contingencia');
+    const linhas = data.documentos || [];
+    corpo.innerHTML = linhas.map(d => '<tr><td>' + escapeHtml(String(d.numero || '—')) + ' / ' + escapeHtml(String(d.serie || '—')) + '</td><td>' + escapeHtml(d.created_at ? new Date(d.created_at).toLocaleString('pt-BR') : '—') + '</td><td>' + escapeHtml(formatarReais(d.valor)) + '</td><td>Pendente de autorização</td><td>' + escapeHtml(d.motivo || '') + '</td><td><button type="button" class="link-btn" data-ctg-conector-tx="' + escapeHtml(d.id) + '">Transmitir</button></td></tr>').join('') || '<tr><td colspan="6">Nenhuma NFC-e do conector pendente de autorização.</td></tr>';
+  }catch(e){
+    corpo.innerHTML = '<tr><td colspan="6">' + escapeHtml(e.message || 'Não foi possível listar as notas do conector.') + '</td></tr>';
+  }
 }
 function ctgRenderStatus(){
   const st = CTG.status; if(!st) return;
@@ -19919,7 +20011,27 @@ async function ctgAbrirDetalhes(id){
 
 // ---------- emissão em contingência a partir de uma venda (PDV / Fiscal / Bar) ----------
 // Reserva o número, pede o XML ao motor, imprime o DANFE e pede a confirmação. Escreve o andamento em `el`. Nunca afirma "autorizada".
+async function motorFiscalEhConector(){
+  if(motorNfceAtual === 'conector_supabase') return true;
+  try{
+    const { data } = await supabase.from('configuracoes_fiscais').select('nfce_motor').maybeSingle();
+    if(data?.nfce_motor === 'conector_supabase'){ motorNfceAtual = 'conector_supabase'; return true; }
+  }catch(_){ /* segue pelo motor já carregado */ }
+  return false;
+}
 async function ctgFluxoEmitir(vendaId, el){
+  if(await motorFiscalEhConector()){
+    const say = (html, tipo) => { el.innerHTML = html ? `<div class="msg ${tipo || 'success'}">${html}</div>` : ''; };
+    say('Contingência ATIVA: emitindo a NFC-e pelo conector. A nota fica pendente de autorização.');
+    const { data: docs, error } = await supabase.rpc('fiscal_emitir_nota', { p_venda_id: vendaId });
+    if(error){ say('Erro ao preparar o documento fiscal: ' + escapeHtml(error.message), 'error'); return { ok: false }; }
+    const docNfce = nfceDocParaEmitir(docs);
+    if(!docNfce){ say('Esta venda não tem item de mercadoria para gerar NFC-e.', 'error'); return { ok: false }; }
+    if(docNfce.status === 'autorizada'){ say('Esta venda já tem NFC-e autorizada.', 'success'); return { ok: true, jaAutorizada: true }; }
+    const resultado = await chamarEmissaoRealNFCe(docNfce.id);
+    el.innerHTML = mensagemResultadoFiscal(resultado);
+    return { ok: resultado && (resultado.status === 'contingencia' || resultado.status === 'autorizada'), pendente: resultado && resultado.status === 'contingencia' };
+  }
   const say = (html, tipo) => { el.innerHTML = html ? `<div class="msg ${tipo || 'success'}">${html}</div>` : ''; };
   say('Contingência ATIVA: reservando a numeração da NFC-e...');
   const { data: docs, error } = await supabase.rpc('fiscal_emitir_nota', { p_venda_id: vendaId });
@@ -20161,6 +20273,20 @@ $('fiscal-aba-btn-contingencia').addEventListener('click', () => fcpTrocarAba('c
 $('btn-ctg-ativar').addEventListener('click', ctgAbrirAtivacao);
 $('btn-ctg-encerrar').addEventListener('click', ctgAbrirEncerramento);
 $('btn-ctg-atualizar').addEventListener('click', () => ctgAbrirAba());
+$('fiscal-aba-contingencia').addEventListener('click', async (ev) => {
+  const b = ev.target instanceof Element ? ev.target.closest('[data-ctg-conector-tx]') : null;
+  if(!b || b.disabled) return;
+  b.disabled = true;
+  const msg = $('ctg-lote-msg');
+  if(msg) msg.innerHTML = '<div class="msg success">Transmitindo a NFC-e de contingência do conector...</div>';
+  try{
+    const r = await chamarConectorNativo('transmitir_contingencia', { documento_fiscal_id: b.getAttribute('data-ctg-conector-tx') });
+    if(msg) msg.innerHTML = mensagemResultadoFiscal(r);
+    await ctgCarregarConectorPendentes();
+  }catch(e){
+    if(msg) msg.innerHTML = '<div class="msg error">' + escapeHtml(e.message || 'Não foi possível transmitir.') + '</div>';
+  }finally{ b.disabled = false; }
+});
 $('btn-ctg-transmitir-sel').addEventListener('click', ctgConfirmarTransmitirSelecionadas);
 $('fiscal-aba-contingencia').addEventListener('change', (ev) => {
   const t = ev.target; if(!(t instanceof HTMLInputElement)) return;
@@ -20260,11 +20386,11 @@ async function atualizarEmissorNfceNaTela(config){
   motorNfceAtual=['conector_supabase','conector'].includes(config?.nfce_motor)?config.nfce_motor:'dadosjah';
   const externo=motorNfceAtual==='conector';
   const nativo=motorNfceAtual==='conector_supabase';
-  for(const [id,ativo] of [['cf-motor-dadosjah',!nativo&&!externo],['cf-motor-conector',externo]]){
-    const b=$(id);b.disabled=!config;b.setAttribute('aria-pressed',String(ativo));b.className=ativo?'btn-accent':'btn-secondary';
+  for(const [id,ativo] of [['cf-motor-dadosjah',!nativo&&!externo],['cf-motor-conector',externo],['cf-motor-nativo',nativo]]){
+    const b=$(id); if(!b) continue; b.disabled=!config;b.setAttribute('aria-pressed',String(ativo));b.className=ativo?'btn-accent':'btn-secondary';
   }
   $('cf-motor-legado').classList.toggle('hidden',!nativo);
-  $('cf-motor-atual').textContent=!config?'Salve o cadastro fiscal da empresa para escolher o emissor.':nativo?'Emissor selecionado: conector anterior (homologação).':'Emissor selecionado: Dados Jah.';
+  $('cf-motor-atual').textContent=!config?'Salve o cadastro fiscal da empresa para escolher o emissor.':nativo?('Emissor selecionado: Conector Florest — '+(config.nfce_ambiente==='producao'?'produção com valor fiscal.':'homologação.')):'Emissor selecionado: Dados Jah.';
   $('cf-conector-rt').classList.toggle('hidden',!nativo);
   $('cf-conector-certificado').classList.toggle('hidden',!nativo);
   $('btn-registrar-emitente').classList.toggle('hidden',nativo||externo);
@@ -20281,24 +20407,25 @@ async function atualizarEmissorNfceNaTela(config){
     const rt=d.responsavel_tecnico;for(const [id,campo]of [['cf-rt-cnpj','cnpj'],['cf-rt-contato','contato'],['cf-rt-email','email'],['cf-rt-fone','telefone']])$(id).value=rt?.[campo]||'';
     $('cf-rt-situacao').textContent=d.responsavel_tecnico_configurado?'Usando o responsável técnico já configurado no ERP. Não é necessário cadastrar novamente.':'Cadastre os dados reais do responsável técnico antes de emitir.';
     const cert=d.certificado,certOk=!!cert&&Date.parse(cert.validade)>Date.now();
-    $('cf-conector-cert-status').textContent=certOk?`Certificado instalado no conector. Validade: ${cert.validade}.`:'Envie aqui o A1 desta empresa para emitir o cupom da venda pelo conector em homologação.';
+    $('cf-conector-cert-status').textContent=certOk?`Certificado instalado no conector. Validade: ${cert.validade}.`:'Envie aqui o A1 desta empresa para emitir pelo conector.';
     $('status-certificado').textContent=certOk?'Instalado no conector':'Envie o A1 para o conector';
     $('status-usuario-dadosjah').textContent='Não exigido pelo conector';$('status-emitente').textContent='Cadastro fiscal do ERP';$('status-csc').textContent='QR Code do conector';
     $('cert-info').classList.toggle('hidden',!cert);
     if(cert){$('cert-info-razao').textContent=cert.titular||'A1 do conector';$('cert-info-detalhes').textContent=`Conector Florest · Validade: ${cert.validade}`;}
     integracaoFiscalPronta=d.pronto_para_emitir===true;renderIntegracaoGeral();
-    $('cf-motor-atual').textContent=integracaoFiscalPronta?'Conector selecionado — cadastro pronto para emitir em homologação. O cupom solicitado na venda será enviado automaticamente ao conector.':'Conector selecionado — complete as pendências abaixo para emitir em homologação.';
+    $('cf-motor-atual').textContent=integracaoFiscalPronta?('Conector selecionado — cadastro pronto para emitir em '+(d.ambiente==='producao'?'produção com valor fiscal.':'homologação.')+' O documento solicitado na venda será enviado automaticamente ao conector.'):'Conector selecionado — complete as pendências abaixo para emitir.';
     $('cf-motor-msg').textContent=(d.pendencias||[]).map(p=>p.mensagem).join('\n');
   }catch(e){$('cf-motor-msg').textContent=e.message;integracaoFiscalPronta=false;renderIntegracaoGeral();}
 }
 async function selecionarMotorNfce(motor){
-  $('cf-motor-msg').textContent='Alterando o emissor desta empresa…';$('cf-motor-dadosjah').disabled=true;$('cf-motor-conector').disabled=true;
+  $('cf-motor-msg').textContent='Alterando o emissor desta empresa…';$('cf-motor-dadosjah').disabled=true;$('cf-motor-conector').disabled=true; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=true;
   try{if(motor==='conector'){const {data,error}=await supabase.functions.invoke('nfce-conector',{body:{acao:'definir_motor',motor}});if(error||data?.error){let motivo=data?.error;try{if(!motivo&&error?.context)motivo=(await error.context.json()).error;}catch(_e){}throw new Error(motivo||'Não foi possível selecionar o NFC-e Conector.');}}else await chamarConectorNativo('definir_motor',{motor});await carregarConfiguracoesFiscais();if(motor==='dadosjah')$('cf-motor-msg').textContent='Dados Jah selecionada para os próximos cupons desta empresa.';}
   catch(e){$('cf-motor-msg').textContent=e.message;}
-  finally{$('cf-motor-dadosjah').disabled=!configuracaoFiscalId;$('cf-motor-conector').disabled=!configuracaoFiscalId;}
+  finally{$('cf-motor-dadosjah').disabled=!configuracaoFiscalId;$('cf-motor-conector').disabled=!configuracaoFiscalId; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=!configuracaoFiscalId;}
 }
 $('cf-motor-dadosjah').addEventListener('click',()=>selecionarMotorNfce('dadosjah'));
 $('cf-motor-conector').addEventListener('click',()=>selecionarMotorNfce('conector'));
+$('cf-motor-nativo')?.addEventListener('click',()=>selecionarMotorNfce('conector_supabase'));
 $('cf-conector-cert-enviar').addEventListener('click',async()=>{
   const arquivoInput=$('cf-conector-cert-arquivo'),senhaInput=$('cf-conector-cert-senha'),btn=$('cf-conector-cert-enviar'),msg=$('cf-conector-cert-msg');
   const arquivo=arquivoInput.files[0],senha=senhaInput.value;
@@ -20310,7 +20437,7 @@ $('cf-conector-cert-enviar').addEventListener('click',async()=>{
     const arquivoBase64=await arquivoParaBase64(arquivo);
     await chamarConectorNativo('certificado',{arquivo:arquivoBase64,senha});
     arquivoInput.value='';senhaInput.value='';await carregarConfiguracoesFiscais();
-    msg.textContent='Certificado instalado no conector. Confira as pendências acima e emita o cupom da venda em homologação.';
+    msg.textContent='Certificado instalado no conector. Confira as pendências acima e emita o documento da venda.';
   }catch(e){msg.textContent=e.message||'Não foi possível enviar o certificado ao conector.';}
   finally{senhaInput.value='';btn.disabled=false;btn.textContent='Enviar certificado para o conector';}
 });
@@ -24755,9 +24882,52 @@ async function nfe55Abrir(filaNfe55 = null){
   }
 }
 $('fiscal-aba-btn-nfe55').addEventListener('click',()=>fcpTrocarAba('nfe55'));
+$('fiscal-aba-btn-nfse').addEventListener('click',()=>fcpTrocarAba('nfse'));
+$('fiscal-aba-btn-inutilizar').addEventListener('click',()=>fcpTrocarAba('inutilizar'));
 
 </script>
 
+<script>
+async function inutilizarAbrirAba(){
+  const corpo=$('inut-tabela-body'); if(!corpo) return;
+  try{
+    const data=await chamarConectorNativo('listar_inutilizacoes');
+    const linhas=data.inutilizacoes||[];
+    corpo.innerHTML=linhas.map(l=>'<tr><td>'+escapeHtml(new Date(l.criado_em).toLocaleString('pt-BR'))+'</td><td>'+escapeHtml(l.modelo)+'</td><td>'+escapeHtml(String(l.serie))+'</td><td>'+escapeHtml(String(l.numero_inicial)+(l.numero_final!==l.numero_inicial?' a '+l.numero_final:''))+'</td><td>'+escapeHtml(l.situacao)+'</td><td>'+escapeHtml(l.protocolo||'—')+'</td><td>'+escapeHtml(l.motivo||'')+'</td></tr>').join('')||'<tr><td colspan="7">Nenhuma inutilização registrada pelo conector.</td></tr>';
+  }catch(e){ corpo.innerHTML='<tr><td colspan="7">'+escapeHtml(e.message||'Não foi possível listar as inutilizações.')+'</td></tr>'; }
+}
+$('btn-inutilizar')?.addEventListener('click', async()=>{
+  const msg=$('inut-msg');
+  msg.textContent='Enviando a inutilização à SEFAZ…';
+  try{
+    const data=await chamarConectorNativo('inutilizar',{
+      modelo:$('inut-modelo').value,
+      serie:Number($('inut-serie').value),
+      numero_inicial:Number($('inut-inicio').value),
+      numero_final:Number($('inut-fim').value||$('inut-inicio').value),
+      justificativa:$('inut-justificativa').value
+    });
+    msg.textContent=(data.situacao==='inutilizada'?'Numeração inutilizada. ':'SEFAZ não inutilizou. ')+(data.motivo||'')+(data.protocolo?' Protocolo '+data.protocolo:'');
+    await inutilizarAbrirAba();
+  }catch(e){ msg.textContent=e.message||'Não foi possível inutilizar a numeração.'; }
+});
+async function nfseChamar(acao){
+  const numero=Number($('nfse-busca-numero').value);
+  const msg=$('nfse-msg');
+  if(!numero){ msg.textContent='Informe o número da venda.'; return; }
+  msg.textContent=acao==='emitir'?'Enviando a NFS-e…':'Consultando a NFS-e…';
+  try{
+    const {data:venda,error}=await supabase.from('vendas').select('id').eq('numero_venda', numero).maybeSingle();
+    if(error||!venda) throw new Error('Venda não encontrada.');
+    const r=await supabase.functions.invoke('fiscal-nfse',{body:{acao,venda_id:venda.id}});
+    const corpo=r.data||{};
+    if(r.error||corpo.error) throw new Error(corpo.error||r.error.message||'Não foi possível concluir a NFS-e.');
+    msg.textContent=(corpo.xMotivo||corpo.motivo||corpo.status||'Concluído.')+(corpo.chaveAcesso||corpo.chave_acesso?' Chave '+(corpo.chaveAcesso||corpo.chave_acesso):'');
+  }catch(e){ msg.textContent=e.message||'Não foi possível concluir a NFS-e.'; }
+}
+$('btn-nfse-emitir')?.addEventListener('click',()=>nfseChamar('emitir'));
+$('btn-nfse-consultar')?.addEventListener('click',()=>nfseChamar('consultar'));
+</script>
 </body>
 </html>
 

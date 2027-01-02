@@ -20,16 +20,23 @@ export async function gerarDanfe(
     inf = dom.getElementsByTagNameNS(NS, "infNFe")[0],
     prot = dom.getElementsByTagNameNS(NS, "infProt")[0];
   const chave = inf?.getAttribute("Id")?.slice(3) ?? "";
+  const tpAmb = texto(inf, "tpAmb");
+  const homolog = tpAmb === "2";
+  const contingencia = texto(inf, "tpEmis") === "9";
+  const modelo = chave.slice(20, 22);
   if (
-    !chaveValida(chave) || !["100", "150"].includes(texto(prot, "cStat")) ||
-    texto(prot, "chNFe") !== chave || texto(inf, "tpAmb") !== "2"
+    !chaveValida(chave) || !["1", "2"].includes(tpAmb) ||
+    (!contingencia && (
+      !["100", "150"].includes(texto(prot, "cStat")) ||
+      texto(prot, "chNFe") !== chave
+    ))
   ) {
     throw new Error(
-      "DANFE disponível somente para NFC-e autorizada em homologação.",
+      "DANFE disponível para NFC-e autorizada ou emitida em contingência.",
     );
   }
   const doc = await PDFDocument.create();
-  doc.setTitle("DANFE NFC-e - HOMOLOGACAO");
+  doc.setTitle(homolog ? "DANFE NFC-e - HOMOLOGACAO" : "DANFE NFC-e");
   doc.setProducer("Florest Conector TypeScript");
   const fonte = await doc.embedFont(StandardFonts.Helvetica),
     negrito = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -100,9 +107,13 @@ export async function gerarDanfe(
     true,
   );
   separador();
-  linha("DANFE NFC-e - Documento Auxiliar", true, 8, true);
-  linha("da Nota Fiscal de Consumidor Eletronica", false, 7, true);
-  linha("HOMOLOGACAO - SEM VALOR FISCAL", true, 9, true);
+  linha(modelo === "55" ? "DANFE NF-e - Documento Auxiliar" : "DANFE NFC-e - Documento Auxiliar", true, 8, true);
+  linha(modelo === "55" ? "da Nota Fiscal Eletronica" : "da Nota Fiscal de Consumidor Eletronica", false, 7, true);
+  if (homolog) linha("HOMOLOGACAO - SEM VALOR FISCAL", true, 9, true);
+  if (contingencia && !texto(prot, "nProt")) {
+    linha("EMITIDA EM CONTINGENCIA", true, 9, true);
+    linha("Pendente de autorizacao", true, 8, true);
+  }
   if (cancelada) linha("NFC-e CANCELADA", true, 11, true);
   separador();
   linha("CODIGO / DESCRICAO", true, 7);
@@ -179,8 +190,10 @@ export async function gerarDanfe(
     true,
   );
   linha(`Emissao: ${texto(inf, "dhEmi")}`, false, 7, true);
-  linha(`Protocolo: ${texto(prot, "nProt")}`, false, 7, true);
-  linha(`Autorizacao: ${texto(prot, "dhRecbto")}`, false, 7, true);
+  if (texto(prot, "nProt")) {
+    linha(`Protocolo: ${texto(prot, "nProt")}`, false, 7, true);
+    linha(`Autorizacao: ${texto(prot, "dhRecbto")}`, false, 7, true);
+  }
   separador();
   linha("Consulte pela chave de acesso em:", false, 7, true);
   linha(texto(dom, "urlChave"), false, 6, true);
@@ -203,7 +216,7 @@ export async function gerarDanfe(
     }
   }
   y = y0 - 13;
-  linha("HOMOLOGACAO - SEM VALOR FISCAL", true, 8, true);
+  if (homolog) linha("HOMOLOGACAO - SEM VALOR FISCAL", true, 8, true);
   if (texto(inf, "infCpl")) {
     separador();
     linha(texto(inf, "infCpl"), false, 7);

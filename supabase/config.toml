@@ -87,6 +87,10 @@ entrypoint = "./functions/fiscal-contingencia/index.ts"
 verify_jwt = true
 entrypoint = "./functions/fiscal-consultar-documento/index.ts"
 
+[functions.fiscal-nfse]
+verify_jwt = true
+entrypoint = "./functions/fiscal-nfse/index.ts"
+
 [functions.fiscal-nfe55]
 verify_jwt = true
 entrypoint = "./functions/fiscal-nfe55/functions/fiscal-nfe55/index.ts"

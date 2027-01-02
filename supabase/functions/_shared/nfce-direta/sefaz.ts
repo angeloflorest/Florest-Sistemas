@@ -2,7 +2,8 @@ import { DOMParser, XMLSerializer } from "npm:@xmldom/xmldom@0.9.12";
 import type { Material } from "./certificado.ts";
 import { elemento, NS } from "./xml.ts";
 import { chaveValida } from "./modelo.ts";
-import enderecos from "./enderecos.json" with { type: "json" };
+import { ambienteDoXml, type AmbienteFiscal, type ModeloFiscal } from "./ambiente.ts";
+import { urlsSefaz } from "./enderecos.ts";
 type No = any;
 export type Decisao = {
   situacao: "autorizada" | "rejeitada" | "desconhecida" | "cancelada";
@@ -54,6 +55,12 @@ const t = (n: No, nome: string): string =>
   String(filhos(n, nome)[0]?.textContent ?? "").trim();
 const serializar = (n: No) => new XMLSerializer().serializeToString(n);
 const protocoloValido = (p: string) => /^\d{15}(?:\d{2})?$/.test(p);
+function tpAmbEsperado(xmlEnviado: string, chave: string): "1" | "2" {
+  const xml = xmlEnviado || "";
+  const m = xml.match(/<tpAmb>([12])<\/tpAmb>/);
+  if (m?.[1] === "1" || m?.[1] === "2") return m[1];
+  return chave ? (ambienteDoXml(null, chave) === "producao" ? "1" : "2") : "2";
+}
 export function interpretar(
   xml: string,
   chave: string,
@@ -61,6 +68,7 @@ export function interpretar(
   consulta = false,
 ): Decisao {
   if (!chaveValida(chave)) throw new Error("Chave inválida.");
+  const esperado = tpAmbEsperado(xmlEnviado, chave);
   const raiz = lerXml(xml);
   let retorno = raiz.documentElement;
   if (retorno.localName === "Envelope") {
@@ -84,10 +92,10 @@ export function interpretar(
   }
   if (
     !["retEnviNFe", "retConsSitNFe"].includes(retorno.localName) ||
-    t(retorno, "tpAmb") !== "2" || retorno.namespaceURI !== NS
+    t(retorno, "tpAmb") !== esperado || retorno.namespaceURI !== NS
   ) {
     throw new Error(
-      "Resposta da SEFAZ sem ambiente de homologação confirmado.",
+      "Resposta da SEFAZ sem o ambiente fiscal confirmado.",
     );
   }
   const codigo = t(retorno, "cStat"), motivo = t(retorno, "xMotivo");
@@ -97,7 +105,7 @@ export function interpretar(
         retorno.getElementsByTagNameNS(NS, "infEvento"),
       ) as No[]
     ) {
-      const d = interpretarInfEvento(ev, chave, xml);
+      const d = interpretarInfEvento(ev, chave, xml, esperado);
       if (d.situacao === "cancelada") return d;
     }
     return {
@@ -112,12 +120,12 @@ export function interpretar(
   const prot = prots[0], inf = prot ? filhos(prot, "infProt")[0] : null;
   if (inf) {
     const c = t(inf, "cStat");
-    if (t(inf, "chNFe") !== chave || t(inf, "tpAmb") !== "2") {
+    if (t(inf, "chNFe") !== chave || t(inf, "tpAmb") !== esperado) {
       throw new Error("Retorno fiscal de outra chave ou ambiente.");
     }
     if (["100", "150"].includes(c)) {
       if (
-        t(inf, "chNFe") !== chave || t(inf, "tpAmb") !== "2" ||
+        t(inf, "chNFe") !== chave || t(inf, "tpAmb") !== esperado ||
         !protocoloValido(t(inf, "nProt")) ||
         !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?[+-]\d\d:\d\d$/.test(
           t(inf, "dhRecbto"),
@@ -163,10 +171,10 @@ export function interpretar(
     xml_retorno: xml,
   };
 }
-function interpretarInfEvento(inf: No, chave: string, xml: string): Decisao {
+function interpretarInfEvento(inf: No, chave: string, xml: string, esperado = "2"): Decisao {
   const codigo = t(inf, "cStat");
   const ok = ["135", "155"].includes(codigo) && t(inf, "chNFe") === chave &&
-    t(inf, "tpAmb") === "2" && t(inf, "tpEvento") === "110111" &&
+    t(inf, "tpAmb") === esperado && t(inf, "tpEvento") === "110111" &&
     t(inf, "nSeqEvento") === "1" && protocoloValido(t(inf, "nProt")) &&
     Number.isFinite(Date.parse(t(inf, "dhRegEvento")));
   return {
@@ -179,7 +187,11 @@ function interpretarInfEvento(inf: No, chave: string, xml: string): Decisao {
     xml_retorno: xml,
   };
 }
-export function interpretarCancelamento(xml: string, chave: string): Decisao {
+export function interpretarCancelamento(
+  xml: string,
+  chave: string,
+  esperado: "1" | "2" = "2",
+): Decisao {
   const raiz = lerXml(xml);
   const inf = Array.from(raiz.getElementsByTagNameNS(NS, "infEvento")).filter((
     n: any,
@@ -192,17 +204,52 @@ export function interpretarCancelamento(xml: string, chave: string): Decisao {
       xml_retorno: xml,
     };
   }
-  return interpretarInfEvento(inf[0], chave, xml);
+  return interpretarInfEvento(inf[0], chave, xml, esperado);
 }
+export function interpretarInutilizacao(xml: string, esperado: "1" | "2") {
+  const raiz = lerXml(xml);
+  let retorno = raiz.documentElement;
+  if (retorno.localName === "Envelope") {
+    retorno = primeiro(raiz, "retInutNFe") ?? retorno;
+    const resultados = Array.from(raiz.getElementsByTagName("*")).filter((
+      x: any,
+    ) => /Result(Msg)?$/.test(x.localName)) as No[];
+    const texto = resultados[0]?.textContent?.trim();
+    if (texto?.startsWith("<")) return interpretarInutilizacao(texto, esperado);
+  }
+  const inf = primeiro(raiz, "infInut") ?? retorno;
+  const cStat = t(inf, "cStat") || t(retorno, "cStat");
+  const motivo = t(inf, "xMotivo") || t(retorno, "xMotivo");
+  const tpAmb = t(inf, "tpAmb") || t(retorno, "tpAmb");
+  if (tpAmb && tpAmb !== esperado) {
+    throw new Error("Inutilização de outro ambiente fiscal.");
+  }
+  return {
+    situacao: cStat === "102" ? "inutilizada" as const : "rejeitada" as const,
+    cStat,
+    motivo,
+    protocolo: t(inf, "nProt") || undefined,
+    xml_retorno: xml,
+  };
+}
+export type ServicoSefaz =
+  | "autorizacao"
+  | "consulta"
+  | "evento"
+  | "situacao"
+  | "inutilizacao";
 export type Transporte = (
   uf: string,
-  servico: "autorizacao" | "consulta" | "evento" | "situacao",
+  servico: ServicoSefaz,
   corpo: string,
   material: Material,
+  opcoes?: { ambiente?: AmbienteFiscal; modelo?: ModeloFiscal },
 ) => Promise<string>;
-export const chamarSefaz: Transporte = async (uf, servico, corpo, m) => {
-  const urls = (enderecos as Record<string, any>)[uf];
-  const url = servico === "consulta" ? urls?.consulta_soap : urls?.[servico];
+export const chamarSefaz: Transporte = async (uf, servico, corpo, m, opcoes) => {
+  const ambiente = opcoes?.ambiente ?? "homologacao";
+  const modelo = opcoes?.modelo ?? "65";
+  const urls = urlsSefaz(uf, ambiente, modelo);
+  const url = servico === "consulta" ? urls.consulta_soap : urls[servico];
   if (!url?.startsWith("https://")) {
     throw new Error("SEFAZ não configurada para esta UF.");
   }
@@ -211,6 +258,7 @@ export const chamarSefaz: Transporte = async (uf, servico, corpo, m) => {
     consulta: ["NFeConsultaProtocolo4", "nfeConsultaNF"],
     evento: ["NFeRecepcaoEvento4", "nfeRecepcaoEvento"],
     situacao: ["NFeStatusServico4", "nfeStatusServicoNF"],
+    inutilizacao: ["NFeInutilizacao4", "nfeInutilizacaoNF"],
   })[servico];
   const ns = `http://www.portalfiscal.inf.br/nfe/wsdl/${wsdl}`;
   const client = Deno.createHttpClient({
@@ -259,8 +307,8 @@ export const chamarSefaz: Transporte = async (uf, servico, corpo, m) => {
     client.close();
   }
 };
-export const corpoConsulta = (chave: string) =>
-  elemento("consSitNFe", [["tpAmb", "2"], ["xServ", "CONSULTAR"], [
+export const corpoConsulta = (chave: string, tpAmb: "1" | "2" = "2") =>
+  elemento("consSitNFe", [["tpAmb", tpAmb], ["xServ", "CONSULTAR"], [
     "chNFe",
     chave,
   ]], { xmlns: NS, versao: "4.00" });

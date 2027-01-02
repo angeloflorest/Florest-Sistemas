@@ -1,4 +1,4 @@
-// Conector nativo: somente homologação. Não redireciona clientes atuais da Dados Jah.
+// Conector nativo: homologação e produção conforme o ambiente fiscal da empresa.
 import { createClient } from "npm:@supabase/supabase-js@2.90.1";
 import { abrirPfx } from "../_shared/nfce-direta/certificado.ts";
 import { calcular, EmpresaSchema } from "../_shared/nfce-direta/modelo.ts";
@@ -11,8 +11,11 @@ import {
   type Contexto,
   documentoPermitido,
   emitir,
+  inutilizar,
   obterXml,
+  transmitirContingencia,
 } from "../_shared/nfce-direta/servico.ts";
+import { ambienteDaConfig } from "../_shared/nfce-direta/ambiente.ts";
 const cors = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers":
@@ -97,12 +100,16 @@ export async function handler(req: Request): Promise<Response> {
         "cancelar",
         "xml",
         "pdf",
+        "inutilizar",
+        "transmitir_contingencia",
+        "listar_inutilizacoes",
+        "listar_contingencia",
       ].includes(acao)
     ) return json({ error: "Ação inválida." }, 400);
     const permissao =
       ["diagnostico", "certificado", "responsavel_tecnico", "definir_motor"].includes(acao)
         ? "configurar"
-        : acao === "cancelar"
+        : acao === "cancelar" || acao === "inutilizar"
         ? "cancelar"
         : "emitir";
     const gate = await user.rpc("nfce_direta_autorizar", {
@@ -140,7 +147,7 @@ export async function handler(req: Request): Promise<Response> {
       return json({
         motor: c.config.nfce_motor ?? "dadosjah",
         ambiente: c.config.nfce_ambiente,
-        producao_bloqueada: true,
+        producao_bloqueada: false,
         certificado: cert.data
           ? { validade: cert.data.validade, titular: cert.data.titular }
           : null,
@@ -155,10 +162,10 @@ export async function handler(req: Request): Promise<Response> {
       }
       if (
         body.motor === "conector_supabase" &&
-        c.config.nfce_ambiente !== "homologacao"
+        !["homologacao", "producao"].includes(c.config.nfce_ambiente)
       ) {
         return json(
-          { error: "Conector permitido somente em homologação." },
+          { error: "Selecione homologação ou produção antes de escolher o conector." },
           422,
         );
       }
@@ -187,9 +194,9 @@ export async function handler(req: Request): Promise<Response> {
       return json({ status: "ok" });
     }
     if (acao === "certificado") {
-      if (c.config.nfce_ambiente !== "homologacao") {
+      if (!["homologacao", "producao"].includes(c.config.nfce_ambiente)) {
         return json(
-          { error: "Envio de A1 permitido somente em homologação." },
+          { error: "Selecione homologação ou produção antes de enviar o A1." },
           422,
         );
       }
@@ -246,13 +253,9 @@ export async function handler(req: Request): Promise<Response> {
       return json({ vendas: r.data ?? [] });
     }
     if (acao === "preparar_venda") {
-      if (
-        c.config.nfce_ambiente !== "homologacao" ||
-        c.config.nfce_motor !== "conector_supabase"
-      ) {
+      if (c.config.nfce_motor !== "conector_supabase") {
         return json({
-          error:
-            "Selecione o conector em homologação antes de preparar a venda.",
+          error: "Selecione o conector antes de preparar a venda.",
         }, 422);
       }
       const r = await user.rpc("fiscal_emitir_nota", {
@@ -278,15 +281,58 @@ export async function handler(req: Request): Promise<Response> {
       const calc = calcular(empresa, nota);
       return json({
         valido: true,
-        ambiente: "homologacao",
+        ambiente: ambienteDaConfig(c.config),
         itens: nota.itens.length,
         total: nota.valor_total,
         emissao: calc.emissao,
         nenhuma_emissao_realizada: true,
       });
     }
+    if (acao === "inutilizar") {
+      return json(await inutilizar(c, {
+        modelo: body.modelo === "55" ? "55" : "65",
+        serie: Number(body.serie),
+        inicio: Number(body.numero_inicial),
+        fim: Number(body.numero_final ?? body.numero_inicial),
+        justificativa: String(body.justificativa ?? ""),
+      }));
+    }
+    if (acao === "listar_inutilizacoes") {
+      const r = await user.from("fiscal_inutilizacoes").select(
+        "id,modelo,serie,numero_inicial,numero_final,justificativa,ambiente,c_stat,motivo,protocolo,situacao,criado_em",
+      ).eq("empresa_id", c.empresaId).order("criado_em", { ascending: false }).limit(50);
+      if (r.error) throw new Error("Não foi possível listar as inutilizações.");
+      return json({ inutilizacoes: r.data ?? [] });
+    }
+    if (acao === "listar_contingencia") {
+      const r = await user.from("documentos_fiscais").select(
+        "id,venda_id,numero,serie,valor,chave_acesso,status,mensagem_rejeicao,created_at,retorno_provedor",
+      ).eq("empresa_id", c.empresaId).eq("tipo_documento", "nfce").eq("status", "processando").order(
+        "created_at",
+        { ascending: false },
+      ).limit(200);
+      if (r.error) throw new Error("Não foi possível listar as NFC-e em contingência.");
+      return json({
+        documentos: (r.data ?? []).filter((d) =>
+          d.retorno_provedor?.motor === "conector_supabase" && d.retorno_provedor?.contingencia === true
+        ).map((d) => ({
+          id: d.id,
+          venda_id: d.venda_id,
+          numero: d.numero,
+          serie: d.serie,
+          valor: d.valor,
+          chaveAcesso: d.chave_acesso,
+          status: "contingencia",
+          motivo: d.mensagem_rejeicao,
+          created_at: d.created_at,
+        })),
+      });
+    }
     if (acao === "emitir") return json(await emitir(c, id));
     if (acao === "consultar") return json(await consultar(c, id));
+    if (acao === "transmitir_contingencia") {
+      return json(await transmitirContingencia(c, id));
+    }
     if (acao === "cancelar") {
       return json(await cancelar(c, id, String(body.justificativa ?? "")));
     }

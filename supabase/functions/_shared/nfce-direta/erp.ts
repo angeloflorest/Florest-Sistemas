@@ -55,7 +55,7 @@ export async function montarVenda(
   empresaId: string,
   doc: any,
   config: any,
-): Promise<{ empresa: Empresa; nota: Nota }> {
+): Promise<{ empresa: Empresa; nota: Nota; contingencia: any | null }> {
   const empresa = empresaDoErp(config);
   const venda = falha(
     await user.from("vendas").select("*,clientes(nome,cpf)").eq(
@@ -69,9 +69,7 @@ export async function montarVenda(
   }
   const ctg = await user.rpc("fiscal_contingencia_status");
   if (ctg.error) throw new Error("Não foi possível conferir a contingência.");
-  if (ctg.data?.ativa) {
-    throw new Error("Encerre a contingência antes de emitir pelo conector.");
-  }
+  const contingencia = ctg.data?.ativa ? ctg.data : null;
   let ajuste: { desconto: number; outros: number; total: number } | null = null;
   let aPrazo = 0;
   if (venda.tipo === "bar") {
@@ -263,5 +261,5 @@ export async function montarVenda(
     ...(consumidor ? { consumidor } : {}),
   });
   calcular(empresa, nota);
-  return { empresa, nota };
+  return { empresa, nota, contingencia };
 }

@@ -11,7 +11,9 @@ import {
   PAGAMENTO,
   UF,
 } from "./modelo.ts";
-import enderecos from "./enderecos.json" with { type: "json" };
+import { tpAmbiente, type AmbienteFiscal } from "./ambiente.ts";
+import { urlsSefaz } from "./enderecos.ts";
+import { montarQrCode } from "./qrcode.ts";
 export const NS = "http://www.portalfiscal.inf.br/nfe";
 type Valor = string | number | null | undefined | Par[];
 type Par = [string, Valor, Record<string, string>?];
@@ -36,45 +38,82 @@ const soma = (c: Calculo, k: keyof ItemCalculado) =>
   c.itens.reduce((s, i) => s + i[k], 0n);
 const zero = "0.00";
 const aviso = "NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL";
-export function montarNota(
+export type OpcoesNota = {
+  ambiente?: AmbienteFiscal;
+  modelo?: "55" | "65";
+  tpEmis?: "1" | "9";
+  dhCont?: string;
+  xJust?: string;
+  versaoQr?: string;
+  csc?: string | null;
+  idCsc?: string | null;
+  assinaturaOffline?: string;
+  assinarQr?: (texto: string) => string;
+  destNfe?: {
+    cpf?: string;
+    cnpj?: string;
+    nome: string;
+    indIEDest: string;
+    ie?: string;
+    endereco: {
+      logradouro: string;
+      numero: string;
+      bairro: string;
+      municipio: string;
+      codigo_municipio?: string;
+      uf: string;
+      cep: string;
+    };
+  };
+};
+export async function montarNota(
   e: Empresa,
   n: Nota,
   c: Calculo,
   numero: number,
   cNF: string,
-): { xml: string; chave: string } {
+  opcoes: OpcoesNota = {},
+): Promise<{ xml: string; chave: string }> {
   if (
     !Number.isSafeInteger(numero) || numero < 1 || numero > 999999999 ||
     !/^\d{8}$/.test(cNF)
   ) throw new Error("Identidade fiscal inválida.");
+  const ambiente = opcoes.ambiente ?? "homologacao";
+  const modelo = opcoes.modelo ?? "65";
+  const tpEmis = opcoes.tpEmis ?? "1";
+  const tpAmb = tpAmbiente(ambiente);
   const base = UF[e.endereco.uf] + c.emissao.slice(2, 4) +
-    c.emissao.slice(5, 7) + e.cnpj + "65" + String(n.serie).padStart(3, "0") +
-    String(numero).padStart(9, "0") + "1" + cNF;
+    c.emissao.slice(5, 7) + e.cnpj + modelo + String(n.serie).padStart(3, "0") +
+    String(numero).padStart(9, "0") + tpEmis + cNF;
   const chave = base + dvChave(base);
-  if (!chaveValida(chave)) throw new Error("Chave inválida.");
+  if (!chaveValida(chave, modelo)) throw new Error("Chave inválida.");
   const end = e.endereco;
   const dest = n.consumidor;
   const ide: Par[] = [
     ["cUF", UF[end.uf]],
     ["cNF", cNF],
     ["natOp", n.natureza_operacao],
-    ["mod", "65"],
+    ["mod", modelo],
     ["serie", n.serie],
     ["nNF", numero],
     ["dhEmi", c.emissao],
     ["tpNF", "1"],
-    ["idDest", "1"],
+    ["idDest", modelo === "55" && opcoes.destNfe && opcoes.destNfe.endereco.uf !== end.uf ? "2" : "1"],
     ["cMunFG", end.codigo_municipio],
-    ["tpImp", "4"],
-    ["tpEmis", "1"],
+    ["tpImp", modelo === "55" ? "1" : "4"],
+    ["tpEmis", tpEmis],
     ["cDV", chave.at(-1)],
-    ["tpAmb", "2"],
+    ["tpAmb", tpAmb],
     ["finNFe", "1"],
-    ["indFinal", "1"],
+    ["indFinal", modelo === "55" ? "0" : "1"],
     ["indPres", "1"],
     ["procEmi", "0"],
-    ["verProc", "Florest-TS-1.0"],
+    ["verProc", modelo === "55" ? "Florest-NFe55-2.0" : "Florest-TS-1.0"],
   ];
+  if (tpEmis === "9") {
+    if (!opcoes.dhCont || !opcoes.xJust) throw new Error("Contingência sem data ou justificativa.");
+    ide.push(["dhCont", opcoes.dhCont], ["xJust", opcoes.xJust]);
+  }
   const emit: Par[] = [
     ["CNPJ", e.cnpj],
     ["xNome", e.razao_social],
@@ -94,12 +133,32 @@ export function montarNota(
     ["IE", e.inscricao_estadual],
     ["CRT", CRT[e.regime_tributario]],
   ];
+  const destNfe = opcoes.destNfe;
   const inf: Par[] = [["ide", ide], ["emit", emit], [
     "dest",
-    dest
+    modelo === "55" && destNfe
+      ? [
+        ["CNPJ", destNfe.cnpj],
+        ["CPF", destNfe.cpf],
+        ["xNome", ambiente === "homologacao" ? aviso : destNfe.nome],
+        ["enderDest", [
+          ["xLgr", destNfe.endereco.logradouro],
+          ["nro", destNfe.endereco.numero],
+          ["xBairro", destNfe.endereco.bairro],
+          ["cMun", destNfe.endereco.codigo_municipio],
+          ["xMun", destNfe.endereco.municipio],
+          ["UF", destNfe.endereco.uf],
+          ["CEP", destNfe.endereco.cep],
+          ["cPais", "1058"],
+          ["xPais", "BRASIL"],
+        ]],
+        ["indIEDest", destNfe.indIEDest],
+        ["IE", destNfe.ie],
+      ]
+      : dest
       ? [["CNPJ", dest.cnpj], ["CPF", dest.cpf], [
         "xNome",
-        dest.nome ? aviso : null,
+        dest.nome ? (ambiente === "homologacao" ? aviso : dest.nome) : null,
       ], ["indIEDest", "9"]]
       : null,
   ]];
@@ -192,7 +251,7 @@ export function montarNota(
       ["cEAN", i.gtin ?? "SEM GTIN"],
       [
         "xProd",
-        k === 0
+        k === 0 && ambiente === "homologacao"
           ? "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
           : i.descricao,
       ],
@@ -289,19 +348,48 @@ export function montarNota(
       rt.email,
     ], ["fone", rt.telefone]]]);
   }
-  const urls = (enderecos as Record<string, any>)[end.uf];
-  if (!urls?.qrcode || !urls?.consulta) {
-    throw new Error("UF sem endereço homologado cadastrado.");
+  const urls = urlsSefaz(end.uf, ambiente, modelo);
+  if (modelo === "65" && (!urls.qrcode || !urls.consulta)) {
+    throw new Error("UF sem endereço de QR Code cadastrado.");
   }
+  let assinaturaOffline = opcoes.assinaturaOffline;
+  if (modelo === "65" && tpEmis === "9" && !assinaturaOffline) {
+    const versaoQr = opcoes.versaoQr || "3";
+    const dia = c.emissao.slice(8, 10);
+    const valor = d2(c.total);
+    const destTipo = dest?.cpf ? "1" : dest?.cnpj ? "2" : "";
+    const destId = dest?.cpf || dest?.cnpj || "";
+    const params = versaoQr === "2"
+      ? `${chave}|2|${tpAmb}|${dia}|${valor}`
+      : `${chave}|3|${tpAmb}|${dia}|${valor}|${destTipo}|${destId}`;
+    if (!opcoes.assinarQr) throw new Error("Assinatura do QR Code offline ausente.");
+    assinaturaOffline = opcoes.assinarQr(params);
+  }
+  const supl = modelo === "65"
+    ? ["infNFeSupl", [[
+      "qrCode",
+      await montarQrCode({
+        urlBase: urls.qrcode!,
+        chave,
+        ambiente,
+        versao: opcoes.versaoQr || "3",
+        csc: opcoes.csc,
+        idCsc: opcoes.idCsc,
+        offline: tpEmis === "9",
+        dia: c.emissao.slice(8, 10),
+        valor: d2(c.total),
+        destTipo: dest?.cpf ? "1" : dest?.cnpj ? "2" : "",
+        destId: dest?.cpf || dest?.cnpj || "",
+        assinaturaOffline,
+      }),
+    ], ["urlChave", urls.consulta]]] as Par
+    : null;
   return {
     chave,
     xml: elemento("NFe", [["infNFe", inf, {
       versao: "4.00",
       Id: `NFe${chave}`,
-    }], ["infNFeSupl", [["qrCode", `${urls.qrcode}${chave}|3|2`], [
-      "urlChave",
-      urls.consulta,
-    ]]]], { xmlns: NS }),
+    }], ...(supl ? [supl] : [])], { xmlns: NS }),
   };
 }
 export function montarCancelamento(
@@ -310,6 +398,7 @@ export function montarCancelamento(
   protocolo: string,
   texto: string,
   quando: string,
+  ambiente: AmbienteFiscal = "homologacao",
 ): string {
   if (
     !chaveValida(chave) || !/^\d{15}(?:\d{2})?$/.test(protocolo) ||
@@ -317,7 +406,7 @@ export function montarCancelamento(
   ) throw new Error("Dados do cancelamento inválidos.");
   return elemento("evento", [["infEvento", [
     ["cOrgao", chave.slice(0, 2)],
-    ["tpAmb", "2"],
+    ["tpAmb", tpAmbiente(ambiente)],
     ["CNPJ", cnpj],
     ["chNFe", chave],
     ["dhEvento", quando],
@@ -329,4 +418,39 @@ export function montarCancelamento(
       texto.trim(),
     ]], { versao: "1.00" }],
   ], { Id: `ID110111${chave}01` }]], { xmlns: NS, versao: "1.00" });
+}
+export function montarInutilizacao(dados: {
+  uf: string;
+  cnpj: string;
+  modelo: "55" | "65";
+  serie: number;
+  inicio: number;
+  fim: number;
+  justificativa: string;
+  ambiente: AmbienteFiscal;
+  ano: string;
+}): string {
+  const just = dados.justificativa.trim();
+  if (
+    !UF[dados.uf] || !/^\d{14}$/.test(dados.cnpj) ||
+    !Number.isInteger(dados.serie) || dados.serie < 1 ||
+    !Number.isInteger(dados.inicio) || !Number.isInteger(dados.fim) ||
+    dados.inicio < 1 || dados.fim < dados.inicio || dados.fim > 999999999 ||
+    just.length < 15 || just.length > 255 || !/^\d{2}$/.test(dados.ano)
+  ) throw new Error("Dados da inutilização inválidos.");
+  const id = `ID${UF[dados.uf]}${dados.ano}${dados.cnpj}${dados.modelo}${
+    String(dados.serie).padStart(3, "0")
+  }${String(dados.inicio).padStart(9, "0")}${String(dados.fim).padStart(9, "0")}`;
+  return elemento("inutNFe", [["infInut", [
+    ["tpAmb", tpAmbiente(dados.ambiente)],
+    ["xServ", "INUTILIZAR"],
+    ["cUF", UF[dados.uf]],
+    ["ano", dados.ano],
+    ["CNPJ", dados.cnpj],
+    ["mod", dados.modelo],
+    ["serie", dados.serie],
+    ["nNFIni", dados.inicio],
+    ["nNFFin", dados.fim],
+    ["xJust", just],
+  ], { Id: id }]], { xmlns: NS, versao: "4.00" });
 }
