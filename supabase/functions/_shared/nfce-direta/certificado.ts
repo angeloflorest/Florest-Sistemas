@@ -97,13 +97,18 @@ export function abrirPfx(
     cnpj: dono,
   };
 }
-export function conferirMaterial(m: Material): void {
+export function conferirMaterial(m: Material, cnpj?: string): void {
   if (
     !m?.key?.startsWith("-----BEGIN PRIVATE KEY-----") ||
     !m.cert?.startsWith("-----BEGIN CERTIFICATE-----") ||
+    !Number.isFinite(Date.parse(m.validade)) ||
+    !Number.isFinite(Date.parse(m.inicio)) ||
     new Date(m.validade).getTime() <= Date.now() ||
     new Date(m.inicio).getTime() > Date.now()
   ) throw new Error("Certificado indisponível ou vencido. Envie um A1 válido.");
+  if (cnpj && (!m.cnpj || m.cnpj.slice(0, 8) !== cnpj.slice(0, 8))) {
+    throw new Error("O certificado A1 não pertence à raiz do CNPJ emitente desta nota.");
+  }
 }
 export function assinar(
   xml: string,

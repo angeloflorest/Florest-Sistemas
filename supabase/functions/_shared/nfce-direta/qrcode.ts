@@ -36,6 +36,7 @@ export async function montarQrCode(opcoes: {
       throw new Error("Informe CSC e idCSC do ambiente atual para o QR Code versão 2.");
     }
     if (opcoes.offline) {
+      if (!/^[0-9A-Fa-f]{56}$/.test(opcoes.assinaturaOffline ?? "")) throw new Error("DigestValue hexadecimal do QR Code versão 2 inválido.");
       const params = `${opcoes.chave}|2|${tpAmb}|${opcoes.dia}|${opcoes.valor}|${opcoes.assinaturaOffline}|${id}`;
       return `${base}${params}|${await sha1Hex(params + csc)}`;
     }

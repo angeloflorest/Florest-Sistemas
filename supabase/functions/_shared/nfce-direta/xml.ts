@@ -49,6 +49,7 @@ export type OpcoesNota = {
   idCsc?: string | null;
   assinaturaOffline?: string;
   assinarQr?: (texto: string) => string;
+  digestQr?: (xml: string) => string;
   destNfe?: {
     cpf?: string;
     cnpj?: string;
@@ -357,13 +358,18 @@ export async function montarNota(
     const versaoQr = opcoes.versaoQr || "3";
     const dia = c.emissao.slice(8, 10);
     const valor = d2(c.total);
-    const destTipo = dest?.cpf ? "1" : dest?.cnpj ? "2" : "";
+    const destTipo = dest?.cpf ? "2" : dest?.cnpj ? "1" : "";
     const destId = dest?.cpf || dest?.cnpj || "";
     const params = versaoQr === "2"
       ? `${chave}|2|${tpAmb}|${dia}|${valor}`
       : `${chave}|3|${tpAmb}|${dia}|${valor}|${destTipo}|${destId}`;
-    if (!opcoes.assinarQr) throw new Error("Assinatura do QR Code offline ausente.");
-    assinaturaOffline = opcoes.assinarQr(params);
+    if (versaoQr === "2") {
+      if (!opcoes.digestQr) throw new Error("DigestValue do QR Code offline ausente.");
+      assinaturaOffline = opcoes.digestQr(elemento("NFe", [["infNFe", inf, { versao: "4.00", Id: `NFe${chave}` }]], { xmlns: NS }));
+    } else {
+      if (!opcoes.assinarQr) throw new Error("Assinatura do QR Code offline ausente.");
+      assinaturaOffline = opcoes.assinarQr(params);
+    }
   }
   const supl = modelo === "65"
     ? ["infNFeSupl", [[
@@ -378,7 +384,7 @@ export async function montarNota(
         offline: tpEmis === "9",
         dia: c.emissao.slice(8, 10),
         valor: d2(c.total),
-        destTipo: dest?.cpf ? "1" : dest?.cnpj ? "2" : "",
+        destTipo: dest?.cpf ? "2" : dest?.cnpj ? "1" : "",
         destId: dest?.cpf || dest?.cnpj || "",
         assinaturaOffline,
       }),

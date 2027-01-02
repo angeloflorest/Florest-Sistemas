@@ -2,7 +2,7 @@ import { DOMParser, XMLSerializer } from "npm:@xmldom/xmldom@0.9.12";
 import type { Material } from "./certificado.ts";
 import { elemento, NS } from "./xml.ts";
 import { chaveValida } from "./modelo.ts";
-import { ambienteDoXml, type AmbienteFiscal, type ModeloFiscal } from "./ambiente.ts";
+import { ambienteDoXmlAssinado, tpAmbiente, type AmbienteFiscal, type ModeloFiscal } from "./ambiente.ts";
 import { urlsSefaz } from "./enderecos.ts";
 type No = any;
 export type Decisao = {
@@ -56,10 +56,7 @@ const t = (n: No, nome: string): string =>
 const serializar = (n: No) => new XMLSerializer().serializeToString(n);
 const protocoloValido = (p: string) => /^\d{15}(?:\d{2})?$/.test(p);
 function tpAmbEsperado(xmlEnviado: string, chave: string): "1" | "2" {
-  const xml = xmlEnviado || "";
-  const m = xml.match(/<tpAmb>([12])<\/tpAmb>/);
-  if (m?.[1] === "1" || m?.[1] === "2") return m[1];
-  return chave ? (ambienteDoXml(null, chave) === "producao" ? "1" : "2") : "2";
+  return tpAmbiente(ambienteDoXmlAssinado(xmlEnviado));
 }
 export function interpretar(
   xml: string,
@@ -206,7 +203,7 @@ export function interpretarCancelamento(
   }
   return interpretarInfEvento(inf[0], chave, xml, esperado);
 }
-export function interpretarInutilizacao(xml: string, esperado: "1" | "2") {
+export function interpretarInutilizacao(xml: string, esperado: "1" | "2", xmlEnviado: string) {
   const raiz = lerXml(xml);
   let retorno = raiz.documentElement;
   if (retorno.localName === "Envelope") {
@@ -215,17 +212,24 @@ export function interpretarInutilizacao(xml: string, esperado: "1" | "2") {
       x: any,
     ) => /Result(Msg)?$/.test(x.localName)) as No[];
     const texto = resultados[0]?.textContent?.trim();
-    if (texto?.startsWith("<")) return interpretarInutilizacao(texto, esperado);
+    if (texto?.startsWith("<")) return interpretarInutilizacao(texto, esperado, xmlEnviado);
   }
   const inf = primeiro(raiz, "infInut") ?? retorno;
   const cStat = t(inf, "cStat") || t(retorno, "cStat");
   const motivo = t(inf, "xMotivo") || t(retorno, "xMotivo");
   const tpAmb = t(inf, "tpAmb") || t(retorno, "tpAmb");
-  if (tpAmb && tpAmb !== esperado) {
+  if (retorno.localName !== "retInutNFe" || retorno.namespaceURI !== NS || tpAmb !== esperado) {
     throw new Error("Inutilização de outro ambiente fiscal.");
   }
+  if (cStat === "102") {
+    const original = primeiro(lerXml(xmlEnviado), "infInut");
+    if (!original || !protocoloValido(t(inf, "nProt")) || !Number.isFinite(Date.parse(t(inf, "dhRecbto"))) ||
+      ["cUF", "ano", "CNPJ", "mod", "serie", "nNFIni", "nNFFin"].some((campo) => !t(original, campo) || t(original, campo) !== t(inf, campo))) {
+      throw new Error("Inutilização sem protocolo completo ou de outra faixa/emitente.");
+    }
+  }
   return {
-    situacao: cStat === "102" ? "inutilizada" as const : "rejeitada" as const,
+    situacao: cStat === "102" ? "inutilizada" as const : rejeicoes.has(cStat) ? "rejeitada" as const : "desconhecida" as const,
     cStat,
     motivo,
     protocolo: t(inf, "nProt") || undefined,

@@ -10,12 +10,13 @@ import {
   interpretar,
   interpretarCancelamento,
   interpretarInutilizacao,
+  lerXml,
   type Transporte,
 } from "./sefaz.ts";
 import { type Cliente, montarVenda } from "./erp.ts";
 import {
   ambienteDaConfig,
-  ambienteDoTpAmb,
+  ambienteDoXmlAssinado,
   tpAmbiente,
   type AmbienteFiscal,
   type ModeloFiscal,
@@ -40,24 +41,18 @@ async function rpc(c: Contexto, acao: string, id: string, dados: unknown = {}) {
   }
   return r.data;
 }
-async function material(c: Contexto): Promise<Material> {
+async function material(c: Contexto, cnpj: string): Promise<Material> {
   const r = await c.admin.rpc("nfce_direta_certificado", {
     p_empresa: c.empresaId,
   });
   if (r.error || !r.data) {
     throw new Error("Envie o certificado A1 desta empresa em Configurações → Certificado digital A1, com o conector selecionado.");
   }
-  conferirMaterial(r.data);
+  conferirMaterial(r.data, cnpj);
   return r.data;
 }
-function ambienteDoDocumento(n: any, config: any): AmbienteFiscal {
-  const tp = n?.resultado?.xml_final
-    ? (String(n.xml_assinado || "").includes("<tpAmb>1</tpAmb>") ? "1" : "2")
-    : String(n?.xml_assinado || "").includes("<tpAmb>1</tpAmb>")
-    ? "1"
-    : null;
-  if (tp === "1" || tp === "2") return ambienteDoTpAmb(tp);
-  return ambienteDaConfig(config);
+function ambienteDoDocumento(n: any): AmbienteFiscal {
+  return ambienteDoXmlAssinado(n?.xml_assinado);
 }
 function modeloDaChave(chave: string): ModeloFiscal {
   return chave?.slice(20, 22) === "55" ? "55" : "65";
@@ -75,18 +70,23 @@ function opcoesQr(c: Contexto, m: Material, tpEmis: "1" | "9") {
     csc: c.config.nfce_csc,
     idCsc: c.config.nfce_id_csc,
     ...(tpEmis === "9"
-      ? { assinarQr: (texto: string) => assinarTextoSha1(texto, m.key) }
+      ? {
+        assinarQr: (texto: string) => assinarTextoSha1(texto, m.key),
+        digestQr: (xml: string) => {
+          const digest = lerXml(assinar(xml, m)).getElementsByTagNameNS("http://www.w3.org/2000/09/xmldsig#", "DigestValue")[0]?.textContent;
+          if (!digest) throw new Error("DigestValue da NFC-e ausente.");
+          return Array.from(new TextEncoder().encode(digest)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        },
+      }
       : {}),
   };
 }
 export function resumo(n: any) {
   if (!n) return null;
   const r = n.situacao === "cancelada"
-    ? (n.cancelamento_resultado ?? n.resultado)
+    ? (n.cancelamento_resultado?.situacao === "cancelada" ? n.cancelamento_resultado : n.resultado)
     : n.resultado;
-  const ambiente = String(n.xml_assinado || "").includes("<tpAmb>1</tpAmb>")
-    ? "producao"
-    : "homologacao";
+  const ambiente = ambienteDoDocumento(n);
   return {
     id: n.documento_id,
     motor: "conector_supabase",
@@ -123,7 +123,8 @@ async function saida(c: Contexto, n: any) {
       }
       const r = await c.admin.from("documentos_fiscais").update({
         pdf_conteudo: btoa(bin),
-      }).eq("id", n.documento_id).eq("empresa_id", c.empresaId).select("id")
+      }).eq("id", n.documento_id).eq("empresa_id", c.empresaId)
+        .eq("status", n.situacao === "contingencia" ? "processando" : n.situacao).select("id")
         .maybeSingle();
       temPdf = !r.error && !!r.data;
     } catch {
@@ -176,7 +177,7 @@ export async function emitir(
     doc,
     c.config,
   );
-  const m = await material(c);
+  const m = await material(c, empresa.cnpj);
   const calc = calcular(empresa, nota);
   nota.data_emissao = calc.emissao;
   const trava = await c.admin.from("documentos_fiscais").update({
@@ -320,11 +321,11 @@ export async function consultar(
     throw new Error("Esta NFC-e não pertence ao conector Supabase.");
   }
   if (anterior.situacao === "cancelada") return resumo(anterior);
-  const m = await material(c);
+  const m = await material(c, anterior.emissor.cnpj);
   const trava = await rpc(c, "consultar", id);
   if (trava.ocupado) return { ...resumo(anterior), consultaEmAndamento: true };
   const n = trava.documento;
-  const ambiente = ambienteDoDocumento(n, c.config);
+  const ambiente = ambienteDoDocumento(n);
   const modelo = modeloDaChave(n.chave);
   let resultado: Decisao;
   try {
@@ -359,11 +360,11 @@ export async function transmitirContingencia(
   if (anterior.situacao !== "contingencia") {
     throw new Error("Somente NFC-e em contingência pendente pode ser transmitida.");
   }
-  const m = await material(c);
-  const trava = await rpc(c, "consultar", id);
+  const m = await material(c, anterior.emissor.cnpj);
+  const trava = await rpc(c, "transmitir_contingencia", id);
   if (trava.ocupado) return { ...resumo(anterior), consultaEmAndamento: true };
   const n = trava.documento;
-  const ambiente = ambienteDoDocumento(n, c.config);
+  const ambiente = ambienteDoDocumento(n);
   let resultado: Decisao;
   try {
     resultado = interpretar(
@@ -395,8 +396,8 @@ export async function cancelar(
   if (n.situacao !== "autorizada" || n.cancelamento_pendente) {
     throw new Error("Consulte a NFC-e antes de enviar o cancelamento.");
   }
-  const m = await material(c);
-  const ambiente = ambienteDoDocumento(n, c.config);
+  const m = await material(c, n.emissor.cnpj);
+  const ambiente = ambienteDoDocumento(n);
   const modelo = modeloDaChave(n.chave);
   const xml = assinar(
     montarCancelamento(
@@ -473,7 +474,7 @@ export async function inutilizar(
   }
   const empresa = (await import("./erp.ts")).empresaDoErp(c.config);
   const ambiente = ambienteDaConfig(c.config);
-  const m = await material(c);
+  const m = await material(c, empresa.cnpj);
   const xml = assinar(
     montarInutilizacao({
       uf: empresa.endereco.uf,
@@ -489,34 +490,34 @@ export async function inutilizar(
     m,
     "infInut",
   );
-  const retorno = interpretarInutilizacao(
-    await transporte(
+  const iniciar = await c.admin.rpc("nfce_direta_inutilizar", {
+    p_empresa: c.empresaId, p_id: null, p_acao: "iniciar", p_dados: {
+      modelo: dados.modelo, serie: dados.serie, inicio: dados.inicio, fim: dados.fim,
+      justificativa: dados.justificativa.trim(), ambiente, tp_amb: tpAmbiente(ambiente),
+      ano: dataFiscal(empresa.endereco.uf).slice(2, 4), xml,
+    },
+  });
+  if (iniciar.error || !iniciar.data) throw new Error("Não foi possível registrar a inutilização antes do envio. Nenhum envio foi realizado.");
+  if (!iniciar.data.iniciado) return { ...iniciar.data.documento, nenhum_reenvio: true };
+  const id = iniciar.data.documento.id;
+  let retorno;
+  try {
+    retorno = interpretarInutilizacao(await transporte(
       empresa.endereco.uf,
       "inutilizacao",
       xml,
       m,
       { ambiente, modelo: dados.modelo },
     ),
-    tpAmbiente(ambiente),
-  );
-  const gravar = await c.admin.from("fiscal_inutilizacoes").insert({
-    empresa_id: c.empresaId,
-    modelo: dados.modelo,
-    serie: dados.serie,
-    numero_inicial: dados.inicio,
-    numero_final: dados.fim,
-    justificativa: dados.justificativa.trim(),
-    ambiente,
-    tp_amb: tpAmbiente(ambiente),
-    c_stat: retorno.cStat,
-    motivo: retorno.motivo,
-    protocolo: retorno.protocolo ?? null,
-    xml_envio: xml,
-    xml_retorno: retorno.xml_retorno,
-    situacao: retorno.situacao,
-  }).select("id").maybeSingle();
+    tpAmbiente(ambiente), xml);
+  } catch {
+    retorno = { situacao: "desconhecida", cStat: "", motivo: "Inutilização sem confirmação completa. Consulte a SEFAZ antes de tentar novamente.", xml_retorno: "" };
+  }
+  const gravar = await c.admin.rpc("nfce_direta_inutilizar", {
+    p_empresa: c.empresaId, p_id: id, p_acao: "resultado", p_dados: retorno,
+  });
   if (gravar.error) {
     throw new Error("A SEFAZ respondeu, mas o ERP não gravou a inutilização. Consulte o protocolo.");
   }
-  return { ...retorno, id: gravar.data?.id, ambiente };
+  return { ...retorno, id, ambiente };
 }
