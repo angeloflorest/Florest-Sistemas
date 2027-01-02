@@ -10,7 +10,7 @@ test('numeração NF-e: série configurável, último 150 implica próximo 151, 
  for(const args of [['','150',true],['0','150',true],['1000','150',true],['01','150',true],['1','1.5',true],['1','-1',true],['1','999999999',true],['1','150',false],['1','150','true']])assert.throws(()=>v(...args));
 });
 test('navegador: salva somente NF-e por empresa, troca série e ignora resposta após mudança de sessão',{skip:!process.env.NFE55_BROWSER},async()=>{
- const {chromium}=require(process.env.NFE55_BROWSER),browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ const {chromium}=require(process.env.NFE55_BROWSER),browser=await chromium.launch({executablePath:process.env.ERP_CHROME||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   const a=html.indexOf('        <div class="pdv-panel" style="margin-top:20px;" id="config-nfe55-numeracao">'),b=html.indexOf('          <h3>NFS-e</h3>',a);

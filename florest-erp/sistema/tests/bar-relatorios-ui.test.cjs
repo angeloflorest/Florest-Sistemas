@@ -4,13 +4,14 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 // Teste opcional da interface real em navegador, com transporte somente de leitura simulado.
-// BAR_REL_BROWSER aponta para o pacote playwright; BAR_REL_SNAPSHOT para um SELECT temporário.
+// BAR_REL_BROWSER aponta para o pacote playwright; BAR_REL_SHEETJS para xlsx.mjs 0.20.3. Dados sintéticos.
 test('interface: quatro relatórios, cinco seletores, Limpar, isolamento e XLSX válido',
-  {skip:!process.env.BAR_REL_BROWSER || !process.env.BAR_REL_SNAPSHOT}, async()=>{
+  {skip:!process.env.BAR_REL_BROWSER }, async()=>{
   const {chromium}=require(process.env.BAR_REL_BROWSER);
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  const snapshot=JSON.parse(fs.readFileSync(process.env.BAR_REL_SNAPSHOT,'utf8'));
-  const library=fs.readFileSync(path.join(__dirname,'.sheetjs-test.tmp.mjs'),'utf8');
+  const d=require('./fixtures/bar-relatorios.cjs')();
+  const snapshot={d,produtos:d.produtos.slice(0,5).map(p=>p.id)};
+  const library=fs.readFileSync(process.env.BAR_REL_SHEETJS||path.join(__dirname,'.sheetjs-test.tmp.mjs'),'utf8');
   const ui=html.slice(html.indexOf('<div id="bar-sub-relatorios"'),html.indexOf('<!-- ---- SUBVIEW: GARÇONS'));
   const code=html.slice(html.indexOf('let barRelRelatorioAtual ='),html.indexOf('// ---------- Geradores de relatório — Módulo Bar'));
   const doc=html.slice(html.indexOf('function montarHtmlDocumentoRelatorio('),html.indexOf('// ---------- Nome da empresa para o cabeçalho'));

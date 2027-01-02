@@ -1,4 +1,23 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Loja • Florest</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script data-florest-preview>
+if (location.hostname.replace(/\.$/, '').endsWith('.vercel.app')) {
+  document.documentElement.hidden = true;
+  const policy = document.createElement('meta');
+  policy.httpEquiv = 'Content-Security-Policy';
+  policy.content = "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+  document.head.append(policy);
+  document.addEventListener('DOMContentLoaded', () => {
+    const notice = document.createElement('main');
+    notice.style.cssText = 'max-width:32rem;margin:12vh auto;padding:2rem;color:#004927;font:18px/1.6 system-ui';
+    notice.textContent = 'Florest Sistemas · Prévia protegida. O acesso está desativado até que a homologação tenha um banco isolado.';
+    document.title = 'Florest Sistemas · Prévia protegida';
+    document.body.replaceChildren(notice);
+    document.documentElement.hidden = false;
+    document.body.style.cssText = 'display:block!important;background:white!important;visibility:visible!important';
+  }, {once:true});
+}
+</script>
+<meta name="referrer" content="no-referrer"><title>Loja • Florest</title>
 <body style="margin:0"><div id="site">Carregando loja…</div><script type="module">
 import {vitrine} from './meu-site.js'
 const host=document.querySelector('#site'),loja=new URLSearchParams(location.search).get('loja')
