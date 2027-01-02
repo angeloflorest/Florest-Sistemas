@@ -4706,12 +4706,10 @@
         <h3>Emissor do cupom fiscal desta empresa</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap;" role="group" aria-label="Escolher emissor da NFC-e">
           <button type="button" class="btn-accent" id="cf-motor-dadosjah" aria-pressed="true" disabled>Emitir pela Dados Jah</button>
-          <button type="button" class="btn-secondary" id="cf-motor-conector" aria-pressed="false" disabled>NFCE Conector (Homologação)</button>
-          <button type="button" class="btn-secondary" id="cf-motor-nativo" aria-pressed="false" disabled>Conector Florest (homologação e produção)</button>
-          <span class="btn-secondary hidden" id="cf-motor-legado" aria-live="polite">Conector anterior em uso</span>
+          <button type="button" class="btn-secondary" id="cf-motor-nativo" aria-pressed="false" disabled>Emitir pelo Conector Florest</button>
         </div>
         <p class="modal-section-hint" id="cf-motor-atual" role="status" style="margin:10px 0 0;">Carregando o emissor desta empresa…</p>
-        <p class="modal-section-hint" style="margin:6px 0 0;">O NFCE Conector externo permanece em homologação. O Conector Florest usa o cadastro do ERP: homologação gera documento sem valor fiscal; produção envia com valor fiscal para a Receita. Para selecionar, configure o emitente, o certificado e uma série exclusiva no conector externo. Os cupons já iniciados continuam no emissor original.</p>
+        <p class="modal-section-hint" style="margin:6px 0 0;">Escolha o emissor dos próximos documentos desta empresa. O Conector Florest utiliza o cadastro do ERP e o certificado enviado aqui. Homologação gera documento sem valor fiscal; produção envia com valor fiscal. Os documentos já iniciados continuam no emissor original.</p>
         <div id="cf-motor-msg" role="status" aria-live="polite"></div>
         <div id="cf-conector-certificado" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:10px;">
           <h3>Certificado A1 do conector</h3>
@@ -20386,10 +20384,9 @@ async function atualizarEmissorNfceNaTela(config){
   motorNfceAtual=['conector_supabase','conector'].includes(config?.nfce_motor)?config.nfce_motor:'dadosjah';
   const externo=motorNfceAtual==='conector';
   const nativo=motorNfceAtual==='conector_supabase';
-  for(const [id,ativo] of [['cf-motor-dadosjah',!nativo&&!externo],['cf-motor-conector',externo],['cf-motor-nativo',nativo]]){
+  for(const [id,ativo] of [['cf-motor-dadosjah',!nativo&&!externo],['cf-motor-nativo',nativo]]){
     const b=$(id); if(!b) continue; b.disabled=!config;b.setAttribute('aria-pressed',String(ativo));b.className=ativo?'btn-accent':'btn-secondary';
   }
-  $('cf-motor-legado').classList.toggle('hidden',!nativo);
   $('cf-motor-atual').textContent=!config?'Salve o cadastro fiscal da empresa para escolher o emissor.':nativo?('Emissor selecionado: Conector Florest — '+(config.nfce_ambiente==='producao'?'produção com valor fiscal.':'homologação.')):'Emissor selecionado: Dados Jah.';
   $('cf-conector-rt').classList.toggle('hidden',!nativo);
   $('cf-conector-certificado').classList.toggle('hidden',!nativo);
@@ -20418,13 +20415,12 @@ async function atualizarEmissorNfceNaTela(config){
   }catch(e){$('cf-motor-msg').textContent=e.message;integracaoFiscalPronta=false;renderIntegracaoGeral();}
 }
 async function selecionarMotorNfce(motor){
-  $('cf-motor-msg').textContent='Alterando o emissor desta empresa…';$('cf-motor-dadosjah').disabled=true;$('cf-motor-conector').disabled=true; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=true;
+  $('cf-motor-msg').textContent='Alterando o emissor desta empresa…';$('cf-motor-dadosjah').disabled=true; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=true;
   try{if(motor==='conector'){const {data,error}=await supabase.functions.invoke('nfce-conector',{body:{acao:'definir_motor',motor}});if(error||data?.error){let motivo=data?.error;try{if(!motivo&&error?.context)motivo=(await error.context.json()).error;}catch(_e){}throw new Error(motivo||'Não foi possível selecionar o NFC-e Conector.');}}else await chamarConectorNativo('definir_motor',{motor});await carregarConfiguracoesFiscais();if(motor==='dadosjah')$('cf-motor-msg').textContent='Dados Jah selecionada para os próximos cupons desta empresa.';}
   catch(e){$('cf-motor-msg').textContent=e.message;}
-  finally{$('cf-motor-dadosjah').disabled=!configuracaoFiscalId;$('cf-motor-conector').disabled=!configuracaoFiscalId; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=!configuracaoFiscalId;}
+  finally{$('cf-motor-dadosjah').disabled=!configuracaoFiscalId; if($('cf-motor-nativo')) $('cf-motor-nativo').disabled=!configuracaoFiscalId;}
 }
 $('cf-motor-dadosjah').addEventListener('click',()=>selecionarMotorNfce('dadosjah'));
-$('cf-motor-conector').addEventListener('click',()=>selecionarMotorNfce('conector'));
 $('cf-motor-nativo')?.addEventListener('click',()=>selecionarMotorNfce('conector_supabase'));
 $('cf-conector-cert-enviar').addEventListener('click',async()=>{
   const arquivoInput=$('cf-conector-cert-arquivo'),senhaInput=$('cf-conector-cert-senha'),btn=$('cf-conector-cert-enviar'),msg=$('cf-conector-cert-msg');
